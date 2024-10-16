@@ -44,7 +44,7 @@ const UserMaterial = () => {
       <div className="relative sm:ml-[200px] md:ml-[320px]">
         <NavBar />
         <div className="p-4">
-          <h1 className="text-2xl poppins-bold text-primary mb-8">
+          <h1 className="text-2xl font-bold text-primary mb-8">
             Mes Matériaux
           </h1>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 ml-2">

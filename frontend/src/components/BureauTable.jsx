@@ -112,14 +112,14 @@ const BureauTable = ({ bureaux, services }) => {
         <table className="w-full min-w-[700px] table-fixed border-collapse shadow-lg rounded-md overflow-hidden bg-[#fff]">
           <thead>
             <tr className="border-b border-lightGray">
-              <th className="w-4/5 p-2 poppins-medium">Nom du bureau</th>
-              <th className="w-1/5 p-2 poppins-medium">Actions</th>
+              <th className="w-4/5 p-2 font-medium">Nom du bureau</th>
+              <th className="w-1/5 p-2 font-medium">Actions</th>
             </tr>
           </thead>
           <tbody>
             {bureaux?.map((bureau, index) => (
               <tr key={index} className="border-b border-lightGray">
-                <td className="w-4/5 text-center p-4 poppins-regular">
+                <td className="w-4/5 text-center p-4 font-normal">
                   {bureau.bureauName}
                 </td>
                 <td className="w-1/5 text-center p-2">

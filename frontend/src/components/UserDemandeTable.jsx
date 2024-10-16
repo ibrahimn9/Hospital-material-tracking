@@ -164,12 +164,12 @@ const UserDemandeTable = ({ demandes }) => {
         <table className="w-full min-w-[700px] table-fixed border-collapse shadow-lg rounded-md overflow-hidden bg-[#fff]">
           <thead>
             <tr className="border-b border-lightGray">
-              <th className="w-1/6 p-2 poppins-medium">Demande</th>
-              <th className="w-1/6 p-2 poppins-medium">Type</th>
-              <th className="w-1/6 p-2 poppins-medium">Date</th>
-              <th className="w-1/6 p-2 poppins-medium">Etat</th>
-              <th className="w-1/6 p-2 poppins-medium">Rapport</th>
-              <th className="w-1/6 p-2 poppins-medium">Actions</th>
+              <th className="w-1/6 p-2 font-medium">Demande</th>
+              <th className="w-1/6 p-2 font-medium">Type</th>
+              <th className="w-1/6 p-2 font-medium">Date</th>
+              <th className="w-1/6 p-2 font-medium">Etat</th>
+              <th className="w-1/6 p-2 font-medium">Rapport</th>
+              <th className="w-1/6 p-2 font-medium">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -180,20 +180,20 @@ const UserDemandeTable = ({ demandes }) => {
                   demande.decision === "traité" ? "bg-green-100" : "bg-white"
                 }`}
               >
-                <td className="w-1/6 text-center p-4 poppins-regular ">
+                <td className="w-1/6 text-center p-4 font-normal ">
                   {demande?.id}
                 </td>
-                <td className="w-1/6 text-center p-4 poppins-regular">
+                <td className="w-1/6 text-center p-4 font-normal">
                   {demande.type}
                 </td>
-                <td className="w-1/6 text-center p-4 poppins-regular">
+                <td className="w-1/6 text-center p-4 font-normal">
                   {new Date(demande.date).toLocaleDateString("fr-FR", {
                     day: "2-digit",
                     month: "2-digit",
                     year: "numeric",
                   })}
                 </td>
-                <td className="w-1/6 text-center p-4 poppins-regular">
+                <td className="w-1/6 text-center p-4 font-normal">
                   {demande.decision || "En Attente"}
                 </td>
                 <td className="w-1/6 text-center p-4">

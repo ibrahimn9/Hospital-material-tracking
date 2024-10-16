@@ -303,11 +303,11 @@ const MaterialTable = ({ materials, salles }) => {
         <table className="w-full min-w-[700px] table-fixed border-collapse shadow-lg rounded-md overflow-hidden bg-[#fff]">
           <thead>
             <tr className="border-b border-lightGray">
-              <th className="w-1/5 p-2 poppins-medium">Matériel</th>
-              <th className="w-1/5 p-2 poppins-medium">Modèle</th>
-              <th className="w-1/5 p-2 poppins-medium">Type</th>
-              <th className="w-1/5 p-2 poppins-medium">État</th>
-              <th className="w-1/5 p-2 poppins-medium">Actions</th>
+              <th className="w-1/5 p-2 font-medium">Matériel</th>
+              <th className="w-1/5 p-2 font-medium">Modèle</th>
+              <th className="w-1/5 p-2 font-medium">Type</th>
+              <th className="w-1/5 p-2 font-medium">État</th>
+              <th className="w-1/5 p-2 font-medium">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -319,16 +319,16 @@ const MaterialTable = ({ materials, salles }) => {
                     className="w-[55px] h-[55px]"
                     alt="material"
                   />
-                  <p className="poppins-regular">{mat.materialName}</p>
+                  <p className="font-normal">{mat.materialName}</p>
                 </td>
-                <td className="w-1/5 text-center p-4 poppins-regular">
+                <td className="w-1/5 text-center p-4 font-normal">
                   {mat.model}
                 </td>
-                <td className="w-1/5 text-center p-4 poppins-regular">
+                <td className="w-1/5 text-center p-4 font-normal">
                   {mat.type}
                 </td>
                 <td className="w-1/5 text-center p-4">
-                  <p className="poppins-regular flex items-center gap-2 justify-center">
+                  <p className="font-normal flex items-center gap-2 justify-center">
                     <span
                       className="w-2 h-2 rounded-full mt-[1px]"
                       style={{

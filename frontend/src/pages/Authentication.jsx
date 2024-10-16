@@ -49,7 +49,7 @@ const Authentication = () => {
           className={`${errorMsg ? "mt-2" : "mt-14"} w-[80%]`}
         >
           <div>
-            <p className="poppins-regular text-darkGray">nom d'utilisateur</p>
+            <p className="font-normal text-darkGray">nom d'utilisateur</p>
             <input
               type="username"
               value={username}
@@ -59,7 +59,7 @@ const Authentication = () => {
             />
           </div>
           <div className="mt-8">
-            <p className="poppins-regular text-darkGray">mot de passe</p>
+            <p className="font-normal text-darkGray">mot de passe</p>
             <input
               type="password"
               value={password}

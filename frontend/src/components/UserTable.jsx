@@ -160,26 +160,26 @@ const UserTable = ({ users }) => {
         <table className="w-full min-w-[700px] table-fixed border-collapse shadow-lg rounded-md overflow-hidden bg-[#fff]">
           <thead>
             <tr className="border-b border-lightGray">
-              <th className="w-1/5 p-2 poppins-medium">Username</th>
-              <th className="w-1/5 p-2 poppins-medium">Nom</th>
-              <th className="w-1/5 p-2 poppins-medium">Prenom</th>
-              <th className="w-1/5 p-2 poppins-medium">Date naissance</th>
-              <th className="w-1/5 p-2 poppins-medium">Actions</th>
+              <th className="w-1/5 p-2 font-medium">Username</th>
+              <th className="w-1/5 p-2 font-medium">Nom</th>
+              <th className="w-1/5 p-2 font-medium">Prenom</th>
+              <th className="w-1/5 p-2 font-medium">Date naissance</th>
+              <th className="w-1/5 p-2 font-medium">Actions</th>
             </tr>
           </thead>
           <tbody>
             {users?.map((user, index) => (
               <tr key={index} className="border-b border-lightGray">
-                <td className="w-1/5 text-center p-4 poppins-regular">
+                <td className="w-1/5 text-center p-4 font-normal">
                   {user.username}
                 </td>
-                <td className="w-1/5 text-center p-4 poppins-regular">
+                <td className="w-1/5 text-center p-4 font-normal">
                   {user.Personne.nom}
                 </td>
-                <td className="w-1/5 text-center p-4 poppins-regular">
+                <td className="w-1/5 text-center p-4 font-normal">
                   {user.Personne.prenom}
                 </td>
-                <td className="w-1/5 text-center p-4 poppins-regular">
+                <td className="w-1/5 text-center p-4 font-normal">
                   {user.Personne.date_naissance}
                 </td>
                 <td className="w-1/5 text-center p-2">

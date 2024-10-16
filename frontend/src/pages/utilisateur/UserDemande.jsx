@@ -57,7 +57,7 @@ const UserDemande = () => {
       <div className="relative sm:ml-[200px] md:ml-[320px]">
         <NavBar />
         <div className="p-4">
-          <h1 className="text-2xl poppins-bold text-primary mb-8">
+          <h1 className="text-2xl font-bold text-primary mb-8">
             Gestion de demandes
           </h1>
           <UserDemandeTable

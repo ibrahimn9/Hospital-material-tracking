@@ -15,7 +15,7 @@ const NavBar = () => {
         <div className="flex justify-between h-16">
           {/* Left side */}
           <div className="flex items-center gap-4">
-            <p className="text-darkGray poppins-medium text-sm">Bienvenue,</p>
+            <p className="text-darkGray font-medium text-sm">Bienvenue,</p>
           </div>
           {/* Right side */}
           <div className="flex items-center gap-4">

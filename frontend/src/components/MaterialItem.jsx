@@ -21,9 +21,9 @@ const MaterialItem = ({ material }) => {
         className="w-[180px] h-[180px]"
       />
       <div className="w-full bg-gray-200 flex justify-between items-center p-2">
-        <p className="poppins-medium">{material.materialName}</p>
+        <p className="font-medium">{material.materialName}</p>
         <div
-          className="px-2 py-1 rounded-md poppins-regular text-sm text-white"
+          className="px-2 py-1 rounded-md font-normal text-sm text-white"
           style={{ backgroundColor: selectedColor(material.State.stateName) }}
         >
           {material.State.stateName}

@@ -134,7 +134,7 @@ const TechDemande = () => {
       <div className="relative sm:ml-[200px] md:ml-[320px]">
         <NavBar />
         <div className="p-4">
-          <h1 className="text-2xl poppins-bold text-primary mb-8">
+          <h1 className="text-2xl font-bold text-primary mb-8">
             Gestion de demandes
           </h1>
 
@@ -165,7 +165,7 @@ const TechDemande = () => {
                       État de la demande:
                     </label>
                     {demande.decision === "traité" ? (
-                      <p className="poppins-medium">
+                      <p className="font-medium">
                         traité Par{" "}
                         {`${
                           rapports.find(
@@ -196,7 +196,7 @@ const TechDemande = () => {
                       Contexte du rapport:
                     </label>
                     {demande.decision === "traité" ? (
-                      <div className="poppins-regular">
+                      <div className="font-normal">
                         {rapports
                           .find((rapp) => rapp.idDemande === demande.id)
                           ?.context.slice(0, 30)}

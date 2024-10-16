@@ -64,7 +64,7 @@ const UserSideBar = () => {
             } mb-5 hover:bg-primary hover:text-white`}
           >
             <div className="text-[22px]">{item.icon}</div>
-            <p className="poppins-medium ">{item.name}</p>
+            <p className="font-medium ">{item.name}</p>
           </div>
         ))}
         <div
@@ -74,7 +74,7 @@ const UserSideBar = () => {
           <div className="text-[22px]">
             <IoLogOut />
           </div>
-          <p className="poppins-medium ">Déconnexion</p>
+          <p className="font-medium ">Déconnexion</p>
         </div>
       </div>
     </div>

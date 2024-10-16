@@ -104,7 +104,7 @@ const Structure = () => {
               <div
                 key={index}
                 onClick={() => setNavState(n)}
-                className={`poppins-medium cursor-pointer ${
+                className={`font-medium cursor-pointer ${
                   navState === n
                     ? "border-b-[3px] pb-1 border-primary text-primary"
                     : ""

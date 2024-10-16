@@ -43,7 +43,7 @@ const Home = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="bg-white max-h-[130px] p-6 rounded-lg shadow-md flex items-center justify-around">
               <div>
-                <h2 className="text-lg poppins-semibold text-darkGray mb-1">
+                <h2 className="text-lg font-semibold text-darkGray mb-1">
                   Total des Ordinateurs
                 </h2>
                 <p className="text-3xl text-[#6833ff] font-bold">
@@ -56,7 +56,7 @@ const Home = () => {
             </div>
             <div className="bg-white max-h-[130px] p-6 rounded-lg shadow-md flex items-center justify-around">
               <div>
-                <h2 className="text-lg poppins-semibold text-darkGray mb-1">
+                <h2 className="text-lg font-semibold text-darkGray mb-1">
                   Total des Imprimantes
                 </h2>
                 <p className="text-3xl text-[#6833ff] font-bold">
@@ -69,7 +69,7 @@ const Home = () => {
             </div>
             <div className="bg-white max-h-[130px] p-6 rounded-lg shadow-md flex items-center justify-around">
               <div>
-                <h2 className="text-lg poppins-semibold text-darkGray mb-1">
+                <h2 className="text-lg font-semibold text-darkGray mb-1">
                   TV
                 </h2>
                 <p className="text-3xl text-[#6833ff] font-bold">
@@ -82,7 +82,7 @@ const Home = () => {
             </div>
             <div className="bg-white max-h-[130px] p-6 rounded-lg shadow-md flex items-center justify-around">
               <div>
-                <h2 className="text-lg poppins-semibold text-darkGray mb-1">
+                <h2 className="text-lg font-semibold text-darkGray mb-1">
                   Autre
                 </h2>
                 <p className="text-3xl text-[#6833ff] font-bold">

@@ -5,13 +5,4 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   base: "/reactapp/dist/",
-  build: {
-    outDir: "dist",
-    rollupOptions: {
-      output: {
-        entryFileNames: "index.js",
-        assetFileNames: "index.css",
-      },
-    },
-  },
 });

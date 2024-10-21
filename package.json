@@ -13,9 +13,13 @@
     "frontend"
   ],
   "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names api,web --prefix-colors blue,magenta \"npm run dev:api\" \"npm run dev:web\"",
     "dev:api": "npm run dev -w backend",
     "dev:web": "npm run dev -w frontend",
     "build": "npm run build -w frontend",
     "lint": "npm run lint -w frontend"
+  },
+  "devDependencies": {
+    "concurrently": "9.0.1"
   }
 }

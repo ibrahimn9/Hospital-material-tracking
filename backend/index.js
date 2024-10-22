@@ -1,5 +1,4 @@
 const http = require("http");
-const path = require("path");
 const express = require("express");
 const morgan = require("morgan");
 const cookieParser = require("cookie-parser");
@@ -36,7 +35,6 @@ app.use(
 
 app.use(express.json({ limit: "20kb" }));
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, "public")));
 
 //Development logging
 if (process.env.NODE_ENV === "development") {

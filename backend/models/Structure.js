@@ -11,6 +11,8 @@ const Structure = sequelize.define("Structures", {
     type: DataTypes.STRING,
     allowNull: false,
   },
+}, {
+  tableName: "structures",
 });
 
 module.exports = Structure

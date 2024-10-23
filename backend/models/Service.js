@@ -19,6 +19,8 @@ const Service = sequelize.define('Services', {
         key: 'structureID'
       }
     }
-  });
+  }, {
+  tableName: "services",
+});
 
 module.exports = Service

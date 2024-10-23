@@ -2,7 +2,6 @@ const { Sequelize } = require("sequelize");
 const Compte = require("./Compte");
 const Personne = require("./Personne");
 const Type = require("./Type");
-const Permission = require("./Permission");
 const Material = require("./Material");
 const Salle = require("./Salle");
 const Bureau = require("./Bureau");
@@ -16,15 +15,6 @@ const sequelize = require("../config/database");
 // Define relationships
 Compte.belongsTo(Personne, { foreignKey: "persID" });
 Compte.belongsTo(Type, { foreignKey: "typeID" });
-
-Type.belongsToMany(Permission, {
-  through: "Type_permission",
-  foreignKey: "typeID",
-});
-Permission.belongsToMany(Type, {
-  through: "Type_permission",
-  foreignKey: "permID",
-});
 
 Material.belongsTo(Salle, { foreignKey: "salleID" });
 Material.belongsTo(State, { foreignKey: "stateID" });
@@ -50,7 +40,6 @@ module.exports = {
   Compte,
   Personne,
   Type,
-  Permission,
   Material,
   Structure,
   State,

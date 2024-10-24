@@ -20,6 +20,8 @@ const Salle = sequelize.define("Salle", {
     },
   },
 
+}, {
+  tableName: "salles",
 });
 
 module.exports = Salle;

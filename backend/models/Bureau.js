@@ -19,6 +19,8 @@ const Bureau = sequelize.define('Bureau', {
         key: 'servID'
       }
     }
-  });
+  }, {
+  tableName: "bureaux",
+});
   
 module.exports = Bureau

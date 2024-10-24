@@ -15,7 +15,7 @@ const Salle = sequelize.define("Salle", {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: "bureaus",
+      model: "bureaux",
       key: "bureauID",
     },
   },

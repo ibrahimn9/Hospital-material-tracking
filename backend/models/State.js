@@ -12,7 +12,9 @@ const State = sequelize.define('States', {
       type: DataTypes.STRING,
       allowNull: false
     }
-  });
+  }, {
+  tableName: "states",
+});
 
   
 module.exports = State;

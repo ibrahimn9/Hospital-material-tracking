@@ -31,7 +31,7 @@ const Compte = sequelize.define('Compte', {
     },
   },
 }, {
-  tableName: 'Compte',
+  tableName: "comptes",
   timestamps: false,
 });
 

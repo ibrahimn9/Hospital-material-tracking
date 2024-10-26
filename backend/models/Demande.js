@@ -11,7 +11,7 @@ const Demande = sequelize.define("Demande", {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: "Compte",
+      model: "comptes",
       key: "userId",
     },
   },

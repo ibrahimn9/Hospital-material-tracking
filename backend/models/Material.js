@@ -19,7 +19,7 @@ const Material = sequelize.define('Material', {
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'Compte', 
+        model: "comptes", 
         key: 'userId'
       }
     },

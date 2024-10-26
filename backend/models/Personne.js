@@ -20,7 +20,7 @@ const Personne = sequelize.define('Personne', {
     allowNull: false,
   },
 }, {
-  tableName: 'Personne',
+  tableName: "personnes",
   timestamps: false,
 });
 

@@ -19,7 +19,7 @@ const Compte = sequelize.define('Compte', {
   typeID: {
     type: DataTypes.INTEGER,
     references: {
-      model: 'Type',
+      model: "types",
       key: 'typeID',
     },
   },

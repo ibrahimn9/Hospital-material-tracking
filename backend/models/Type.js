@@ -12,7 +12,7 @@ const Type = sequelize.define('Type', {
     allowNull: false,
   },
 }, {
-  tableName: 'Type',
+  tableName: "types",
   timestamps: false,
 });
 

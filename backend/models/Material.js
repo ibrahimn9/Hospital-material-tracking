@@ -47,7 +47,9 @@ const Material = sequelize.define('Material', {
         key: 'stateID'
       }
     }
-  });
+  }, {
+  tableName: "materials",
+});
 
   
 module.exports = Material

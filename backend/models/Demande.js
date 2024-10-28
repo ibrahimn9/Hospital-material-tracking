@@ -34,6 +34,8 @@ const Demande = sequelize.define("Demande", {
     type: DataTypes.STRING,
     allowNull: true,
   },
+}, {
+  tableName: "demandes",
 });
 
 module.exports = Demande;

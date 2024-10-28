@@ -19,7 +19,7 @@ const Rapport = sequelize.define("Rapport", {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
-      model: "Demandes",
+      model: "demandes",
       key: "id",
     },
   },

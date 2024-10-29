@@ -30,6 +30,8 @@ const Rapport = sequelize.define("Rapport", {
     type: DataTypes.CHAR,
     allowNull: false,
   },
+}, {
+  tableName: "rapports",
 });
 
 module.exports = Rapport;

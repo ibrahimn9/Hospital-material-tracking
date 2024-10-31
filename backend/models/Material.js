@@ -8,7 +8,7 @@ const Material = sequelize.define('Material', {
       autoIncrement: true
     },
     type: {
-      type: DataTypes.CHAR,
+      type: DataTypes.STRING,
       allowNull: false
     },
     materialName: {
@@ -32,7 +32,7 @@ const Material = sequelize.define('Material', {
       }
     },
     model: {
-      type: DataTypes.CHAR,
+      type: DataTypes.STRING,
       allowNull: false
     },
     desc: {

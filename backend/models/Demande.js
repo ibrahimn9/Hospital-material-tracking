@@ -19,7 +19,7 @@ const Demande = sequelize.define("Demande", {
     type: DataTypes.DATE,
   },
   type: {
-    type: DataTypes.CHAR,
+    type: DataTypes.STRING,
     allowNull: false,
   },
   desc: {

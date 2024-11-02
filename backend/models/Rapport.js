@@ -27,7 +27,7 @@ const Rapport = sequelize.define("Rapport", {
     type: DataTypes.DATE,
   },
   context: {
-    type: DataTypes.CHAR,
+    type: DataTypes.TEXT,
     allowNull: false,
   },
 }, {

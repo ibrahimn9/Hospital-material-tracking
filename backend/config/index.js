@@ -1,0 +1,20 @@
+const path = require("path");
+
+// Local development reads backend/.env; in production the variables come
+// from the environment and the file does not exist.
+require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
+
+const env = process.env;
+
+module.exports = {
+  env: env.NODE_ENV || "development",
+  port: Number(env.PORT) || 3000,
+  db: {
+    host: env.DB_HOST,
+    port: Number(env.DB_PORT) || 3306,
+    name: env.DB_NAME,
+    user: env.DB_USER,
+    password: env.DB_PASSWORD,
+  },
+  jwtSecret: env.JWT_SECRET_KEY,
+};

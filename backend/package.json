@@ -6,6 +6,7 @@
 	"scripts": {
 		"start": "node index.js",
 		"dev": "nodemon index.js",
+		"db:migrate": "node scripts/migrate.js",
 		"test": "echo \"Error: no test specified\" && exit 1"
 	},
 	"keywords": [],
@@ -24,7 +25,8 @@
 		"jsonwebtoken": "9.0.2",
 		"morgan": "1.10.0",
 		"mysql2": "3.11.0",
-		"sequelize": "6.37.3"
+		"sequelize": "6.37.3",
+		"umzug": "3.8.1"
 	},
 	"devDependencies": {
 		"nodemon": "3.1.4"

@@ -41,4 +41,6 @@ module.exports = {
   Service,
   Bureau,
   Salle,
+  Demande,
+  Rapport,
 };

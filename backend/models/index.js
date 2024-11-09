@@ -1,4 +1,3 @@
-const { Sequelize } = require("sequelize");
 const Compte = require("./Compte");
 const Personne = require("./Personne");
 const Type = require("./Type");
@@ -10,7 +9,6 @@ const State = require("./State");
 const Structure = require("./Structure");
 const Demande = require("./Demande");
 const Rapport = require("./Rapport");
-const sequelize = require("../config/database");
 
 // Define relationships
 Compte.belongsTo(Personne, { foreignKey: "persID" });
@@ -32,9 +30,6 @@ Rapport.belongsTo(Demande, { foreignKey: "idDemande" });
 Rapport.belongsTo(Compte, { foreignKey: "idCompte" });
 
 Demande.belongsTo(Compte, { foreignKey: "idCompte" });
-
-// Sync models
-sequelize.sync();
 
 module.exports = {
   Compte,

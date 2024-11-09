@@ -11,9 +11,6 @@ sequelize
   .authenticate()
   .then(() => {
     console.log("Connected to the database.");
-    return sequelize.sync();
-  })
-  .then(() => {
     server.listen(PORT, () => {
       console.log(`Server is listening on PORT ${PORT}`);
     });

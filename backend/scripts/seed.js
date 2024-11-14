@@ -1,5 +1,7 @@
 /**
- * npm run db:seed   creates the first administrator account
+ * npm run db:seed             creates the first administrator account
+ * npm run db:seed -- --demo   also fills an empty database with a demo
+ *                             facility, accounts, equipment and requests
  *
  * Idempotent: an account that already exists is left as it is. Without
  * SEED_ADMIN_PASSWORD a random password is generated and printed once.
@@ -7,7 +9,18 @@
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const sequelize = require("../config/database");
-const { Compte, Personne, Type } = require("../models");
+const {
+  Compte,
+  Personne,
+  Type,
+  Structure,
+  Service,
+  Bureau,
+  Salle,
+  Material,
+  Demande,
+  Rapport,
+} = require("../models");
 
 const createAccount = async ({ username, password, typeName, nom, prenom }) => {
   if (await Compte.findOne({ where: { username } })) {
@@ -37,6 +50,105 @@ const createAccount = async ({ username, password, typeName, nom, prenom }) => {
   console.log(`${username}: created${generated ? `, password ${secret}` : ""}`);
 };
 
+const STATES = { actif: 1, endommage: 2, maintenance: 3 };
+
+// structure → service → bureau → salles
+const FACILITY = [
+  {
+    structure: "Siège de l'EPSP",
+    services: [
+      { service: "Administration", bureaux: [{ bureau: "Direction", salles: ["Bureau du directeur", "Secrétariat"] }] },
+      { service: "Informatique", bureaux: [{ bureau: "Support", salles: ["Atelier", "Salle serveurs"] }] },
+    ],
+  },
+  {
+    structure: "Polyclinique Centre",
+    services: [
+      { service: "Médecine générale", bureaux: [{ bureau: "Consultations", salles: ["Cabinet 1", "Cabinet 2"] }] },
+      { service: "Radiologie", bureaux: [{ bureau: "Imagerie", salles: ["Salle de radio", "Salle d'attente"] }] },
+      { service: "Laboratoire", bureaux: [{ bureau: "Analyses", salles: ["Paillasse", "Réception"] }] },
+    ],
+  },
+];
+
+// [type, name, model, room, state]
+const EQUIPMENT = [
+  ["Ordinateur", "PC direction", "Dell OptiPlex 7090", "Bureau du directeur", "actif"],
+  ["Imprimante", "Imprimante secrétariat", "HP LaserJet Pro M404dn", "Secrétariat", "actif"],
+  ["Ordinateur", "PC secrétariat", "Lenovo ThinkCentre M70q", "Secrétariat", "endommage"],
+  ["Autre", "Serveur de fichiers", "Dell PowerEdge T150", "Salle serveurs", "actif"],
+  ["Autre", "Onduleur", "APC Smart-UPS 1500", "Salle serveurs", "maintenance"],
+  ["Ordinateur", "PC atelier", "HP ProDesk 400 G7", "Atelier", "actif"],
+  ["Ordinateur", "PC cabinet 1", "Dell OptiPlex 3080", "Cabinet 1", "actif"],
+  ["Ordinateur", "PC cabinet 2", "Dell OptiPlex 3080", "Cabinet 2", "maintenance"],
+  ["Imprimante", "Imprimante consultations", "Canon i-SENSYS LBP223dw", "Cabinet 1", "actif"],
+  ["Ordinateur", "Console radiologie", "HP Z2 G5", "Salle de radio", "actif"],
+  ["Autre", "Écran d'appel", "Samsung QM43R", "Salle d'attente", "endommage"],
+  ["Ordinateur", "PC laboratoire", "Lenovo ThinkCentre M75s", "Paillasse", "actif"],
+  ["Imprimante", "Imprimante étiquettes", "Zebra ZD421", "Réception", "actif"],
+];
+
+const seedDemo = async () => {
+  if ((await Structure.count()) > 0) {
+    console.log("demo: the database already has a facility, nothing added");
+    return;
+  }
+  const password = process.env.SEED_DEMO_PASSWORD || "Demo12345";
+  await createAccount({ username: "technicien", password, typeName: "technicien", nom: "Benali", prenom: "Karim" });
+  await createAccount({ username: "utilisateur", password, typeName: "utilisateur", nom: "Haddad", prenom: "Samia" });
+  const technicien = await Compte.findOne({ where: { username: "technicien" } });
+  const utilisateur = await Compte.findOne({ where: { username: "utilisateur" } });
+
+  const salles = {};
+  for (const { structure, services } of FACILITY) {
+    const { structureID } = await Structure.create({ structureName: structure });
+    for (const { service, bureaux } of services) {
+      const { servID } = await Service.create({ serviceName: service, structureID });
+      for (const { bureau, salles: names } of bureaux) {
+        const { bureauID } = await Bureau.create({ bureauName: bureau, servID });
+        for (const salleName of names) {
+          salles[salleName] = (await Salle.create({ salleName, bureauID })).salleID;
+        }
+      }
+    }
+  }
+
+  for (const [type, materialName, model, room, state] of EQUIPMENT) {
+    await Material.create({
+      type,
+      materialName,
+      model,
+      salleID: salles[room],
+      stateID: STATES[state],
+      respID: technicien.userId,
+    });
+  }
+
+  const day = (n) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
+  await Demande.create({
+    idCompte: utilisateur.userId,
+    type: "Ordinateur",
+    desc: "Le PC du secrétariat redémarre tout seul plusieurs fois par jour.",
+    date: day(6),
+    decision: "attente",
+  });
+  const done = await Demande.create({
+    idCompte: utilisateur.userId,
+    type: "Imprimante",
+    desc: "Bourrage papier à chaque impression recto verso.",
+    date: day(12),
+    remarque: "Rouleau d'entraînement usé, remplacé.",
+    decision: "traité",
+  });
+  await Rapport.create({
+    idDemande: done.id,
+    idCompte: technicien.userId,
+    date: day(10),
+    context: "Rouleau d'entraînement remplacé et imprimante nettoyée. Tests recto verso concluants.",
+  });
+  console.log(`demo: ${Object.keys(salles).length} rooms, ${EQUIPMENT.length} pieces of equipment, 2 requests`);
+};
+
 const main = async () => {
   await createAccount({
     username: process.env.SEED_ADMIN_USERNAME || "admin",
@@ -45,6 +157,7 @@ const main = async () => {
     nom: process.env.SEED_ADMIN_NOM || "Administrateur",
     prenom: process.env.SEED_ADMIN_PRENOM || "Principal",
   });
+  if (process.argv.includes("--demo")) await seedDemo();
 };
 
 main()

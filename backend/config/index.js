@@ -12,7 +12,8 @@ module.exports = {
   db: {
     host: env.DB_HOST,
     port: Number(env.DB_PORT) || 3306,
-    name: env.DB_NAME,
+    // The tests drop and recreate their database: never the real one.
+    name: env.NODE_ENV === "test" ? env.TEST_DB_NAME || "matguard_test" : env.DB_NAME,
     user: env.DB_USER,
     password: env.DB_PASSWORD,
   },

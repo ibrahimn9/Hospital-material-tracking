@@ -1,13 +1,13 @@
-import axios from "axios";
+import api from "./api";
 
-const baseUrl = "http://192.168.1.102:3000/api/v1/auth";
+const baseUrl = "/auth";
 
 const login = async (body) => {
-  return await axios.post(`${baseUrl}/login`, body);
+  return await api.post(`${baseUrl}/login`, body);
 };
 
 const verifyToken = async (body) => {
-  return await axios.post(`${baseUrl}/verifytoken`, body);
+  return await api.post(`${baseUrl}/verifytoken`, body);
 };
 
 export default {

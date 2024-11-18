@@ -2,6 +2,7 @@ const express = require("express");
 const morgan = require("morgan");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
+const config = require("./config");
 const ApiError = require("./utils/ApiError");
 const globalError = require("./middlewares/errorMiddleware");
 
@@ -19,13 +20,7 @@ const rapportRoutes = require("./routes/rapportRoutes");
 const app = express();
 
 // Middleware setup
-app.use(cors());
-app.use(
-  cors({
-    origin: "http://192.168.1.102",
-    credentials: true,
-  })
-);
+app.use(cors({ origin: config.corsOrigins, credentials: true }));
 
 app.use(express.json({ limit: "20kb" }));
 app.use(cookieParser());

@@ -18,4 +18,9 @@ module.exports = {
     password: env.DB_PASSWORD,
   },
   jwtSecret: env.JWT_SECRET_KEY,
+  // Origins of the web app allowed to call the API with the session cookie.
+  corsOrigins: (env.CORS_ORIGINS || "http://localhost:5173")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
 };

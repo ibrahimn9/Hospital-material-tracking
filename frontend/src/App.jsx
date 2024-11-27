@@ -27,41 +27,41 @@ const App = () => {
   }, []);
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
-        <Route path="/reactapp/dist" element={<Authentication />} />
+        <Route path="/" element={<Authentication />} />
 
-        <Route path="/reactapp/dist/admin/:id" element={<AdminHome />} />
+        <Route path="/admin/:id" element={<AdminHome />} />
         <Route
-          path="/reactapp/dist/admin/:id/material-management"
+          path="/admin/:id/material-management"
           element={<MaterialManagment />}
         />
         <Route
-          path="/reactapp/dist/admin/:id/user-management"
+          path="/admin/:id/user-management"
           element={<UserManagment />}
         />
         <Route
-          path="/reactapp/dist/admin/:id/room-department-management"
+          path="/admin/:id/room-department-management"
           element={<Structure />}
         />
 
-        <Route path="/reactapp/dist/utilisateur/:id" element={<UserHome />} />
+        <Route path="/utilisateur/:id" element={<UserHome />} />
         <Route
-          path="/reactapp/dist/utilisateur/:id/materials"
+          path="/utilisateur/:id/materials"
           element={<UserMaterial />}
         />
         <Route
-          path="/reactapp/dist/utilisateur/:id/demandes"
+          path="/utilisateur/:id/demandes"
           element={<UserDemande />}
         />
 
-        <Route path="/reactapp/dist/technicien/:id" element={<TechHome />} />
+        <Route path="/technicien/:id" element={<TechHome />} />
         <Route
-          path="/reactapp/dist/technicien/:id/materials"
+          path="/technicien/:id/materials"
           element={<UserMaterial />}
         />
         <Route
-          path="/reactapp/dist/technicien/:id/demandes"
+          path="/technicien/:id/demandes"
           element={<TechDemande />}
         />
       </Routes>

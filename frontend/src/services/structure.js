@@ -1,26 +1,26 @@
 // services/structure.js
-import axios from "axios";
+import api from "./api";
 
-const baseUrl = "http://192.168.1.102:3000/api/v1/structures";
+const baseUrl = "/structures";
 
 const createOne = async (body) => {
-  return await axios.post(baseUrl, body);
+  return await api.post(baseUrl, body);
 };
 
 const getAll = async () => {
-  return await axios.get(baseUrl);
+  return await api.get(baseUrl);
 };
 
 const getOneById = async (id) => {
-  return await axios.get(`${baseUrl}/${id}`);
+  return await api.get(`${baseUrl}/${id}`);
 };
 
 const updateOne = async (id, body) => {
-  return await axios.put(`${baseUrl}/${id}`, body);
+  return await api.put(`${baseUrl}/${id}`, body);
 };
 
 const deleteOne = async (id) => {
-  return await axios.delete(`${baseUrl}/${id}`);
+  return await api.delete(`${baseUrl}/${id}`);
 };
 
 export default {

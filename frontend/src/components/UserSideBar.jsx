@@ -20,7 +20,7 @@ const UserSideBar = () => {
 
   const logOut = () => {
     Cookies.set("access_token", "");
-    navigate(`/auth`);
+    navigate(`/`);
   };
 
   const sideBarItems = [

@@ -51,7 +51,7 @@ const SideBar = () => {
     <div className="hidden sm:flex fixed left-0 top-0 h-screen  z-[100] bg-white p-4 sm:w-[200px] md:w-[320px] border-r border-gray4 flex-col items-center shadow-xl">
       <img
         src={images.logo}
-        onClick={() => navigate(`/admin`)}
+        onClick={() => navigate(`/admin/${userData?.id}`)}
         className="h-[50px] w-auto cursor-pointer"
         alt="logo"
       />

@@ -35,3 +35,13 @@ exports.protect = catchAsync(async (req, res, next) => {
   req.user = currentUser;
   next();
 });
+
+/** Lets the request through only for the given account types. */
+exports.restrictTo =
+  (...types) =>
+  (req, res, next) => {
+    if (!req.user || !types.includes(req.user.Type?.TypeName)) {
+      return next(new ApiError("Vous n'avez pas accès à cette action.", 403));
+    }
+    next();
+  };

@@ -15,11 +15,12 @@ exports.getAllDemandes = async (req, res, next) => {
 
 // Create a new demande
 exports.createDemande = async (req, res, next) => {
-  const { type, desc, idCompte } = req.body;
+  const { type, desc } = req.body;
 
   try {
     const demande = await Demande.create({
-      idCompte,
+      // The author is the signed-in account, never a value from the body.
+      idCompte: req.user.userId,
       type,
       desc,
       date: new Date(), // Automatically generate current date

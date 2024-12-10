@@ -1,7 +1,9 @@
 const express = require("express");
 const router = express.Router();
 const demandeController = require("../controllers/demandeController");
-const authMiddleware = require("../middlewares/authMiddleware");
+const { protect, restrictTo } = require("../middlewares/authMiddleware");
+
+router.use(protect);
 
 // Get all demandes
 router.get("/", demandeController.getAllDemandes);

@@ -18,4 +18,23 @@ describe("/api/v1/demandes", () => {
       .expect(201);
     expect(res.body.idCompte).toBe(compte.userId);
   });
+
+  it("shows staff only their own requests", async () => {
+    const author = await signedIn("utilisateur");
+    const other = await signedIn("utilisateur");
+    await author.agent.post("/api/v1/demandes").send({ type: "Ordinateur", desc: "Lent" }).expect(201);
+    const res = await other.agent.get("/api/v1/demandes").expect(200);
+    expect(res.body.every((d) => d.idCompte === other.compte.userId)).toBe(true);
+  });
+
+  it("shows technicians every request", async () => {
+    const author = await signedIn("utilisateur");
+    const { body: created } = await author.agent
+      .post("/api/v1/demandes")
+      .send({ type: "Ordinateur", desc: "Ne démarre plus" })
+      .expect(201);
+    const { agent } = await signedIn("technicien");
+    const res = await agent.get("/api/v1/demandes").expect(200);
+    expect(res.body.map((d) => d.id)).toContain(created.id);
+  });
 });

@@ -3,10 +3,14 @@ const Compte = require("../models/Compte");
 const ApiError = require("../utils/ApiError");
 const Rapport = require("../models/Rapport"); // Assuming you have an error handler
 
+/** Technicians and administrators handle every request; staff see their own. */
+const isStaff = (user) => ["admin", "technicien"].includes(user.Type?.TypeName);
+
 // Get all demandes
 exports.getAllDemandes = async (req, res, next) => {
   try {
-    const demandes = await Demande.findAll();
+    const where = isStaff(req.user) ? {} : { idCompte: req.user.userId };
+    const demandes = await Demande.findAll({ where });
     res.status(200).json(demandes);
   } catch (error) {
     next(error); // Pass to error handler middleware

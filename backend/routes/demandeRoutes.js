@@ -12,7 +12,7 @@ router.post("/", demandeController.createDemande);
 
 router.get("/:id", demandeController.getDemandeById);
 
-router.put("/:id", demandeController.updateDemande);
+router.put("/:id", restrictTo("admin", "technicien"), demandeController.updateDemande);
 
 router.delete("/:id", demandeController.deleteDemande);
 

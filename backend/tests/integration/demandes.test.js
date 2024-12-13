@@ -60,4 +60,17 @@ describe("/api/v1/demandes", () => {
     const second = await file();
     await admin.agent.delete(`/api/v1/demandes/${second.id}`).expect(204);
   });
+
+  it("keeps handling a request to technicians and administrators", async () => {
+    const author = await signedIn("utilisateur");
+    const { body } = await author.agent.post("/api/v1/demandes").send({ type: "Autre", desc: "Souris" }).expect(201);
+    await author.agent.put(`/api/v1/demandes/${body.id}`).send({ decision: "traité" }).expect(403);
+
+    const tech = await signedIn("technicien");
+    const res = await tech.agent
+      .put(`/api/v1/demandes/${body.id}`)
+      .send({ remarque: "Souris remplacée", decision: "traité" })
+      .expect(200);
+    expect(res.body.decision).toBe("traité");
+  });
 });

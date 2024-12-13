@@ -45,4 +45,19 @@ describe("/api/v1/demandes", () => {
     await author.agent.get(`/api/v1/demandes/${body.id}`).expect(200);
     await other.agent.get(`/api/v1/demandes/${body.id}`).expect(404);
   });
+
+  it("lets only the author or an administrator delete a request", async () => {
+    const author = await signedIn("utilisateur");
+    const tech = await signedIn("technicien");
+    const admin = await signedIn("admin");
+    const file = async () =>
+      (await author.agent.post("/api/v1/demandes").send({ type: "Autre", desc: "Clavier" }).expect(201)).body;
+
+    const first = await file();
+    await tech.agent.delete(`/api/v1/demandes/${first.id}`).expect(403);
+    await author.agent.delete(`/api/v1/demandes/${first.id}`).expect(204);
+
+    const second = await file();
+    await admin.agent.delete(`/api/v1/demandes/${second.id}`).expect(204);
+  });
 });

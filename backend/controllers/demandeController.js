@@ -93,9 +93,14 @@ exports.deleteDemande = async (req, res, next) => {
 
   try {
     const demande = await Demande.findByPk(id);
+    const isAdmin = req.user.Type?.TypeName === "admin";
 
-    if (!demande) {
+    if (!demande || !(isStaff(req.user) || demande.idCompte === req.user.userId)) {
       return next(new ApiError("Demande not found", 404));
+    }
+    // Its author withdraws a request; an administrator may remove any.
+    if (!isAdmin && demande.idCompte !== req.user.userId) {
+      return next(new ApiError("Seul l'auteur ou un administrateur peut supprimer cette demande.", 403));
     }
 
     await demande.destroy();

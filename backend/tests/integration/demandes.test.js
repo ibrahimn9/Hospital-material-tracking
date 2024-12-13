@@ -37,4 +37,12 @@ describe("/api/v1/demandes", () => {
     const res = await agent.get("/api/v1/demandes").expect(200);
     expect(res.body.map((d) => d.id)).toContain(created.id);
   });
+
+  it("hides the request of another account", async () => {
+    const author = await signedIn("utilisateur");
+    const other = await signedIn("utilisateur");
+    const { body } = await author.agent.post("/api/v1/demandes").send({ type: "Autre", desc: "Onduleur" }).expect(201);
+    await author.agent.get(`/api/v1/demandes/${body.id}`).expect(200);
+    await other.agent.get(`/api/v1/demandes/${body.id}`).expect(404);
+  });
 });

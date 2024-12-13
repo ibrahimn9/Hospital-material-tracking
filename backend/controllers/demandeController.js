@@ -48,7 +48,8 @@ exports.getDemandeById = async (req, res, next) => {
       },
     });
 
-    if (!demande) {
+    // Someone else's request is reported as missing, not as forbidden.
+    if (!demande || !(isStaff(req.user) || demande.idCompte === req.user.userId)) {
       return next(new ApiError("Demande not found", 404));
     }
 

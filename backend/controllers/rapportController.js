@@ -4,7 +4,9 @@ const Demande = require("../models/Demande");
 const Personne = require("../models/Personne");
 
 exports.createRapport = async (req, res, next) => {
-  const { idDemande, idCompte, context } = req.body;
+  const { idDemande, context } = req.body;
+  // The report is signed by the technician who writes it.
+  const idCompte = req.user.userId;
 
   try {
     // Check if a rapport already exists for the given idDemande

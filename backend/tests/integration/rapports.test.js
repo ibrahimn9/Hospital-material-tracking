@@ -31,4 +31,18 @@ describe("/api/v1/rapports", () => {
       .expect(201);
     expect(res.body.rapport.idCompte).toBe(tech.compte.userId);
   });
+
+  it("shows staff only the reports on their own requests", async () => {
+    const mine = await fileRequest();
+    const theirs = await fileRequest();
+    const tech = await signedIn("technicien");
+    for (const { demande } of [mine, theirs]) {
+      await tech.agent.post("/api/v1/rapports").send({ idDemande: demande.id, context: "Réparé" }).expect(201);
+    }
+    const res = await mine.author.agent.get("/api/v1/rapports").expect(200);
+    expect(res.body.map((r) => r.idDemande)).toEqual([mine.demande.id]);
+
+    const all = await tech.agent.get("/api/v1/rapports").expect(200);
+    expect(all.body.map((r) => r.idDemande)).toEqual(expect.arrayContaining([mine.demande.id, theirs.demande.id]));
+  });
 });

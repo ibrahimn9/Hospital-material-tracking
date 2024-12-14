@@ -43,6 +43,9 @@ exports.createRapport = async (req, res, next) => {
   }
 };
 
+/** Technicians and administrators read every report. */
+const isStaff = (user) => ["admin", "technicien"].includes(user.Type?.TypeName);
+
 exports.getAllRapports = async (req, res, next) => {
   try {
     const rapports = await Rapport.findAll({
@@ -60,6 +63,8 @@ exports.getAllRapports = async (req, res, next) => {
         {
           model: Demande,
           attributes: ["type", "desc"],
+          // Staff only read the reports on their own requests.
+          ...(isStaff(req.user) ? {} : { where: { idCompte: req.user.userId }, required: true }),
         },
       ],
     });

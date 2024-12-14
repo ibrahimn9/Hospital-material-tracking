@@ -24,7 +24,7 @@ exports.login = catchAsync(async (req, res, next) => {
   }
 
   // 2. Check if user exists && password is correct
-  const user = await Compte.findOne({ where: { username } });
+  const user = await Compte.scope("withPassword").findOne({ where: { username } });
 
   if (!user || !(await bcrypt.compare(password, user.password))) {
     return next(

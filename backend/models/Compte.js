@@ -33,6 +33,16 @@ const Compte = sequelize.define('Compte', {
 }, {
   tableName: "comptes",
   timestamps: false,
+  // The password hash is read only where it is checked: Compte.scope("withPassword").
+  defaultScope: { attributes: { exclude: ["password"] } },
+  scopes: { withPassword: { attributes: { include: ["password"] } } },
 });
+
+// Nor does it leave the API with an account that was just created or saved.
+Compte.prototype.toJSON = function toJSON() {
+  const values = { ...this.get() };
+  delete values.password;
+  return values;
+};
 
 module.exports = Compte;

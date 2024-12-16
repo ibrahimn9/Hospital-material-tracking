@@ -1,5 +1,7 @@
 const bcrypt = require('bcryptjs');
 const { DataTypes } = require('sequelize');
+const ApiError = require('../utils/ApiError');
+const { passwordProblem } = require('../utils/passwordPolicy');
 const sequelize = require('../config/database');
 
 const Compte = sequelize.define('Compte', {
@@ -42,6 +44,8 @@ const Compte = sequelize.define('Compte', {
 // Every write path stores a hash: callers pass the password as typed.
 Compte.addHook("beforeSave", async (compte) => {
   if (compte.changed("password") && compte.password) {
+    const problem = passwordProblem(compte.password);
+    if (problem) throw new ApiError(problem, 400);
     compte.password = await bcrypt.hash(compte.password, Compte.HASH_ROUNDS);
   }
 });

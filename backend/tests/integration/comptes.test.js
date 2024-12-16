@@ -55,4 +55,12 @@ describe("/api/v1/compte", () => {
     await Compte.findByPk(body.userId).then((c) => c.update({ password: "Second12345" }));
     await request(app).post("/api/v1/auth/login").send({ username, password: "Second12345" }).expect(200);
   });
+
+  it("refuses a weak password", async () => {
+    const { agent } = await signedIn("admin");
+    await agent
+      .post("/api/v1/auth/create-user")
+      .send({ nom: "A", prenom: "B", date_naissance: "1990-01-01", username: `weak_${Date.now()}`, password: "123", typeName: "utilisateur" })
+      .expect(400);
+  });
 });

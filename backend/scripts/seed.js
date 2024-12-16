@@ -8,6 +8,7 @@
  */
 const crypto = require("crypto");
 const sequelize = require("../config/database");
+const { passwordProblem } = require("../utils/passwordPolicy");
 const {
   Compte,
   Personne,
@@ -30,7 +31,10 @@ const createAccount = async ({ username, password, typeName, nom, prenom }) => {
   if (!type) throw new Error(`Unknown account type "${typeName}": run npm run db:migrate first`);
 
   const generated = !password;
-  const secret = password || crypto.randomBytes(9).toString("base64url");
+  let secret = password;
+  while (!secret || (generated && passwordProblem(secret))) {
+    secret = crypto.randomBytes(9).toString("base64url");
+  }
   await sequelize.transaction(async (transaction) => {
     const personne = await Personne.create(
       { nom, prenom, date_naissance: "1990-01-01" },

@@ -1,4 +1,3 @@
-const bcrypt = require("bcryptjs");
 const request = require("supertest");
 const app = require("../app");
 const { Compte, Personne, Type } = require("../models");
@@ -13,7 +12,7 @@ const createAccount = async (typeName = "utilisateur", overrides = {}) => {
   const personne = await Personne.create({ nom: "Test", prenom: `N${counter}`, date_naissance: "1990-01-01" });
   const compte = await Compte.create({
     username: `${typeName}${counter}_${Date.now()}`,
-    password: await bcrypt.hash(password, 4),
+    password,
     typeID: type.typeID,
     persID: personne.persID,
     ...overrides,

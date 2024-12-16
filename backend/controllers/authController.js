@@ -110,9 +110,6 @@ exports.createUser = async (req, res, next) => {
     // Create Personne record
     const personne = await Personne.create({ nom, prenom, date_naissance });
 
-    // Hash the password
-    const hashedPassword = await bcrypt.hash(password, 10);
-
     // Find typeID by typeName
     const type = await Type.findOne({ where: { TypeName: typeName } });
     if (!type) {
@@ -124,7 +121,7 @@ exports.createUser = async (req, res, next) => {
     // Create Compte record
     const user = await Compte.create({
       username,
-      password: hashedPassword,
+      password,
       typeID,
       persID: personne.persID,
     });

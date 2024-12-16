@@ -1,3 +1,4 @@
+const bcrypt = require('bcryptjs');
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 
@@ -37,6 +38,14 @@ const Compte = sequelize.define('Compte', {
   defaultScope: { attributes: { exclude: ["password"] } },
   scopes: { withPassword: { attributes: { include: ["password"] } } },
 });
+
+// Every write path stores a hash: callers pass the password as typed.
+Compte.addHook("beforeSave", async (compte) => {
+  if (compte.changed("password") && compte.password) {
+    compte.password = await bcrypt.hash(compte.password, Compte.HASH_ROUNDS);
+  }
+});
+Compte.HASH_ROUNDS = process.env.NODE_ENV === "test" ? 4 : 12;
 
 // Nor does it leave the API with an account that was just created or saved.
 Compte.prototype.toJSON = function toJSON() {

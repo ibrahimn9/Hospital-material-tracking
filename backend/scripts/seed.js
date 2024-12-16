@@ -7,7 +7,6 @@
  * SEED_ADMIN_PASSWORD a random password is generated and printed once.
  */
 const crypto = require("crypto");
-const bcrypt = require("bcryptjs");
 const sequelize = require("../config/database");
 const {
   Compte,
@@ -40,7 +39,7 @@ const createAccount = async ({ username, password, typeName, nom, prenom }) => {
     await Compte.create(
       {
         username,
-        password: await bcrypt.hash(secret, 12),
+        password: secret,
         typeID: type.typeID,
         persID: personne.persID,
       },

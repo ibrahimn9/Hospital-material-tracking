@@ -1,4 +1,5 @@
 const sequelize = require("../../config/database");
+const { Compte } = require("../../models");
 const { app, request, signedIn } = require("../helpers");
 
 afterAll(() => sequelize.close());
@@ -38,5 +39,20 @@ describe("/api/v1/compte", () => {
       })
       .expect(201);
     expect(created.body.user).not.toHaveProperty("password");
+  });
+
+  it("stores a hash when an account is created or its password changed", async () => {
+    const { agent } = await signedIn("admin");
+    const username = `hash_${Date.now()}`;
+    const { body } = await agent
+      .post("/api/v1/compte")
+      .send({ username, password: "First12345", typeID: 3 })
+      .expect(201);
+    const stored = await Compte.scope("withPassword").findByPk(body.userId);
+    expect(stored.password).not.toBe("First12345");
+    await request(app).post("/api/v1/auth/login").send({ username, password: "First12345" }).expect(200);
+
+    await Compte.findByPk(body.userId).then((c) => c.update({ password: "Second12345" }));
+    await request(app).post("/api/v1/auth/login").send({ username, password: "Second12345" }).expect(200);
   });
 });

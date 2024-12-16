@@ -1,4 +1,8 @@
 const http = require("http");
+const config = require("./config");
+
+config.assertValid();
+
 const app = require("./app");
 const sequelize = require("./config/database");
 

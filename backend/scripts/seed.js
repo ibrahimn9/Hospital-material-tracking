@@ -6,6 +6,7 @@
  * Idempotent: an account that already exists is left as it is. Without
  * SEED_ADMIN_PASSWORD a random password is generated and printed once.
  */
+require("../config").assertValid();
 const crypto = require("crypto");
 const sequelize = require("../config/database");
 const { passwordProblem } = require("../utils/passwordPolicy");

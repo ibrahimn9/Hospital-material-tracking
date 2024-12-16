@@ -6,7 +6,7 @@ require("dotenv").config({ path: path.join(__dirname, "..", ".env") });
 
 const env = process.env;
 
-module.exports = {
+const config = {
   env: env.NODE_ENV || "development",
   port: Number(env.PORT) || 3000,
   db: {
@@ -24,3 +24,34 @@ module.exports = {
     .map((origin) => origin.trim())
     .filter(Boolean),
 };
+
+/**
+ * The settings the API cannot run without, as a list of problems (empty
+ * when everything is set). index.js and the scripts stop on the first run.
+ */
+config.problems = () => {
+  const problems = [];
+  for (const [name, value] of [
+    ["DB_HOST", config.db.host],
+    ["DB_NAME", config.db.name],
+    ["DB_USER", config.db.user],
+    ["JWT_SECRET_KEY", config.jwtSecret],
+  ]) {
+    if (!value) problems.push(`${name} is not set`);
+  }
+  if (config.env === "production" && config.jwtSecret && config.jwtSecret.length < 32) {
+    problems.push("JWT_SECRET_KEY must be at least 32 characters long in production");
+  }
+  return problems;
+};
+
+/** Stops the process with a readable message when a setting is missing. */
+config.assertValid = () => {
+  const problems = config.problems();
+  if (problems.length > 0) {
+    console.error(`Invalid configuration (see backend/.env.example):\n- ${problems.join("\n- ")}`);
+    process.exit(1);
+  }
+};
+
+module.exports = config;

@@ -3,6 +3,7 @@
  * npm run db:migrate -- status   lists the applied and pending ones
  * npm run db:migrate -- down     reverts the last one
  */
+require("../config").assertValid();
 const { migrator, sequelize } = require("../db/migrator");
 
 const main = async () => {

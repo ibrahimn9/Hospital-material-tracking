@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const config = require("../config");
 const { Compte, Type } = require("../models");
 const ApiError = require("../utils/ApiError");
 const catchAsync = require("../utils/catchAsync");
@@ -22,7 +23,7 @@ exports.protect = catchAsync(async (req, res, next) => {
 
   let decoded;
   try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
+    decoded = jwt.verify(token, config.jwtSecret);
   } catch (error) {
     return next(new ApiError("Session invalide ou expirée, veuillez vous reconnecter.", 401));
   }

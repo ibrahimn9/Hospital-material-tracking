@@ -1,11 +1,12 @@
 const jwt = require("jsonwebtoken");
+const config = require("../config");
 const bcrypt = require("bcryptjs");
 const { Compte, Personne, Type } = require("../models");
 const ApiError = require("../utils/ApiError");
 const catchAsync = require("../utils/catchAsync");
 
 const signToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET_KEY, {
+  return jwt.sign({ id }, config.jwtSecret, {
     expiresIn: "30d",
   });
 };
@@ -92,8 +93,6 @@ exports.completePersonneInfo = catchAsync(async (req, res, next) => {
   });
 });
 
-const JWT_SECRET = process.env.JWT_SECRET_KEY;
-
 exports.createUser = async (req, res, next) => {
   try {
     const { nom, prenom, date_naissance, username, password, typeName } =
@@ -141,7 +140,7 @@ exports.tokenVerify = async (req, res, next) => {
 
   try {
     // Verify the token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
+    const decoded = jwt.verify(token, config.jwtSecret);
 
     // Find the user from the database
     const user = await Compte.findOne({

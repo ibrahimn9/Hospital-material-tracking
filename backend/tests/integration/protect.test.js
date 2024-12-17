@@ -14,7 +14,7 @@ app.get("/any", protect, (req, res) => res.json({ username: req.user.username })
 app.get("/admin", protect, restrictTo("admin"), (req, res) => res.json({ ok: true }));
 app.use(globalError);
 
-const tokenFor = (compte) => jwt.sign({ id: compte.userId }, process.env.JWT_SECRET_KEY);
+const tokenFor = (compte) => jwt.sign({ id: compte.userId }, require("../../config").jwtSecret);
 
 describe("protect", () => {
   it("refuses a request without a session", async () => {

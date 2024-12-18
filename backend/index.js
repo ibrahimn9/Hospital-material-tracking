@@ -6,7 +6,7 @@ config.assertValid();
 const app = require("./app");
 const sequelize = require("./config/database");
 
-const PORT = process.env.PORT || 3000;
+const PORT = config.port;
 
 // Start server and connect to database
 const server = http.createServer(app);

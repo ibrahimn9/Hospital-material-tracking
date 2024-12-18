@@ -49,7 +49,7 @@ Compte.addHook("beforeSave", async (compte) => {
     compte.password = await bcrypt.hash(compte.password, Compte.HASH_ROUNDS);
   }
 });
-Compte.HASH_ROUNDS = process.env.NODE_ENV === "test" ? 4 : 12;
+Compte.HASH_ROUNDS = require("../config").env === "test" ? 4 : 12;
 
 // Nor does it leave the API with an account that was just created or saved.
 Compte.prototype.toJSON = function toJSON() {

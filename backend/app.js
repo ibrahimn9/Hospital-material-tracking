@@ -26,9 +26,9 @@ app.use(express.json({ limit: "20kb" }));
 app.use(cookieParser());
 
 //Development logging
-if (process.env.NODE_ENV === "development") {
+if (config.env === "development") {
   app.use(morgan("dev"));
-  console.log(`Mode: ${process.env.NODE_ENV}`);
+  console.log(`Mode: ${config.env}`);
 }
 
 // Routes

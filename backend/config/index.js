@@ -18,6 +18,8 @@ const config = {
     password: env.DB_PASSWORD,
   },
   jwtSecret: env.JWT_SECRET_KEY,
+  // Lifetime of a session, in hours.
+  sessionHours: Number(env.SESSION_HOURS) || 24,
   // Origins of the web app allowed to call the API with the session cookie.
   corsOrigins: (env.CORS_ORIGINS || "http://localhost:5173")
     .split(",")

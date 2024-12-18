@@ -7,9 +7,20 @@ const catchAsync = require("../utils/catchAsync");
 
 const signToken = (id) => {
   return jwt.sign({ id }, config.jwtSecret, {
-    expiresIn: "30d",
+    expiresIn: `${config.sessionHours}h`,
   });
 };
+
+/**
+ * The session cookie: out of reach of page scripts, sent on same-site
+ * requests only, over HTTPS in production, expiring with its token.
+ */
+const sessionCookie = () => ({
+  httpOnly: true,
+  sameSite: "lax",
+  secure: config.env === "production",
+  maxAge: config.sessionHours * 60 * 60 * 1000,
+});
 
 exports.login = catchAsync(async (req, res, next) => {
   const { username, password } = req.body;
@@ -50,9 +61,7 @@ exports.login = catchAsync(async (req, res, next) => {
   // 5. If everything is okay, send JWT token
   const token = signToken(user.userId);
 
-  res.cookie("jwt", token, {
-    httpOnly: true,
-  });
+  res.cookie("jwt", token, sessionCookie());
 
   res.status(200).json({
     status: "success",

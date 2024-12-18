@@ -13,6 +13,18 @@ describe("POST /api/v1/auth/login", () => {
     expect(res.body.data.user).toMatchObject({ username: compte.username, type: "technicien" });
   });
 
+  it("keeps the session in an httpOnly cookie that expires", async () => {
+    const { compte, password } = await createAccount();
+    const res = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ username: compte.username, password })
+      .expect(200);
+    const cookie = res.headers["set-cookie"].find((c) => c.startsWith("jwt="));
+    expect(cookie).toMatch(/HttpOnly/);
+    expect(cookie).toMatch(/SameSite=Lax/);
+    expect(cookie).toMatch(/Max-Age=86400/);
+  });
+
   it("refuses a wrong password", async () => {
     const { compte } = await createAccount();
     await request(app)

@@ -186,3 +186,20 @@ exports.tokenVerify = async (req, res, next) => {
     return next(new ApiError("Token verification failed", 500));
   }
 };
+
+/** The signed-in account, as the web app needs it on every page load. */
+exports.me = catchAsync(async (req, res) => {
+  const personne = await Personne.findByPk(req.user.persID);
+  res.status(200).json({
+    status: "success",
+    data: {
+      user: {
+        id: req.user.userId,
+        username: req.user.username,
+        type: req.user.Type ? req.user.Type.TypeName : null,
+        nom: personne ? personne.nom : null,
+        prenom: personne ? personne.prenom : null,
+      },
+    },
+  });
+});

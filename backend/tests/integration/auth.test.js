@@ -1,5 +1,5 @@
 const sequelize = require("../../config/database");
-const { app, request, createAccount } = require("../helpers");
+const { app, request, createAccount, signedIn } = require("../helpers");
 
 afterAll(() => sequelize.close());
 
@@ -35,5 +35,17 @@ describe("POST /api/v1/auth/login", () => {
 
   it("asks for both fields", async () => {
     await request(app).post("/api/v1/auth/login").send({ username: "someone" }).expect(400);
+  });
+});
+
+describe("GET /api/v1/auth/me", () => {
+  it("describes the account of the session", async () => {
+    const { agent, compte } = await signedIn("technicien");
+    const res = await agent.get("/api/v1/auth/me").expect(200);
+    expect(res.body.data.user).toMatchObject({ id: compte.userId, username: compte.username, type: "technicien", nom: "Test" });
+  });
+
+  it("answers 401 without a session", async () => {
+    await request(app).get("/api/v1/auth/me").expect(401);
   });
 });

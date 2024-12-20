@@ -49,3 +49,11 @@ describe("GET /api/v1/auth/me", () => {
     await request(app).get("/api/v1/auth/me").expect(401);
   });
 });
+
+describe("POST /api/v1/auth/logout", () => {
+  it("ends the session", async () => {
+    const { agent } = await signedIn();
+    await agent.post("/api/v1/auth/logout").expect(204);
+    await agent.get("/api/v1/auth/me").expect(401);
+  });
+});

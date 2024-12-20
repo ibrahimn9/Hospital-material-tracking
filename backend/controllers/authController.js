@@ -203,3 +203,10 @@ exports.me = catchAsync(async (req, res) => {
     },
   });
 });
+
+/** Ends the session by removing its cookie. */
+exports.logout = (req, res) => {
+  const { maxAge, ...options } = sessionCookie();
+  res.clearCookie("jwt", options);
+  res.status(204).send();
+};

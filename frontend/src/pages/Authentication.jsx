@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import images from "../constants/images";
 import { useNavigate } from "react-router-dom";
 import auth from "../services/auth";
-import Cookies from "js-cookie";
 import { useStateContext } from "../context/StateContext";
 
 const Authentication = () => {
@@ -20,7 +19,6 @@ const Authentication = () => {
     setErrorMsg();
     try {
       const response = await auth.login({ username, password });
-      Cookies.set("access_token", response.data.token, { expires: 7 });
       setUserData(response.data.data.user);
       navigate(
         `/${response.data.data.user.type}/${response.data.data.user.id}`

@@ -13,13 +13,15 @@ import { FaUserShield } from "react-icons/fa";
 import { IoLogOut } from "react-icons/io5";
 import { useStateContext } from "../context/StateContext";
 
-import Cookies from "js-cookie";
+import auth from "../services/auth";
 
 const UserSideBar = () => {
-  const { selectedItem, setSelectedItem, userData } = useStateContext();
+  const { selectedItem, setSelectedItem, userData, setUserData } = useStateContext();
 
-  const logOut = () => {
-    Cookies.set("access_token", "");
+  const logOut = async () => {
+    // The API removes the session cookie; the page forgets the account.
+    await auth.logout().catch(() => {});
+    setUserData(undefined);
     navigate(`/`);
   };
 

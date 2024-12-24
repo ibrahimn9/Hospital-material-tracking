@@ -9,7 +9,6 @@ import {
 import materialService from "../../services/material";
 
 import { useStateContext } from "../../context/StateContext";
-import Cookies from "js-cookie";
 import { useParams } from "react-router-dom";
 
 const UserMaterial = () => {

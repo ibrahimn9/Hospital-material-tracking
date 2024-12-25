@@ -140,53 +140,6 @@ exports.createUser = async (req, res, next) => {
   }
 };
 
-exports.tokenVerify = async (req, res, next) => {
-  const { token } = req.body;
-
-  if (!token) {
-    return res.status(401).json({ message: "Token not provided" });
-  }
-
-  try {
-    // Verify the token
-    const decoded = jwt.verify(token, config.jwtSecret);
-
-    // Find the user from the database
-    const user = await Compte.findOne({
-      where: { userId: decoded.id },
-      include: [
-        { model: Type, attributes: ["TypeName"] },
-        {
-          model: Personne,
-          attributes: ["nom", "prenom"],
-        },
-      ],
-      attributes: ["username", "userId"], // Select necessary fields
-    });
-
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    // Send the required data
-    res.status(200).json({
-      id: user.userId,
-      username: user.username,
-      type: user.Type.TypeName,
-    });
-  } catch (error) {
-    // Handle token verification error
-    if (error.name === "JsonWebTokenError") {
-      return res.status(401).json({ message: "Invalid token" });
-    } else if (error.name === "TokenExpiredError") {
-      return res.status(401).json({ message: "Token expired" });
-    }
-
-    // Catch all other errors
-    return next(new ApiError("Token verification failed", 500));
-  }
-};
-
 /** The signed-in account, as the web app needs it on every page load. */
 exports.me = catchAsync(async (req, res) => {
   const personne = await Personne.findByPk(req.user.persID);

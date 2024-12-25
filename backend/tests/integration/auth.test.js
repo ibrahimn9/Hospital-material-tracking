@@ -23,6 +23,7 @@ describe("POST /api/v1/auth/login", () => {
     expect(cookie).toMatch(/HttpOnly/);
     expect(cookie).toMatch(/SameSite=Lax/);
     expect(cookie).toMatch(/Max-Age=86400/);
+    expect(res.body).not.toHaveProperty("token");
   });
 
   it("refuses a wrong password", async () => {

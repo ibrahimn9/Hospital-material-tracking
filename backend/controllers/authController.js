@@ -58,14 +58,14 @@ exports.login = catchAsync(async (req, res, next) => {
   // 4. Retrieve user type information
   const userType = await Type.findByPk(user.typeID); // Assuming Type is the model for user types
 
-  // 5. If everything is okay, send JWT token
+  // 5. If everything is okay, open the session
   const token = signToken(user.userId);
 
   res.cookie("jwt", token, sessionCookie());
 
+  // The token stays in the httpOnly cookie, out of reach of page scripts.
   res.status(200).json({
     status: "success",
-    token,
     data: {
       user: {
         id: user.userId,

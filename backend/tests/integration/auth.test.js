@@ -26,6 +26,15 @@ describe("POST /api/v1/auth/login", () => {
     expect(res.body).not.toHaveProperty("token");
   });
 
+  it("opens a session for an account without personal details", async () => {
+    const { compte, password } = await createAccount("utilisateur", { persID: null });
+    const res = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ username: compte.username, password })
+      .expect(200);
+    expect(res.body.status).toBe("success");
+  });
+
   it("refuses a wrong password", async () => {
     const { compte } = await createAccount();
     await request(app)

@@ -5,7 +5,6 @@ const { protect, restrictTo } = require("../middlewares/authMiddleware");
 const router = express.Router();
 
 router.post('/login', authController.login);
-router.post('/complete-info', authController.completePersonneInfo);
 router.post('/create-user', protect, restrictTo("admin"), authController.createUser);
 router.get('/me', protect, authController.me);
 router.post('/logout', authController.logout);

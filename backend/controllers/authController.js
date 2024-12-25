@@ -44,21 +44,10 @@ exports.login = catchAsync(async (req, res, next) => {
     );
   }
 
-  // 3. Check if the user's Personne info is complete
-  const personne = await Personne.findByPk(user.persID);
-
-  if (!personne) {
-    return res.status(200).json({
-      status: "new_user",
-      message: "Veuillez compléter vos informations",
-      userID: user.userID,
-    });
-  }
-
-  // 4. Retrieve user type information
+  // 3. Retrieve user type information
   const userType = await Type.findByPk(user.typeID); // Assuming Type is the model for user types
 
-  // 5. If everything is okay, open the session
+  // 4. If everything is okay, open the session
   const token = signToken(user.userId);
 
   res.cookie("jwt", token, sessionCookie());
@@ -73,32 +62,6 @@ exports.login = catchAsync(async (req, res, next) => {
         type: userType ? userType.TypeName : null, // Assuming 'name' is the field for type name
       },
     },
-  });
-});
-
-exports.completePersonneInfo = catchAsync(async (req, res, next) => {
-  const { userID, nom, prenom, date_naissance } = req.body;
-
-  const user = await Compte.findByPk(userID);
-
-  if (!user) {
-    return next(new ApiError("User not found", 404));
-  }
-
-  const newPersonne = await Personne.create({
-    nom,
-    prenom,
-    date_naissance,
-  });
-
-  user.persID = newPersonne.persID;
-  await user.save();
-
-  const token = signToken(user.userID);
-
-  res.status(200).json({
-    status: "success",
-    token,
   });
 });
 

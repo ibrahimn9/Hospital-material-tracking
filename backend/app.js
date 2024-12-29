@@ -2,6 +2,7 @@ const express = require("express");
 const morgan = require("morgan");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
+const helmet = require("helmet");
 const config = require("./config");
 const ApiError = require("./utils/ApiError");
 const globalError = require("./middlewares/errorMiddleware");
@@ -20,6 +21,8 @@ const rapportRoutes = require("./routes/rapportRoutes");
 const app = express();
 
 // Middleware setup
+// Security headers: no MIME sniffing, no framing, a strict referrer policy…
+app.use(helmet());
 app.use(cors({ origin: config.corsOrigins, credentials: true }));
 
 app.use(express.json({ limit: "20kb" }));

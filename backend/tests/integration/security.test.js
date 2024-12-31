@@ -11,3 +11,17 @@ describe("security headers", () => {
     expect(res.headers["x-powered-by"]).toBeUndefined();
   });
 });
+
+describe("rate limits", () => {
+  it("answers 429 once the limit is reached", async () => {
+    const express = require("express");
+    const { createLimiter } = require("../../middlewares/rateLimit");
+    const limited = express();
+    limited.post("/login", createLimiter(2, 15), (req, res) => res.sendStatus(200));
+
+    await request(limited).post("/login").expect(200);
+    await request(limited).post("/login").expect(200);
+    const res = await request(limited).post("/login").expect(429);
+    expect(res.body.status).toBe("fail");
+  });
+});

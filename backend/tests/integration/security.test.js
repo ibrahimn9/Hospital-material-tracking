@@ -25,3 +25,15 @@ describe("rate limits", () => {
     expect(res.body.status).toBe("fail");
   });
 });
+
+describe("query parameters", () => {
+  it("keeps the last value of a repeated parameter", async () => {
+    const express = require("express");
+    const hpp = require("hpp");
+    const probe = express();
+    probe.use(hpp());
+    probe.get("/q", (req, res) => res.json(req.query));
+    const res = await request(probe).get("/q?state=1&state=2").expect(200);
+    expect(res.body.state).toBe("2");
+  });
+});

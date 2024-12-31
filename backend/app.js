@@ -3,6 +3,7 @@ const morgan = require("morgan");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
 const helmet = require("helmet");
+const hpp = require("hpp");
 const config = require("./config");
 const ApiError = require("./utils/ApiError");
 const globalError = require("./middlewares/errorMiddleware");
@@ -27,6 +28,8 @@ app.use(cors({ origin: config.corsOrigins, credentials: true }));
 
 app.use(express.json({ limit: "20kb" }));
 app.use(cookieParser());
+// ?state=1&state=2 keeps the last value instead of an array a handler does not expect.
+app.use(hpp());
 
 //Development logging
 if (config.env === "development") {

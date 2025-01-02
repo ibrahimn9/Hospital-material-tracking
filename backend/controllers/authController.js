@@ -22,6 +22,21 @@ const sessionCookie = () => ({
   maxAge: config.sessionHours * 60 * 60 * 1000,
 });
 
+/** What the web app knows of an account: who it is and what it may do. */
+const describe = async (compte) => {
+  const [type, personne] = await Promise.all([
+    Type.findByPk(compte.typeID),
+    compte.persID ? Personne.findByPk(compte.persID) : null,
+  ]);
+  return {
+    id: compte.userId,
+    username: compte.username,
+    type: type ? type.TypeName : null,
+    nom: personne ? personne.nom : null,
+    prenom: personne ? personne.prenom : null,
+  };
+};
+
 exports.login = catchAsync(async (req, res, next) => {
   const { username, password } = req.body;
 
@@ -44,10 +59,7 @@ exports.login = catchAsync(async (req, res, next) => {
     );
   }
 
-  // 3. Retrieve user type information
-  const userType = await Type.findByPk(user.typeID); // Assuming Type is the model for user types
-
-  // 4. If everything is okay, open the session
+  // 3. If everything is okay, open the session
   const token = signToken(user.userId);
 
   res.cookie("jwt", token, sessionCookie());
@@ -55,13 +67,7 @@ exports.login = catchAsync(async (req, res, next) => {
   // The token stays in the httpOnly cookie, out of reach of page scripts.
   res.status(200).json({
     status: "success",
-    data: {
-      user: {
-        id: user.userId,
-        username: user.username,
-        type: userType ? userType.TypeName : null, // Assuming 'name' is the field for type name
-      },
-    },
+    data: { user: await describe(user) },
   });
 });
 
@@ -105,21 +111,8 @@ exports.createUser = async (req, res, next) => {
 
 /** The signed-in account, as the web app needs it on every page load. */
 exports.me = catchAsync(async (req, res) => {
-  const personne = await Personne.findByPk(req.user.persID);
-  res.status(200).json({
-    status: "success",
-    data: {
-      user: {
-        id: req.user.userId,
-        username: req.user.username,
-        type: req.user.Type ? req.user.Type.TypeName : null,
-        nom: personne ? personne.nom : null,
-        prenom: personne ? personne.prenom : null,
-      },
-    },
-  });
+  res.status(200).json({ status: "success", data: { user: await describe(req.user) } });
 });
-
 /** Ends the session by removing its cookie. */
 exports.logout = (req, res) => {
   const { maxAge, ...options } = sessionCookie();

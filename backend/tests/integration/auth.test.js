@@ -10,7 +10,7 @@ describe("POST /api/v1/auth/login", () => {
       .post("/api/v1/auth/login")
       .send({ username: compte.username, password })
       .expect(200);
-    expect(res.body.data.user).toMatchObject({ username: compte.username, type: "technicien" });
+    expect(res.body.data.user).toMatchObject({ username: compte.username, type: "technicien", nom: "Test" });
   });
 
   it("keeps the session in an httpOnly cookie that expires", async () => {

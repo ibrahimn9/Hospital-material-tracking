@@ -1,90 +1,37 @@
 const Structure = require("../models/Structure");
+const ApiError = require("../utils/ApiError");
+const catchAsync = require("../utils/catchAsync");
 
-// Create a new Structure
-exports.createStructure = async (req, res) => {
-  try {
-    const { structureName } = req.body;
-    const newStructure = await Structure.create({ structureName });
-    res.status(201).json(newStructure);
-  } catch (error) {
-    res
-      .status(500)
-      .json({ message: "Erreur lors de la création de la structure", error });
-  }
+const findOr404 = async (id) => {
+  const record = await Structure.findByPk(id);
+  if (!record) throw new ApiError("Structure non trouvée", 404);
+  return record;
 };
 
-// Get all Structures
-exports.getAllStructures = async (req, res) => {
-  try {
-    const structures = await Structure.findAll();
-    res.status(200).json(structures);
-  } catch (error) {
-    res
-      .status(500)
-      .json({
-        message: "Erreur lors de la récupération des structures",
-        error,
-      });
-  }
-};
+exports.createStructure = catchAsync(async (req, res) => {
+  const { structureName } = req.body;
+  const record = await Structure.create({ structureName });
+  res.status(201).json(record);
+});
 
-// Get a single Structure by ID
-exports.getStructureById = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const structure = await Structure.findByPk(id);
-    if (!structure) {
-      return res.status(404).json({ message: "Structure non trouvée" });
-    }
-    res.status(200).json(structure);
-  } catch (error) {
-    res
-      .status(500)
-      .json({
-        message: "Erreur lors de la récupération de la structure",
-        error,
-      });
-  }
-};
+exports.getAllStructures = catchAsync(async (req, res) => {
+  res.status(200).json(await Structure.findAll());
+});
 
-// Update a Structure by ID
-exports.updateStructure = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { structureName } = req.body;
-    const structure = await Structure.findByPk(id);
-    if (!structure) {
-      return res.status(404).json({ message: "Structure non trouvée" });
-    }
-    structure.structureName = structureName;
-    await structure.save();
-    res.status(200).json(structure);
-  } catch (error) {
-    res
-      .status(500)
-      .json({
-        message: "Erreur lors de la mise à jour de la structure",
-        error,
-      });
-  }
-};
+exports.getStructureById = catchAsync(async (req, res) => {
+  res.status(200).json(await findOr404(req.params.id));
+});
 
-// Delete a Structure by ID
-exports.deleteStructure = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const structure = await Structure.findByPk(id);
-    if (!structure) {
-      return res.status(404).json({ message: "Structure non trouvée" });
-    }
-    await structure.destroy();
-    res.status(200).json({ message: "Structure supprimée avec succès" });
-  } catch (error) {
-    res
-      .status(500)
-      .json({
-        message: "Erreur lors de la suppression de la structure",
-        error,
-      });
-  }
-};
+exports.updateStructure = catchAsync(async (req, res) => {
+  const record = await findOr404(req.params.id);
+  const { structureName } = req.body;
+  if (structureName !== undefined) record.structureName = structureName;
+  await record.save();
+  res.status(200).json(record);
+});
+
+exports.deleteStructure = catchAsync(async (req, res) => {
+  const record = await findOr404(req.params.id);
+  await record.destroy();
+  res.status(200).json({ message: "Structure supprimée avec succès" });
+});

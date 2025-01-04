@@ -44,3 +44,14 @@ describe("unknown routes", () => {
     expect(res.body.status).toBe("fail");
   });
 });
+
+describe("malformed bodies", () => {
+  it("answer 400 to invalid JSON", async () => {
+    const res = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Content-Type", "application/json")
+      .send('{"username": ')
+      .expect(400);
+    expect(res.body).toEqual({ status: "fail", message: "Corps JSON invalide." });
+  });
+});

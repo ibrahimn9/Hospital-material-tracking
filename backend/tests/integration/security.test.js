@@ -37,3 +37,10 @@ describe("query parameters", () => {
     expect(res.body.state).toBe("2");
   });
 });
+
+describe("unknown routes", () => {
+  it("answer 404", async () => {
+    const res = await request(app).get("/api/v1/nothing-here").expect(404);
+    expect(res.body.status).toBe("fail");
+  });
+});

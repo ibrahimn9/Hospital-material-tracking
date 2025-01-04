@@ -50,7 +50,7 @@ app.use("/api/v1/rapports", rapportRoutes);
 
 // Handle unmounted routes
 app.all("*", (req, res, next) => {
-  next(new ApiError(`Can't find this route: ${req.originalUrl}`, 400));
+  next(new ApiError(`Route introuvable : ${req.originalUrl}`, 404));
 });
 
 // Global error handling middleware

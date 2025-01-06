@@ -1,61 +1,38 @@
-const Service = require('../models/Service');
+const Service = require("../models/Service");
+const ApiError = require("../utils/ApiError");
+const catchAsync = require("../utils/catchAsync");
 
-exports.createService = async (req, res) => {
-  try {
-    const { serviceName, structureID } = req.body;
-    const newService = await Service.create({ serviceName, structureID });
-    res.status(201).json(newService);
-  } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la création du service", error });
-  }
+const findOr404 = async (id) => {
+  const record = await Service.findByPk(id);
+  if (!record) throw new ApiError("Service non trouvé", 404);
+  return record;
 };
 
-exports.getAllServices = async (req, res) => {
-  try {
-    const services = await Service.findAll();
-    res.status(200).json(services);
-  } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la récupération des services", error });
-  }
-};
+exports.createService = catchAsync(async (req, res) => {
+  const { serviceName, structureID } = req.body;
+  const record = await Service.create({ serviceName, structureID });
+  res.status(201).json(record);
+});
 
-exports.getServiceById = async (req, res) => {
-  try {
-    const service = await Service.findByPk(req.params.id);
-    if (!service) {
-      return res.status(404).json({ message: "Service non trouvé" });
-    }
-    res.status(200).json(service);
-  } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la récupération du service", error });
-  }
-};
+exports.getAllServices = catchAsync(async (req, res) => {
+  res.status(200).json(await Service.findAll());
+});
 
-exports.updateService = async (req, res) => {
-  try {
-    const { serviceName, structureID } = req.body;
-    const service = await Service.findByPk(req.params.id);
-    if (!service) {
-      return res.status(404).json({ message: "Service non trouvé" });
-    }
-    service.serviceName = serviceName;
-    service.structureID = structureID;
-    await service.save();
-    res.status(200).json(service);
-  } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la mise à jour du service", error });
-  }
-};
+exports.getServiceById = catchAsync(async (req, res) => {
+  res.status(200).json(await findOr404(req.params.id));
+});
 
-exports.deleteService = async (req, res) => {
-  try {
-    const service = await Service.findByPk(req.params.id);
-    if (!service) {
-      return res.status(404).json({ message: "Service non trouvé" });
-    }
-    await service.destroy();
-    res.status(200).json({ message: "Service supprimé avec succès" });
-  } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la suppression du service", error });
-  }
-};
+exports.updateService = catchAsync(async (req, res) => {
+  const record = await findOr404(req.params.id);
+  const { serviceName, structureID } = req.body;
+  if (serviceName !== undefined) record.serviceName = serviceName;
+  if (structureID !== undefined) record.structureID = structureID;
+  await record.save();
+  res.status(200).json(record);
+});
+
+exports.deleteService = catchAsync(async (req, res) => {
+  const record = await findOr404(req.params.id);
+  await record.destroy();
+  res.status(200).json({ message: "Service supprimé avec succès" });
+});

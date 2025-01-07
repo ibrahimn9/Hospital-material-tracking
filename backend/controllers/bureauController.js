@@ -1,61 +1,38 @@
-const Bureau = require('../models/Bureau');
+const Bureau = require("../models/Bureau");
+const ApiError = require("../utils/ApiError");
+const catchAsync = require("../utils/catchAsync");
 
-exports.createBureau = async (req, res) => {
-  try {
-    const { bureauName, servID } = req.body;
-    const newBureau = await Bureau.create({ bureauName, servID });
-    res.status(201).json(newBureau);
-  } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la création du bureau", error });
-  }
+const findOr404 = async (id) => {
+  const record = await Bureau.findByPk(id);
+  if (!record) throw new ApiError("Bureau non trouvé", 404);
+  return record;
 };
 
-exports.getAllBureaux = async (req, res) => {
-  try {
-    const bureaux = await Bureau.findAll();
-    res.status(200).json(bureaux);
-  } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la récupération des bureaux", error });
-  }
-};
+exports.createBureau = catchAsync(async (req, res) => {
+  const { bureauName, servID } = req.body;
+  const record = await Bureau.create({ bureauName, servID });
+  res.status(201).json(record);
+});
 
-exports.getBureauById = async (req, res) => {
-  try {
-    const bureau = await Bureau.findByPk(req.params.id);
-    if (!bureau) {
-      return res.status(404).json({ message: "Bureau non trouvé" });
-    }
-    res.status(200).json(bureau);
-  } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la récupération du bureau", error });
-  }
-};
+exports.getAllBureaux = catchAsync(async (req, res) => {
+  res.status(200).json(await Bureau.findAll());
+});
 
-exports.updateBureau = async (req, res) => {
-  try {
-    const { bureauName, servID } = req.body;
-    const bureau = await Bureau.findByPk(req.params.id);
-    if (!bureau) {
-      return res.status(404).json({ message: "Bureau non trouvé" });
-    }
-    bureau.bureauName = bureauName;
-    bureau.servID = servID;
-    await bureau.save();
-    res.status(200).json(bureau);
-  } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la mise à jour du bureau", error });
-  }
-};
+exports.getBureauById = catchAsync(async (req, res) => {
+  res.status(200).json(await findOr404(req.params.id));
+});
 
-exports.deleteBureau = async (req, res) => {
-  try {
-    const bureau = await Bureau.findByPk(req.params.id);
-    if (!bureau) {
-      return res.status(404).json({ message: "Bureau non trouvé" });
-    }
-    await bureau.destroy();
-    res.status(200).json({ message: "Bureau supprimé avec succès" });
-  } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la suppression du bureau", error });
-  }
-};
+exports.updateBureau = catchAsync(async (req, res) => {
+  const record = await findOr404(req.params.id);
+  const { bureauName, servID } = req.body;
+  if (bureauName !== undefined) record.bureauName = bureauName;
+  if (servID !== undefined) record.servID = servID;
+  await record.save();
+  res.status(200).json(record);
+});
+
+exports.deleteBureau = catchAsync(async (req, res) => {
+  const record = await findOr404(req.params.id);
+  await record.destroy();
+  res.status(200).json({ message: "Bureau supprimé avec succès" });
+});

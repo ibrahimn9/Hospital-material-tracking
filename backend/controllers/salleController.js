@@ -1,61 +1,38 @@
-const Salle = require('../models/Salle');
+const Salle = require("../models/Salle");
+const ApiError = require("../utils/ApiError");
+const catchAsync = require("../utils/catchAsync");
 
-exports.createSalle = async (req, res) => {
-  try {
-    const { salleName, bureauID } = req.body;
-    const newSalle = await Salle.create({ salleName, bureauID });
-    res.status(201).json(newSalle);
-  } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la création de la salle", error });
-  }
+const findOr404 = async (id) => {
+  const record = await Salle.findByPk(id);
+  if (!record) throw new ApiError("Salle non trouvée", 404);
+  return record;
 };
 
-exports.getAllSalles = async (req, res) => {
-  try {
-    const salles = await Salle.findAll();
-    res.status(200).json(salles);
-  } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la récupération des salles", error });
-  }
-};
+exports.createSalle = catchAsync(async (req, res) => {
+  const { salleName, bureauID } = req.body;
+  const record = await Salle.create({ salleName, bureauID });
+  res.status(201).json(record);
+});
 
-exports.getSalleById = async (req, res) => {
-  try {
-    const salle = await Salle.findByPk(req.params.id);
-    if (!salle) {
-      return res.status(404).json({ message: "Salle non trouvée" });
-    }
-    res.status(200).json(salle);
-  } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la récupération de la salle", error });
-  }
-};
+exports.getAllSalles = catchAsync(async (req, res) => {
+  res.status(200).json(await Salle.findAll());
+});
 
-exports.updateSalle = async (req, res) => {
-  try {
-    const { salleName, bureauID } = req.body;
-    const salle = await Salle.findByPk(req.params.id);
-    if (!salle) {
-      return res.status(404).json({ message: "Salle non trouvée" });
-    }
-    salle.salleName = salleName;
-    salle.bureauID = bureauID;
-    await salle.save();
-    res.status(200).json(salle);
-  } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la mise à jour de la salle", error });
-  }
-};
+exports.getSalleById = catchAsync(async (req, res) => {
+  res.status(200).json(await findOr404(req.params.id));
+});
 
-exports.deleteSalle = async (req, res) => {
-  try {
-    const salle = await Salle.findByPk(req.params.id);
-    if (!salle) {
-      return res.status(404).json({ message: "Salle non trouvée" });
-    }
-    await salle.destroy();
-    res.status(200).json({ message: "Salle supprimée avec succès" });
-  } catch (error) {
-    res.status(500).json({ message: "Erreur lors de la suppression de la salle", error });
-  }
-};
+exports.updateSalle = catchAsync(async (req, res) => {
+  const record = await findOr404(req.params.id);
+  const { salleName, bureauID } = req.body;
+  if (salleName !== undefined) record.salleName = salleName;
+  if (bureauID !== undefined) record.bureauID = bureauID;
+  await record.save();
+  res.status(200).json(record);
+});
+
+exports.deleteSalle = catchAsync(async (req, res) => {
+  const record = await findOr404(req.params.id);
+  await record.destroy();
+  res.status(200).json({ message: "Salle supprimée avec succès" });
+});

@@ -1,78 +1,43 @@
 const Material = require("../models/Material");
 const State = require("../models/State");
+const ApiError = require("../utils/ApiError");
+const catchAsync = require("../utils/catchAsync");
 
-// Create a new material
-exports.createMaterial = async (req, res) => {
-  try {
-    const newMaterial = await Material.create(req.body);
-    res.status(201).json(newMaterial);
-  } catch (error) {
-    res.status(500).json({ message: "Failed to create material", error });
-  }
+// The columns a request may set: never the id or the timestamps.
+const FIELDS = ["type", "materialName", "model", "desc", "salleID", "stateID", "respID"];
+
+const pick = (body) =>
+  Object.fromEntries(FIELDS.filter((field) => body[field] !== undefined).map((field) => [field, body[field]]));
+
+const findOr404 = async (id) => {
+  const material = await Material.findByPk(id);
+  if (!material) throw new ApiError("Matériel non trouvé", 404);
+  return material;
 };
 
-// Get all materials
-exports.getAllMaterials = async (req, res) => {
-  try {
-    const materials = await Material.findAll({
-      include: [
-        {
-          model: State,
-          attributes: ["stateName"], // Specify the attributes to include from the State model
-        },
-      ],
-    });
-    res.status(200).json(materials);
-  } catch (error) {
-    res.status(500).json({ message: "Failed to retrieve materials", error });
-  }
-};
+exports.createMaterial = catchAsync(async (req, res) => {
+  res.status(201).json(await Material.create(pick(req.body)));
+});
 
-// Get material by ID
-exports.getMaterialById = async (req, res) => {
-  try {
-    const material = await Material.findByPk(req.params.id);
-    if (material) {
-      res.status(200).json(material);
-    } else {
-      res.status(404).json({ message: "Material not found" });
-    }
-  } catch (error) {
-    res.status(500).json({ message: "Failed to retrieve material", error });
-  }
-};
+exports.getAllMaterials = catchAsync(async (req, res) => {
+  const materials = await Material.findAll({
+    include: [{ model: State, attributes: ["stateName"] }],
+  });
+  res.status(200).json(materials);
+});
 
-// Update a material by ID
-exports.updateMaterial = async (req, res) => {
-  try {
-    const [updated] = await Material.update(req.body, {
-      where: { materialID: req.params.id },
-    });
+exports.getMaterialById = catchAsync(async (req, res) => {
+  res.status(200).json(await findOr404(req.params.id));
+});
 
-    if (updated) {
-      const updatedMaterial = await Material.findByPk(req.params.id);
-      res.status(200).json(updatedMaterial);
-    } else {
-      res.status(404).json({ message: "Material not found" });
-    }
-  } catch (error) {
-    res.status(500).json({ message: "Failed to update material", error });
-  }
-};
+exports.updateMaterial = catchAsync(async (req, res) => {
+  const material = await findOr404(req.params.id);
+  await material.update(pick(req.body));
+  res.status(200).json(material);
+});
 
-// Delete a material by ID
-exports.deleteMaterial = async (req, res) => {
-  try {
-    const deleted = await Material.destroy({
-      where: { materialID: req.params.id },
-    });
-
-    if (deleted) {
-      res.status(200).json({ message: "Material deleted successfully" });
-    } else {
-      res.status(404).json({ message: "Material not found" });
-    }
-  } catch (error) {
-    res.status(500).json({ message: "Failed to delete material", error });
-  }
-};
+exports.deleteMaterial = catchAsync(async (req, res) => {
+  const material = await findOr404(req.params.id);
+  await material.destroy();
+  res.status(200).json({ message: "Material deleted successfully" });
+});

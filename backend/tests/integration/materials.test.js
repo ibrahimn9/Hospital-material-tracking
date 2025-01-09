@@ -24,3 +24,29 @@ const material = async () => ({
 describe("/api/v1/material/materials", () => {
   readableByAllWritableByAdmins("/api/v1/material/materials", material);
 });
+
+describe("equipment fields", () => {
+  it("ignores columns a request may not set", async () => {
+    const { signedIn } = require("../helpers");
+    const { agent } = await signedIn("admin");
+    const res = await agent
+      .post("/api/v1/material/materials")
+      .send({ ...(await material()), materialID: 4242, createdAt: "2000-01-01" })
+      .expect(201);
+    expect(res.body.materialID).not.toBe(4242);
+    expect(new Date(res.body.createdAt).getFullYear()).toBeGreaterThan(2000);
+
+    const updated = await agent
+      .put(`/api/v1/material/materials/${res.body.materialID}`)
+      .send({ stateID: 3, materialID: 1 })
+      .expect(200);
+    expect(updated.body).toMatchObject({ materialID: res.body.materialID, stateID: 3 });
+  });
+
+  it("answers 404 for equipment that does not exist", async () => {
+    const { signedIn } = require("../helpers");
+    const { agent } = await signedIn("admin");
+    await agent.get("/api/v1/material/materials/999999").expect(404);
+    await agent.delete("/api/v1/material/materials/999999").expect(404);
+  });
+});

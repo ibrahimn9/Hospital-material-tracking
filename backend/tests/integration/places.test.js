@@ -1,0 +1,60 @@
+const sequelize = require("../../config/database");
+const { Structure, Service, Bureau, Salle, Material } = require("../../models");
+const { signedIn, createAccount } = require("../helpers");
+
+afterAll(() => sequelize.close());
+
+let admin;
+beforeAll(async () => {
+  admin = (await signedIn("admin")).agent;
+});
+
+const facility = async () => {
+  const structure = await Structure.create({ structureName: "Polyclinique Ouest" });
+  const service = await Service.create({ serviceName: "Urgences", structureID: structure.structureID });
+  const bureau = await Bureau.create({ bureauName: "Tri", servID: service.servID });
+  const salle = await Salle.create({ salleName: "Box 1", bureauID: bureau.bureauID });
+  return { structure, service, bureau, salle };
+};
+
+describe("place endpoints", () => {
+  it("rename a place", async () => {
+    const { bureau } = await facility();
+    const res = await admin.put(`/api/v1/bureaux/${bureau.bureauID}`).send({ bureauName: "Triage" }).expect(200);
+    expect(res.body).toMatchObject({ bureauName: "Triage", servID: bureau.servID });
+  });
+
+  it("answer 404 for a place that does not exist", async () => {
+    await admin.get("/api/v1/salles/999999").expect(404);
+    await admin.put("/api/v1/services/999999").send({ serviceName: "X" }).expect(404);
+    await admin.delete("/api/v1/structures/999999").expect(404);
+  });
+
+  it("refuse to delete a place that still holds something", async () => {
+    const { structure, service, bureau, salle } = await facility();
+    await admin.delete(`/api/v1/structures/${structure.structureID}`).expect(409);
+    await admin.delete(`/api/v1/services/${service.servID}`).expect(409);
+    await admin.delete(`/api/v1/bureaux/${bureau.bureauID}`).expect(409);
+
+    const { compte } = await createAccount("technicien");
+    await Material.create({
+      type: "Ordinateur",
+      materialName: "PC box",
+      model: "HP",
+      salleID: salle.salleID,
+      stateID: 1,
+      respID: compte.userId,
+    });
+    const res = await admin.delete(`/api/v1/salles/${salle.salleID}`).expect(409);
+    expect(res.body.message).toMatch(/dépendent/);
+  });
+
+  it("delete an empty place", async () => {
+    const structure = await Structure.create({ structureName: "Annexe" });
+    await admin.delete(`/api/v1/structures/${structure.structureID}`).expect(200);
+  });
+
+  it("refuse a reference to a place that does not exist", async () => {
+    await admin.post("/api/v1/services").send({ serviceName: "Fantôme", structureID: 999999 }).expect(400);
+  });
+});

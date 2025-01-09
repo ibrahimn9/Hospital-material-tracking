@@ -1,5 +1,5 @@
 const sequelize = require("../../config/database");
-const { Compte } = require("../../models");
+const { Compte, Personne } = require("../../models");
 const { app, request, signedIn } = require("../helpers");
 
 afterAll(() => sequelize.close());
@@ -46,7 +46,7 @@ describe("/api/v1/compte", () => {
     const username = `hash_${Date.now()}`;
     const { body } = await agent
       .post("/api/v1/compte")
-      .send({ username, password: "First12345", typeID: 3 })
+      .send({ username, password: "First12345", typeName: "utilisateur", nom: "Kaci", prenom: "Rym", date_naissance: "1995-05-05" })
       .expect(201);
     const stored = await Compte.scope("withPassword").findByPk(body.userId);
     expect(stored.password).not.toBe("First12345");
@@ -62,5 +62,40 @@ describe("/api/v1/compte", () => {
       .post("/api/v1/auth/create-user")
       .send({ nom: "A", prenom: "B", date_naissance: "1990-01-01", username: `weak_${Date.now()}`, password: "123", typeName: "utilisateur" })
       .expect(400);
+  });
+
+  it("creates an account and its person together", async () => {
+    const { agent } = await signedIn("admin");
+    const res = await agent
+      .post("/api/v1/compte")
+      .send({ username: `rym_${Date.now()}`, password: "Secret12345", typeName: "technicien", nom: "Kaci", prenom: "Rym", date_naissance: "1995-05-05" })
+      .expect(201);
+    expect(res.body).toMatchObject({ Personne: { nom: "Kaci", prenom: "Rym" }, Type: { TypeName: "technicien" } });
+  });
+
+  it("rolls the person back when the account cannot be created", async () => {
+    const { agent } = await signedIn("admin");
+    const before = await Personne.count();
+    await agent
+      .post("/api/v1/compte")
+      .send({ username: `x_${Date.now()}`, password: "123", typeName: "utilisateur", nom: "A", prenom: "B", date_naissance: "1990-01-01" })
+      .expect(400);
+    expect(await Personne.count()).toBe(before);
+  });
+
+  it("updates only the fields sent", async () => {
+    const { agent } = await signedIn("admin");
+    const { body } = await agent
+      .post("/api/v1/compte")
+      .send({ username: `edit_${Date.now()}`, password: "Secret12345", typeName: "utilisateur", nom: "Old", prenom: "Name", date_naissance: "1990-01-01" })
+      .expect(201);
+    const res = await agent.put(`/api/v1/compte/${body.userId}`).send({ nom: "New", typeName: "technicien" }).expect(200);
+    expect(res.body).toMatchObject({ username: body.username, Personne: { nom: "New", prenom: "Name" }, Type: { TypeName: "technicien" } });
+    await request(app).post("/api/v1/auth/login").send({ username: body.username, password: "Secret12345" }).expect(200);
+  });
+
+  it("does not let an administrator delete their own account", async () => {
+    const { agent, compte } = await signedIn("admin");
+    await agent.delete(`/api/v1/compte/${compte.userId}`).expect(400);
   });
 });

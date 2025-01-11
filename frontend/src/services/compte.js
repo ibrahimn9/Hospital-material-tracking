@@ -3,7 +3,7 @@ import api from "./api";
 const baseUrl = "/compte";
 
 const createOne = async (body) => {
-  return await api.post("/auth/create-user", body);
+  return await api.post(baseUrl, body);
 };
 
 const getAll = async () => {

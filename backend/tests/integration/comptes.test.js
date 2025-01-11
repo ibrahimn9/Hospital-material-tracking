@@ -28,7 +28,7 @@ describe("/api/v1/compte", () => {
     list.body.forEach((compte) => expect(compte).not.toHaveProperty("password"));
 
     const created = await agent
-      .post("/api/v1/auth/create-user")
+      .post("/api/v1/compte")
       .send({
         nom: "Saidi",
         prenom: "Omar",
@@ -59,7 +59,7 @@ describe("/api/v1/compte", () => {
   it("refuses a weak password", async () => {
     const { agent } = await signedIn("admin");
     await agent
-      .post("/api/v1/auth/create-user")
+      .post("/api/v1/compte")
       .send({ nom: "A", prenom: "B", date_naissance: "1990-01-01", username: `weak_${Date.now()}`, password: "123", typeName: "utilisateur" })
       .expect(400);
   });

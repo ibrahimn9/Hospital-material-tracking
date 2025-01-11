@@ -71,44 +71,6 @@ exports.login = catchAsync(async (req, res, next) => {
   });
 });
 
-exports.createUser = async (req, res, next) => {
-  try {
-    const { nom, prenom, date_naissance, username, password, typeName } =
-      req.body;
-
-    // Check if username already exists
-    const existingUser = await Compte.findOne({ where: { username } });
-    if (existingUser) {
-      return res
-        .status(400)
-        .json({ message: "Le nom d'utilisateur existe déjà" });
-    }
-
-    // Create Personne record
-    const personne = await Personne.create({ nom, prenom, date_naissance });
-
-    // Find typeID by typeName
-    const type = await Type.findOne({ where: { TypeName: typeName } });
-    if (!type) {
-      return res.status(400).json({ message: "Type de nom invalide" });
-    }
-
-    const typeID = type.typeID;
-
-    // Create Compte record
-    const user = await Compte.create({
-      username,
-      password,
-      typeID,
-      persID: personne.persID,
-    });
-
-    res.status(201).json({ message: "Utilisateur créé avec succès", user });
-  } catch (error) {
-    next(error);
-  }
-};
-
 /** The signed-in account, as the web app needs it on every page load. */
 exports.me = catchAsync(async (req, res) => {
   res.status(200).json({ status: "success", data: { user: await describe(req.user) } });

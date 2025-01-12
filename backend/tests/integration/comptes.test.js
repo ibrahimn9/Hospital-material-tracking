@@ -38,7 +38,7 @@ describe("/api/v1/compte", () => {
         typeName: "technicien",
       })
       .expect(201);
-    expect(created.body.user).not.toHaveProperty("password");
+    expect(created.body).not.toHaveProperty("password");
   });
 
   it("stores a hash when an account is created or its password changed", async () => {

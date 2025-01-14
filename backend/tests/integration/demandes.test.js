@@ -73,4 +73,13 @@ describe("/api/v1/demandes", () => {
       .expect(200);
     expect(res.body.decision).toBe("traité");
   });
+
+  it("lets a technician clear a remark", async () => {
+    const author = await signedIn("utilisateur");
+    const { body } = await author.agent.post("/api/v1/demandes").send({ type: "Autre", desc: "Scanner" }).expect(201);
+    const tech = await signedIn("technicien");
+    await tech.agent.put(`/api/v1/demandes/${body.id}`).send({ remarque: "Pièce commandée" }).expect(200);
+    const res = await tech.agent.put(`/api/v1/demandes/${body.id}`).send({ remarque: "" }).expect(200);
+    expect(res.body).toMatchObject({ remarque: "", desc: "Scanner" });
+  });
 });

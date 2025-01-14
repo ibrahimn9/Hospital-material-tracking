@@ -1,111 +1,61 @@
 const Demande = require("../models/Demande");
 const Compte = require("../models/Compte");
 const ApiError = require("../utils/ApiError");
-const Rapport = require("../models/Rapport"); // Assuming you have an error handler
+const catchAsync = require("../utils/catchAsync");
 
 /** Technicians and administrators handle every request; staff see their own. */
 const isStaff = (user) => ["admin", "technicien"].includes(user.Type?.TypeName);
 
-// Get all demandes
-exports.getAllDemandes = async (req, res, next) => {
-  try {
-    const where = isStaff(req.user) ? {} : { idCompte: req.user.userId };
-    const demandes = await Demande.findAll({ where });
-    res.status(200).json(demandes);
-  } catch (error) {
-    next(error); // Pass to error handler middleware
-  }
+const canSee = (user, demande) => isStaff(user) || demande.idCompte === user.userId;
+
+/** The request, or 404 when it does not exist or is someone else's. */
+const findVisible = async (user, id, options) => {
+  const demande = await Demande.findByPk(id, options);
+  // Someone else's request is reported as missing, not as forbidden.
+  if (!demande || !canSee(user, demande)) throw new ApiError("Demande not found", 404);
+  return demande;
 };
 
-// Create a new demande
-exports.createDemande = async (req, res, next) => {
+exports.getAllDemandes = catchAsync(async (req, res) => {
+  const where = isStaff(req.user) ? {} : { idCompte: req.user.userId };
+  res.status(200).json(await Demande.findAll({ where }));
+});
+
+exports.createDemande = catchAsync(async (req, res) => {
   const { type, desc } = req.body;
+  const demande = await Demande.create({
+    // The author is the signed-in account, never a value from the body.
+    idCompte: req.user.userId,
+    type,
+    desc,
+    date: new Date(),
+  });
+  res.status(201).json(demande);
+});
 
-  try {
-    const demande = await Demande.create({
-      // The author is the signed-in account, never a value from the body.
-      idCompte: req.user.userId,
-      type,
-      desc,
-      date: new Date(), // Automatically generate current date
-    });
+exports.getDemandeById = catchAsync(async (req, res) => {
+  const demande = await findVisible(req.user, req.params.id, {
+    include: { model: Compte, attributes: ["username"] },
+  });
+  res.status(200).json(demande);
+});
 
-    res.status(201).json(demande);
-  } catch (error) {
-    next(error);
+/** Changes the fields sent, including to an empty value; leaves the others. */
+exports.updateDemande = catchAsync(async (req, res) => {
+  const demande = await findVisible(req.user, req.params.id);
+  for (const field of ["type", "desc", "remarque", "decision"]) {
+    if (req.body[field] !== undefined) demande[field] = req.body[field];
   }
-};
+  await demande.save();
+  res.status(200).json(demande);
+});
 
-// Get a demande by ID
-exports.getDemandeById = async (req, res, next) => {
-  const { id } = req.params;
-
-  try {
-    const demande = await Demande.findByPk(id, {
-      include: {
-        model: Compte,
-        attributes: ["username"],
-      },
-    });
-
-    // Someone else's request is reported as missing, not as forbidden.
-    if (!demande || !(isStaff(req.user) || demande.idCompte === req.user.userId)) {
-      return next(new ApiError("Demande not found", 404));
-    }
-
-    res.status(200).json(demande);
-  } catch (error) {
-    next(error);
+exports.deleteDemande = catchAsync(async (req, res) => {
+  const demande = await findVisible(req.user, req.params.id);
+  // Its author withdraws a request; an administrator may remove any.
+  if (req.user.Type?.TypeName !== "admin" && demande.idCompte !== req.user.userId) {
+    throw new ApiError("Seul l'auteur ou un administrateur peut supprimer cette demande.", 403);
   }
-};
-
-// Update a demande
-exports.updateDemande = async (req, res, next) => {
-  const { id } = req.params;
-  const { type, desc, remarque, decision } = req.body;
-
-  console.log(req.body)
-
-  try {
-    const demande = await Demande.findByPk(id);
-
-    if (!demande) {
-      return next(new ApiError("Demande not found", 404));
-    }
-
-    // Update the demande with the new data
-    demande.type = type || demande.type;
-    demande.desc = desc || demande.desc;
-    demande.remarque = remarque || demande.remarque;
-    demande.decision = decision || demande.decision;
-
-    await demande.save();
-
-    res.status(200).json(demande);
-  } catch (error) {
-    next(error);
-  }
-};
-
-// Delete a demande
-exports.deleteDemande = async (req, res, next) => {
-  const { id } = req.params;
-
-  try {
-    const demande = await Demande.findByPk(id);
-    const isAdmin = req.user.Type?.TypeName === "admin";
-
-    if (!demande || !(isStaff(req.user) || demande.idCompte === req.user.userId)) {
-      return next(new ApiError("Demande not found", 404));
-    }
-    // Its author withdraws a request; an administrator may remove any.
-    if (!isAdmin && demande.idCompte !== req.user.userId) {
-      return next(new ApiError("Seul l'auteur ou un administrateur peut supprimer cette demande.", 403));
-    }
-
-    await demande.destroy();
-    res.status(204).send();
-  } catch (error) {
-    next(error);
-  }
-};
+  await demande.destroy();
+  res.status(204).send();
+});

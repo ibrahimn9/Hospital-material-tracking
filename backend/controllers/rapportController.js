@@ -2,13 +2,15 @@ const Rapport = require("../models/Rapport");
 const Compte = require("../models/Compte");
 const Demande = require("../models/Demande");
 const Personne = require("../models/Personne");
+const ApiError = require("../utils/ApiError");
+const catchAsync = require("../utils/catchAsync");
 
-exports.createRapport = async (req, res, next) => {
+exports.createRapport = catchAsync(async (req, res) => {
   const { idDemande, context } = req.body;
   // The report is signed by the technician who writes it.
   const idCompte = req.user.userId;
+  if (!(await Demande.findByPk(idDemande))) throw new ApiError("Demande not found", 404);
 
-  try {
     // Check if a rapport already exists for the given idDemande
     let existingRapport = await Rapport.findOne({ where: { idDemande } });
 
@@ -38,16 +40,12 @@ exports.createRapport = async (req, res, next) => {
         rapport: newRapport,
       });
     }
-  } catch (error) {
-    next(error);
-  }
-};
+});
 
 /** Technicians and administrators read every report. */
 const isStaff = (user) => ["admin", "technicien"].includes(user.Type?.TypeName);
 
-exports.getAllRapports = async (req, res, next) => {
-  try {
+exports.getAllRapports = catchAsync(async (req, res) => {
     const rapports = await Rapport.findAll({
       include: [
         {
@@ -69,7 +67,4 @@ exports.getAllRapports = async (req, res, next) => {
       ],
     });
     res.status(200).json(rapports);
-  } catch (error) {
-    next(error);
-  }
-};
+});

@@ -45,4 +45,9 @@ describe("/api/v1/rapports", () => {
     const all = await tech.agent.get("/api/v1/rapports").expect(200);
     expect(all.body.map((r) => r.idDemande)).toEqual(expect.arrayContaining([mine.demande.id, theirs.demande.id]));
   });
+
+  it("answers 404 for a report on a request that does not exist", async () => {
+    const tech = await signedIn("technicien");
+    await tech.agent.post("/api/v1/rapports").send({ idDemande: 999999, context: "Rien" }).expect(404);
+  });
 });

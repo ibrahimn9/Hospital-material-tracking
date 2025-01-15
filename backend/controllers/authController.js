@@ -40,15 +40,7 @@ const describe = async (compte) => {
 exports.login = catchAsync(async (req, res, next) => {
   const { username, password } = req.body;
 
-  // 1. Check if username and password exist
-  if (!username || !password) {
-    return next(
-      new ApiError(
-        "Veuillez fournir un nom d'utilisateur et un mot de passe !",
-        400
-      )
-    );
-  }
+  // 1. The fields were checked by loginValidator
 
   // 2. Check if user exists && password is correct
   const user = await Compte.scope("withPassword").findOne({ where: { username } });

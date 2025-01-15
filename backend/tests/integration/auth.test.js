@@ -44,7 +44,12 @@ describe("POST /api/v1/auth/login", () => {
   });
 
   it("asks for both fields", async () => {
-    await request(app).post("/api/v1/auth/login").send({ username: "someone" }).expect(400);
+    const res = await request(app).post("/api/v1/auth/login").send({ username: "someone" }).expect(400);
+    expect(res.body.message).toBe("Le mot de passe est requis.");
+  });
+
+  it("refuses credentials that are not strings", async () => {
+    await request(app).post("/api/v1/auth/login").send({ username: { $gt: "" }, password: ["x"] }).expect(400);
   });
 });
 

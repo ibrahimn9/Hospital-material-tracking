@@ -58,3 +58,14 @@ describe("place endpoints", () => {
     await admin.post("/api/v1/services").send({ serviceName: "Fantôme", structureID: 999999 }).expect(400);
   });
 });
+
+describe("place validation", () => {
+  it("refuses a structure without a name", async () => {
+    const res = await admin.post("/api/v1/structures").send({ structureName: "   " }).expect(400);
+    expect(res.body.message).toMatch(/nom de la structure/);
+  });
+
+  it("refuses an id that is not a number", async () => {
+    await admin.get("/api/v1/structures/abc").expect(400);
+  });
+});

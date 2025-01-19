@@ -69,3 +69,10 @@ describe("place validation", () => {
     await admin.get("/api/v1/structures/abc").expect(400);
   });
 });
+
+describe("service validation", () => {
+  it("refuses a missing name or parent", async () => {
+    const res = await admin.post("/api/v1/services").send({ serviceName: "" }).expect(400);
+    expect(res.body.message).toMatch(/La structure est invalide/);
+  });
+});

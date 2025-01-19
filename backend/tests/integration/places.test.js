@@ -76,3 +76,10 @@ describe("service validation", () => {
     expect(res.body.message).toMatch(/La structure est invalide/);
   });
 });
+
+describe("office validation", () => {
+  it("refuses a missing name or parent", async () => {
+    const res = await admin.post("/api/v1/bureaux").send({ bureauName: "" }).expect(400);
+    expect(res.body.message).toMatch(/Le service est invalide/);
+  });
+});

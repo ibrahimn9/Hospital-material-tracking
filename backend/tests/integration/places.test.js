@@ -83,3 +83,10 @@ describe("office validation", () => {
     expect(res.body.message).toMatch(/Le service est invalide/);
   });
 });
+
+describe("room validation", () => {
+  it("refuses a missing name or parent", async () => {
+    const res = await admin.post("/api/v1/salles").send({ salleName: "" }).expect(400);
+    expect(res.body.message).toMatch(/Le bureau est invalide/);
+  });
+});

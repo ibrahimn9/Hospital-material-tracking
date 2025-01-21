@@ -50,3 +50,24 @@ describe("equipment fields", () => {
     await agent.delete("/api/v1/material/materials/999999").expect(404);
   });
 });
+
+describe("equipment validation", () => {
+  it("refuses an unknown type and missing references", async () => {
+    const { signedIn } = require("../helpers");
+    const { agent } = await signedIn("admin");
+    const res = await agent
+      .post("/api/v1/material/materials")
+      .send({ type: "Grille-pain", materialName: "PC", model: "X" })
+      .expect(400);
+    expect(res.body.message).toMatch(/type doit être/);
+    expect(res.body.message).toMatch(/salle est invalide/);
+  });
+
+  it("lets an update change a single field", async () => {
+    const { signedIn } = require("../helpers");
+    const { agent } = await signedIn("admin");
+    const { body } = await agent.post("/api/v1/material/materials").send(await material()).expect(201);
+    await agent.put(`/api/v1/material/materials/${body.materialID}`).send({ stateID: 2 }).expect(200);
+    await agent.put(`/api/v1/material/materials/${body.materialID}`).send({ type: "Toaster" }).expect(400);
+  });
+});

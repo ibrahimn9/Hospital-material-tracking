@@ -82,4 +82,14 @@ describe("/api/v1/demandes", () => {
     const res = await tech.agent.put(`/api/v1/demandes/${body.id}`).send({ remarque: "" }).expect(200);
     expect(res.body).toMatchObject({ remarque: "", desc: "Scanner" });
   });
+
+  it("refuses an unknown type or decision", async () => {
+    const author = await signedIn("utilisateur");
+    const bad = await author.agent.post("/api/v1/demandes").send({ type: "Fax", desc: "Ligne" }).expect(400);
+    expect(bad.body.message).toContain("Le type doit être");
+    const { body } = await author.agent.post("/api/v1/demandes").send({ type: "Autre", desc: "Clavier" }).expect(201);
+    const tech = await signedIn("technicien");
+    const res = await tech.agent.put(`/api/v1/demandes/${body.id}`).send({ decision: "refusé" }).expect(400);
+    expect(res.body.message).toContain("La décision doit être");
+  });
 });

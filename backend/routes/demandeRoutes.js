@@ -2,18 +2,23 @@ const express = require("express");
 const router = express.Router();
 const demandeController = require("../controllers/demandeController");
 const { protect, restrictTo } = require("../middlewares/authMiddleware");
+const {
+  createDemandeValidator,
+  updateDemandeValidator,
+  demandeIdValidator,
+} = require("../validators/demandeValidators");
 
 router.use(protect);
 
 // Get all demandes
 router.get("/", demandeController.getAllDemandes);
 
-router.post("/", demandeController.createDemande);
+router.post("/", createDemandeValidator, demandeController.createDemande);
 
-router.get("/:id", demandeController.getDemandeById);
+router.get("/:id", demandeIdValidator, demandeController.getDemandeById);
 
-router.put("/:id", restrictTo("admin", "technicien"), demandeController.updateDemande);
+router.put("/:id", restrictTo("admin", "technicien"), updateDemandeValidator, demandeController.updateDemande);
 
-router.delete("/:id", demandeController.deleteDemande);
+router.delete("/:id", demandeIdValidator, demandeController.deleteDemande);
 
 module.exports = router;

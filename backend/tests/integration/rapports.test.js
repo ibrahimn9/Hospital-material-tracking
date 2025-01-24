@@ -50,4 +50,11 @@ describe("/api/v1/rapports", () => {
     const tech = await signedIn("technicien");
     await tech.agent.post("/api/v1/rapports").send({ idDemande: 999999, context: "Rien" }).expect(404);
   });
+
+  it("refuses an empty report", async () => {
+    const tech = await signedIn("technicien");
+    const res = await tech.agent.post("/api/v1/rapports").send({ idDemande: "abc", context: "   " }).expect(400);
+    expect(res.body.message).toContain("La demande est invalide");
+    expect(res.body.message).toContain("Le rapport est requis");
+  });
 });

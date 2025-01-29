@@ -33,6 +33,12 @@ const Compte = sequelize.define('Compte', {
       key: 'persID',
     },
   },
+  // Raised to end every session of the account (see db/migrations/003).
+  tokenVersion: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+  },
 }, {
   tableName: "comptes",
   timestamps: false,
@@ -55,6 +61,7 @@ Compte.HASH_ROUNDS = require("../config").env === "test" ? 4 : 12;
 Compte.prototype.toJSON = function toJSON() {
   const values = { ...this.get() };
   delete values.password;
+  delete values.tokenVersion;
   return values;
 };
 

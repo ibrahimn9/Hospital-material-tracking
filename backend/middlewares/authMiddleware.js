@@ -32,6 +32,9 @@ exports.protect = catchAsync(async (req, res, next) => {
   if (!currentUser) {
     return next(new ApiError("Le compte de cette session n'existe plus.", 401));
   }
+  if (decoded.v !== currentUser.tokenVersion) {
+    return next(new ApiError("Cette session a pris fin, veuillez vous reconnecter.", 401));
+  }
 
   req.user = currentUser;
   next();

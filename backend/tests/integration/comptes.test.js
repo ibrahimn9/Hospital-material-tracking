@@ -98,4 +98,12 @@ describe("/api/v1/compte", () => {
     const { agent, compte } = await signedIn("admin");
     await agent.delete(`/api/v1/compte/${compte.userId}`).expect(400);
   });
+
+  it("ends the sessions of an account whose password changes", async () => {
+    const { agent, compte } = await signedIn("utilisateur");
+    await agent.get("/api/v1/auth/me").expect(200);
+    await Compte.findByPk(compte.userId).then((c) => c.update({ password: "Renewed12345" }));
+    const res = await agent.get("/api/v1/auth/me").expect(401);
+    expect(res.body.message).toContain("Cette session a pris fin");
+  });
 });

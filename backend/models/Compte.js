@@ -53,6 +53,8 @@ Compte.addHook("beforeSave", async (compte) => {
     const problem = passwordProblem(compte.password);
     if (problem) throw new ApiError(problem, 400);
     compte.password = await bcrypt.hash(compte.password, Compte.HASH_ROUNDS);
+    // A new password ends the sessions opened with the old one.
+    if (!compte.isNewRecord) compte.tokenVersion += 1;
   }
 });
 Compte.HASH_ROUNDS = require("../config").env === "test" ? 4 : 12;

@@ -5,8 +5,9 @@ const { Compte, Personne, Type } = require("../models");
 const ApiError = require("../utils/ApiError");
 const catchAsync = require("../utils/catchAsync");
 
-const signToken = (id) => {
-  return jwt.sign({ id }, config.jwtSecret, {
+// The token carries the account's session counter, checked on every request.
+const signToken = (user) => {
+  return jwt.sign({ id: user.userId, v: user.tokenVersion }, config.jwtSecret, {
     expiresIn: `${config.sessionHours}h`,
   });
 };
@@ -52,7 +53,7 @@ exports.login = catchAsync(async (req, res, next) => {
   }
 
   // 3. If everything is okay, open the session
-  const token = signToken(user.userId);
+  const token = signToken(user);
 
   res.cookie("jwt", token, sessionCookie());
 

@@ -68,6 +68,22 @@ exports.login = catchAsync(async (req, res, next) => {
 exports.me = catchAsync(async (req, res) => {
   res.status(200).json({ status: "success", data: { user: await describe(req.user) } });
 });
+/**
+ * Changes the password of the signed-in account once its current one is
+ * confirmed. Other sessions end; this one goes on with a fresh cookie.
+ */
+exports.changePassword = catchAsync(async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  const compte = await Compte.scope("withPassword").findByPk(req.user.userId);
+  if (!(await bcrypt.compare(currentPassword, compte.password))) {
+    throw new ApiError("Le mot de passe actuel est incorrect.", 400);
+  }
+  compte.password = newPassword;
+  await compte.save();
+  res.cookie("jwt", signToken(compte), sessionCookie());
+  res.status(204).send();
+});
+
 /** Ends the session by removing its cookie. */
 exports.logout = (req, res) => {
   const { maxAge, ...options } = sessionCookie();

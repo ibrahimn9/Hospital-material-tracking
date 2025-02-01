@@ -72,3 +72,27 @@ describe("POST /api/v1/auth/logout", () => {
     await agent.get("/api/v1/auth/me").expect(401);
   });
 });
+
+describe("PATCH /api/v1/auth/password", () => {
+  it("changes the password and keeps this session open", async () => {
+    const { agent, compte } = await signedIn("utilisateur");
+    const other = request.agent(app);
+    await other.post("/api/v1/auth/login").send({ username: compte.username, password: "Secret12345" }).expect(200);
+
+    await agent.patch("/api/v1/auth/password").send({ currentPassword: "Secret12345", newPassword: "Changed12345" }).expect(204);
+    await agent.get("/api/v1/auth/me").expect(200);
+    await other.get("/api/v1/auth/me").expect(401);
+    await request(app).post("/api/v1/auth/login").send({ username: compte.username, password: "Changed12345" }).expect(200);
+  });
+
+  it("asks for the current password", async () => {
+    const { agent } = await signedIn("utilisateur");
+    const res = await agent.patch("/api/v1/auth/password").send({ currentPassword: "Wrong12345", newPassword: "Changed12345" }).expect(400);
+    expect(res.body.message).toBe("Le mot de passe actuel est incorrect.");
+  });
+
+  it("applies the password policy", async () => {
+    const { agent } = await signedIn("utilisateur");
+    await agent.patch("/api/v1/auth/password").send({ currentPassword: "Secret12345", newPassword: "short" }).expect(400);
+  });
+});

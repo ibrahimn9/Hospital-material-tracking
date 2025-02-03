@@ -106,4 +106,12 @@ describe("/api/v1/compte", () => {
     const res = await agent.get("/api/v1/auth/me").expect(401);
     expect(res.body.message).toContain("Cette session a pris fin");
   });
+
+  it("lets an administrator reset a password, ending the account's sessions", async () => {
+    const admin = await signedIn("admin");
+    const user = await signedIn("utilisateur");
+    await admin.agent.put(`/api/v1/compte/${user.compte.userId}`).send({ password: "Reset12345" }).expect(200);
+    await user.agent.get("/api/v1/auth/me").expect(401);
+    await request(app).post("/api/v1/auth/login").send({ username: user.compte.username, password: "Reset12345" }).expect(200);
+  });
 });

@@ -84,6 +84,22 @@ exports.changePassword = catchAsync(async (req, res) => {
   res.status(204).send();
 });
 
+/** Changes the name of the signed-in account's holder. */
+exports.updateProfile = catchAsync(async (req, res) => {
+  const changes = {};
+  for (const field of ["nom", "prenom"]) {
+    if (req.body[field] !== undefined) changes[field] = req.body[field];
+  }
+  const compte = req.user;
+  const personne = compte.persID ? await Personne.findByPk(compte.persID) : null;
+  if (personne) await personne.update(changes);
+  else if (changes.nom && changes.prenom) {
+    compte.persID = (await Personne.create(changes)).persID;
+    await compte.save();
+  } else throw new ApiError("Indiquez le nom et le prénom.", 400);
+  res.status(200).json({ status: "success", data: { user: await describe(compte) } });
+});
+
 /** Ends the session by removing its cookie. */
 exports.logout = (req, res) => {
   const { maxAge, ...options } = sessionCookie();

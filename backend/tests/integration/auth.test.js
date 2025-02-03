@@ -96,3 +96,17 @@ describe("PATCH /api/v1/auth/password", () => {
     await agent.patch("/api/v1/auth/password").send({ currentPassword: "Secret12345", newPassword: "short" }).expect(400);
   });
 });
+
+describe("PATCH /api/v1/auth/profile", () => {
+  it("changes only the name fields sent", async () => {
+    const { agent } = await signedIn("technicien");
+    const res = await agent.patch("/api/v1/auth/profile").send({ nom: "Benali", username: "taken" }).expect(200);
+    expect(res.body.data.user).toMatchObject({ nom: "Benali", prenom: expect.stringMatching(/^N\d+$/) });
+    expect(res.body.data.user.username).not.toBe("taken");
+  });
+
+  it("refuses an empty name", async () => {
+    const { agent } = await signedIn("technicien");
+    await agent.patch("/api/v1/auth/profile").send({ prenom: "  " }).expect(400);
+  });
+});

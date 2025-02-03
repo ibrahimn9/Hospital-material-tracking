@@ -109,4 +109,12 @@ describe("PATCH /api/v1/auth/profile", () => {
     const { agent } = await signedIn("technicien");
     await agent.patch("/api/v1/auth/profile").send({ prenom: "  " }).expect(400);
   });
+
+  it("explains that an account without a person cannot edit its name", async () => {
+    const { compte, password } = await createAccount("utilisateur", { persID: null });
+    const agent = request.agent(app);
+    await agent.post("/api/v1/auth/login").send({ username: compte.username, password }).expect(200);
+    const res = await agent.patch("/api/v1/auth/profile").send({ nom: "Haddad" }).expect(400);
+    expect(res.body.message).toContain("fiche personnelle");
+  });
 });

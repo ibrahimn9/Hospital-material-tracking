@@ -90,14 +90,13 @@ exports.updateProfile = catchAsync(async (req, res) => {
   for (const field of ["nom", "prenom"]) {
     if (req.body[field] !== undefined) changes[field] = req.body[field];
   }
-  const compte = req.user;
-  const personne = compte.persID ? await Personne.findByPk(compte.persID) : null;
-  if (personne) await personne.update(changes);
-  else if (changes.nom && changes.prenom) {
-    compte.persID = (await Personne.create(changes)).persID;
-    await compte.save();
-  } else throw new ApiError("Indiquez le nom et le prénom.", 400);
-  res.status(200).json({ status: "success", data: { user: await describe(compte) } });
+  const personne = req.user.persID ? await Personne.findByPk(req.user.persID) : null;
+  // The birth date is required, so only an administrator creates the person.
+  if (!personne) {
+    throw new ApiError("Ce compte n'a pas de fiche personnelle : demandez-la à un administrateur.", 400);
+  }
+  await personne.update(changes);
+  res.status(200).json({ status: "success", data: { user: await describe(req.user) } });
 });
 
 /** Ends the session by removing its cookie. */

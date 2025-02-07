@@ -1,6 +1,6 @@
 import api from "./api";
 
-const baseUrl = "/compte";
+const baseUrl = "/comptes";
 
 const createOne = async (body) => {
   return await api.post(baseUrl, body);

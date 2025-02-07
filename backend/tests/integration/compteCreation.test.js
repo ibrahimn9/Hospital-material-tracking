@@ -16,19 +16,19 @@ const newUser = (typeName = "admin") => {
   };
 };
 
-describe("POST /api/v1/compte, account creation", () => {
+describe("POST /api/v1/comptes, account creation", () => {
   it("refuses visitors, who could otherwise make themselves administrators", async () => {
-    await request(app).post("/api/v1/compte").send(newUser()).expect(401);
+    await request(app).post("/api/v1/comptes").send(newUser()).expect(401);
   });
 
   it("refuses accounts that are not administrators", async () => {
     const { agent } = await signedIn("technicien");
-    await agent.post("/api/v1/compte").send(newUser()).expect(403);
+    await agent.post("/api/v1/comptes").send(newUser()).expect(403);
   });
 
   it("lets an administrator create an account", async () => {
     const { agent } = await signedIn("admin");
-    await agent.post("/api/v1/compte").send(newUser("utilisateur")).expect(201);
+    await agent.post("/api/v1/comptes").send(newUser("utilisateur")).expect(201);
   });
 });
 
@@ -36,7 +36,7 @@ describe("account validation", () => {
   it("names every invalid field", async () => {
     const { agent } = await signedIn("admin");
     const res = await agent
-      .post("/api/v1/compte")
+      .post("/api/v1/comptes")
       .send({ username: "a b", password: "Secret12345", typeName: "chef", nom: "", prenom: "X", date_naissance: "10/04/1992" })
       .expect(400);
     for (const part of ["nom d'utilisateur", "type de compte", "Le nom est requis", "date de naissance"]) {

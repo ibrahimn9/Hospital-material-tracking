@@ -11,10 +11,10 @@ const router = express.Router();
 // CRUD Routes for Material
 router.use(protect);
 
-router.post('/materials', restrictTo("admin"), createMaterialValidator, materialController.createMaterial);
-router.get('/materials', materialController.getAllMaterials);
-router.get('/materials/:id', materialIdValidator, materialController.getMaterialById);
-router.put('/materials/:id', restrictTo("admin"), updateMaterialValidator, materialController.updateMaterial);
-router.delete('/materials/:id', restrictTo("admin"), materialIdValidator, materialController.deleteMaterial);
+router.post('/', restrictTo("admin"), createMaterialValidator, materialController.createMaterial);
+router.get('/', materialController.getAllMaterials);
+router.get('/:id', materialIdValidator, materialController.getMaterialById);
+router.put('/:id', restrictTo("admin"), updateMaterialValidator, materialController.updateMaterial);
+router.delete('/:id', restrictTo("admin"), materialIdValidator, materialController.deleteMaterial);
 
 module.exports = router;

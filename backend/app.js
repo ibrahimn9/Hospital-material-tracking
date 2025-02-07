@@ -39,7 +39,7 @@ if (config.env === "development") {
 
 // Routes
 app.use("/api/v1/auth", authRoutes);
-app.use("/api/v1/material", materialRoutes);
+app.use("/api/v1/materials", materialRoutes);
 app.use("/api/v1/compte", compteRoutes);
 app.use("/api/v1/structures", structureRoutes);
 app.use("/api/v1/services", serviceRoutes);

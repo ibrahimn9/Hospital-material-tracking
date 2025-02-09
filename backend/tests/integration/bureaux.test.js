@@ -1,11 +1,12 @@
 const sequelize = require("../../config/database");
+const { uniqueName } = require("../helpers");
 const { Structure, Service, Bureau } = require("../../models");
 const { readableByAllWritableByAdmins } = require("../accessCases");
 
 afterAll(() => sequelize.close());
 
 const service = async () => {
-  const { structureID } = await Structure.create({ structureName: "Polyclinique" });
+  const { structureID } = await Structure.create({ structureName: uniqueName("Polyclinique") });
   return Service.create({ serviceName: "Pédiatrie", structureID });
 };
 

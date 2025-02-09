@@ -4,6 +4,12 @@ const { Compte, Personne, Type } = require("../models");
 
 let counter = 0;
 
+/** A name no other row of the test run has, for columns that must be unique. */
+const uniqueName = (base) => {
+  counter += 1;
+  return `${base} ${counter}`;
+};
+
 /** Creates an account of the given type and returns it with its password. */
 const createAccount = async (typeName = "utilisateur", overrides = {}) => {
   counter += 1;
@@ -28,4 +34,4 @@ const signedIn = async (typeName) => {
   return { agent, compte };
 };
 
-module.exports = { app, request, createAccount, signedIn };
+module.exports = { app, request, createAccount, signedIn, uniqueName };

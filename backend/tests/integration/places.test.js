@@ -1,6 +1,6 @@
 const sequelize = require("../../config/database");
 const { Structure, Service, Bureau, Salle, Material } = require("../../models");
-const { signedIn, createAccount } = require("../helpers");
+const { signedIn, createAccount, uniqueName } = require("../helpers");
 
 afterAll(() => sequelize.close());
 
@@ -10,7 +10,7 @@ beforeAll(async () => {
 });
 
 const facility = async () => {
-  const structure = await Structure.create({ structureName: "Polyclinique Ouest" });
+  const structure = await Structure.create({ structureName: uniqueName("Polyclinique Ouest") });
   const service = await Service.create({ serviceName: "Urgences", structureID: structure.structureID });
   const bureau = await Bureau.create({ bureauName: "Tri", servID: service.servID });
   const salle = await Salle.create({ salleName: "Box 1", bureauID: bureau.bureauID });
@@ -50,7 +50,7 @@ describe("place endpoints", () => {
   });
 
   it("delete an empty place", async () => {
-    const structure = await Structure.create({ structureName: "Annexe" });
+    const structure = await Structure.create({ structureName: uniqueName("Annexe") });
     await admin.delete(`/api/v1/structures/${structure.structureID}`).expect(200);
   });
 

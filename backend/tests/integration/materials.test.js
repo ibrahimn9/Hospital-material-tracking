@@ -1,6 +1,6 @@
 const sequelize = require("../../config/database");
 const { Structure, Service, Bureau, Salle } = require("../../models");
-const { createAccount, uniqueName } = require("../helpers");
+const { createAccount, signedIn, uniqueName } = require("../helpers");
 const { readableByAllWritableByAdmins } = require("../accessCases");
 
 afterAll(() => sequelize.close());
@@ -27,7 +27,6 @@ describe("/api/v1/materials", () => {
 
 describe("equipment fields", () => {
   it("ignores columns a request may not set", async () => {
-    const { signedIn } = require("../helpers");
     const { agent } = await signedIn("admin");
     const res = await agent
       .post("/api/v1/materials")
@@ -44,7 +43,6 @@ describe("equipment fields", () => {
   });
 
   it("answers 404 for equipment that does not exist", async () => {
-    const { signedIn } = require("../helpers");
     const { agent } = await signedIn("admin");
     await agent.get("/api/v1/materials/999999").expect(404);
     await agent.delete("/api/v1/materials/999999").expect(404);
@@ -53,7 +51,6 @@ describe("equipment fields", () => {
 
 describe("equipment validation", () => {
   it("refuses an unknown type and missing references", async () => {
-    const { signedIn } = require("../helpers");
     const { agent } = await signedIn("admin");
     const res = await agent
       .post("/api/v1/materials")
@@ -64,7 +61,6 @@ describe("equipment validation", () => {
   });
 
   it("lets an update change a single field", async () => {
-    const { signedIn } = require("../helpers");
     const { agent } = await signedIn("admin");
     const { body } = await agent.post("/api/v1/materials").send(await material()).expect(201);
     await agent.put(`/api/v1/materials/${body.materialID}`).send({ stateID: 2 }).expect(200);

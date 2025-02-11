@@ -4,10 +4,13 @@ const { Compte, Personne, Type } = require("../models");
 
 let counter = 0;
 
+// Each test file loads this module again, so the counter alone repeats.
+const runId = Date.now().toString(36);
+
 /** A name no other row of the test run has, for columns that must be unique. */
 const uniqueName = (base) => {
   counter += 1;
-  return `${base} ${counter}`;
+  return `${base} ${runId}-${counter}`;
 };
 
 /** Creates an account of the given type and returns it with its password. */

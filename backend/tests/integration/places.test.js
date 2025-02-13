@@ -54,6 +54,17 @@ describe("place endpoints", () => {
     await admin.delete(`/api/v1/structures/${structure.structureID}`).expect(200);
   });
 
+  it("refuse a second place with the same name in the same parent", async () => {
+    const { structure, service } = await facility();
+    const res = await admin.post("/api/v1/services").send({ serviceName: "Urgences", structureID: structure.structureID }).expect(409);
+    expect(res.body.message).toBe("Cet élément existe déjà.");
+    await admin.post("/api/v1/structures").send({ structureName: structure.structureName }).expect(409);
+    // The same name is fine under another parent.
+    const other = await Service.create({ serviceName: "Radiologie", structureID: structure.structureID });
+    await admin.post("/api/v1/bureaux").send({ bureauName: "Tri", servID: other.servID }).expect(201);
+    await admin.put(`/api/v1/services/${other.servID}`).send({ serviceName: service.serviceName }).expect(409);
+  });
+
   it("refuse a reference to a place that does not exist", async () => {
     await admin.post("/api/v1/services").send({ serviceName: "Fantôme", structureID: 999999 }).expect(400);
   });

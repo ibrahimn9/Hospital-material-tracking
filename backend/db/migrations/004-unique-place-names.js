@@ -19,7 +19,12 @@ module.exports = {
   },
 
   async down({ context: { queryInterface } }) {
-    for (const { table, name } of INDEXES) {
+    for (const { table, fields, name } of INDEXES) {
+      // MySQL now uses the index for the parent's foreign key: give the key
+      // an index of its own before dropping this one.
+      if (fields.length > 1) {
+        await queryInterface.addIndex(table, [fields[0]], { name: `${table}_${fields[0]}` });
+      }
       await queryInterface.removeIndex(table, name);
     }
   },

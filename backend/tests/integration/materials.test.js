@@ -67,3 +67,22 @@ describe("equipment validation", () => {
     await agent.put(`/api/v1/materials/${body.materialID}`).send({ type: "Toaster" }).expect(400);
   });
 });
+
+describe("equipment details", () => {
+  it("shows where each item stands and who is in charge of it", async () => {
+    const { agent } = await signedIn("utilisateur");
+    const admin = await signedIn("admin");
+    const body = await material();
+    const { body: created } = await admin.agent.post("/api/v1/materials").send(body).expect(201);
+
+    const { body: detail } = await agent.get(`/api/v1/materials/${created.materialID}`).expect(200);
+    expect(detail.State.stateName).toBe("actif");
+    expect(detail.Salle).toMatchObject({ salleName: "Salle 3", Bureau: { bureauName: "Accueil", Service: { serviceName: "Pédiatrie" } } });
+    expect(detail.Salle.Bureau.Service.Structure.structureName).toMatch(/^Polyclinique /);
+    expect(detail.Compte).toMatchObject({ userId: body.respID, Personne: { nom: "Test" } });
+    expect(detail.Compte).not.toHaveProperty("password");
+
+    const { body: list } = await agent.get("/api/v1/materials").expect(200);
+    expect(list.find((m) => m.materialID === created.materialID).Salle.salleName).toBe("Salle 3");
+  });
+});

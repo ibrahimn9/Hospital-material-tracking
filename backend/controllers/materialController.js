@@ -1,5 +1,4 @@
-const Material = require("../models/Material");
-const State = require("../models/State");
+const { Material, State, Salle, Bureau, Service, Structure, Compte, Personne } = require("../models");
 const ApiError = require("../utils/ApiError");
 const catchAsync = require("../utils/catchAsync");
 
@@ -9,8 +8,34 @@ const FIELDS = ["type", "materialName", "model", "desc", "salleID", "stateID", "
 const pick = (body) =>
   Object.fromEntries(FIELDS.filter((field) => body[field] !== undefined).map((field) => [field, body[field]]));
 
-const findOr404 = async (id) => {
-  const material = await Material.findByPk(id);
+/**
+ * What a list or a detail shows with each item: its state, where it stands
+ * (room → office → service → structure) and who is in charge of it.
+ */
+const DETAILS = [
+  { model: State, attributes: ["stateName"] },
+  {
+    model: Salle,
+    attributes: ["salleID", "salleName"],
+    include: {
+      model: Bureau,
+      attributes: ["bureauID", "bureauName"],
+      include: {
+        model: Service,
+        attributes: ["servID", "serviceName"],
+        include: { model: Structure, attributes: ["structureID", "structureName"] },
+      },
+    },
+  },
+  {
+    model: Compte,
+    attributes: ["userId", "username"],
+    include: { model: Personne, attributes: ["nom", "prenom"] },
+  },
+];
+
+const findOr404 = async (id, options = {}) => {
+  const material = await Material.findByPk(id, options);
   if (!material) throw new ApiError("Matériel non trouvé", 404);
   return material;
 };
@@ -20,14 +45,12 @@ exports.createMaterial = catchAsync(async (req, res) => {
 });
 
 exports.getAllMaterials = catchAsync(async (req, res) => {
-  const materials = await Material.findAll({
-    include: [{ model: State, attributes: ["stateName"] }],
-  });
+  const materials = await Material.findAll({ include: DETAILS });
   res.status(200).json(materials);
 });
 
 exports.getMaterialById = catchAsync(async (req, res) => {
-  res.status(200).json(await findOr404(req.params.id));
+  res.status(200).json(await findOr404(req.params.id, { include: DETAILS }));
 });
 
 exports.updateMaterial = catchAsync(async (req, res) => {

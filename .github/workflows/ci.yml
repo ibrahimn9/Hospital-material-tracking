@@ -39,6 +39,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Migrations apply, revert and apply again on an empty database
+        env:
+          TEST_DB_NAME: matguard_roundtrip
+          NODE_ENV: test
+        run: |
+          mysql -h 127.0.0.1 -u root -proot -e "CREATE DATABASE matguard_roundtrip"
+          npm run db:migrate
+          npm run db:migrate -- down all
+          npm run db:migrate
 
   web:
     name: Web build

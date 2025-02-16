@@ -2,6 +2,7 @@
  * npm run db:migrate             applies the pending migrations
  * npm run db:migrate -- status   lists the applied and pending ones
  * npm run db:migrate -- down     reverts the last one
+ * npm run db:migrate -- down all reverts every one (the tables are dropped)
  */
 require("../config").assertValid();
 const { migrator, sequelize } = require("../db/migrator");
@@ -11,7 +12,7 @@ const main = async () => {
   if (command === "up") {
     await migrator.up();
   } else if (command === "down") {
-    await migrator.down();
+    await migrator.down(process.argv[3] === "all" ? { to: 0 } : undefined);
   } else if (command === "status") {
     const executed = await migrator.executed();
     const pending = await migrator.pending();

@@ -68,9 +68,21 @@ const filtersOf = (query) => {
   return where;
 };
 
+/** One page of the equipment matching the filters, by name. */
 exports.getAllMaterials = catchAsync(async (req, res) => {
-  const materials = await Material.findAll({ where: filtersOf(req.query), include: DETAILS });
-  res.status(200).json(materials);
+  const page = req.query.page || 1;
+  const pageSize = req.query.pageSize || 20;
+  const { rows, count } = await Material.findAndCountAll({
+    where: filtersOf(req.query),
+    include: DETAILS,
+    order: [["materialName", "ASC"], ["materialID", "ASC"]],
+    limit: pageSize,
+    offset: (page - 1) * pageSize,
+  });
+  res.status(200).json({
+    data: rows,
+    meta: { page, pageSize, total: count, pages: Math.ceil(count / pageSize) },
+  });
 });
 
 exports.getMaterialById = catchAsync(async (req, res) => {

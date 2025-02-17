@@ -6,8 +6,10 @@ const createOne = async (body) => {
   return await api.post(baseUrl, body);
 };
 
-const getAll = async () => {
-  return await api.get(baseUrl);
+// The API sends one page; the lists take up to 100 items until they page.
+const getAll = async (params) => {
+  const res = await api.get(baseUrl, { params: { pageSize: 100, ...params } });
+  return { ...res, data: res.data.data, meta: res.data.meta };
 };
 
 const getOneById = async (id) => {

@@ -82,8 +82,8 @@ describe("equipment details", () => {
     expect(detail.Compte).toMatchObject({ userId: body.respID, Personne: { nom: "Test" } });
     expect(detail.Compte).not.toHaveProperty("password");
 
-    const { body: list } = await agent.get("/api/v1/materials").expect(200);
-    expect(list.find((m) => m.materialID === created.materialID).Salle.salleName).toBe("Salle 3");
+    const { body: list } = await agent.get("/api/v1/materials").query({ salleID: body.salleID }).expect(200);
+    expect(list.data.find((m) => m.materialID === created.materialID).Salle.salleName).toBe("Salle 3");
   });
 });
 
@@ -104,7 +104,7 @@ describe("equipment filters", () => {
 
   const names = async (query) => {
     const { body } = await agent.get("/api/v1/materials").query(query).expect(200);
-    return body.map((m) => m.materialName).sort();
+    return body.data.map((m) => m.materialName).sort();
   };
 
   it("filters by place, from the room up to the structure", async () => {
@@ -128,6 +128,23 @@ describe("equipment filters", () => {
     const res = await agent.get("/api/v1/materials").query({ stateID: "actif", type: "Fax" }).expect(400);
     expect(res.body.message).toContain("stateID");
     expect(res.body.message).toContain("Le type doit être");
+  });
+});
+
+describe("equipment pages", () => {
+  it("sends one page with the total", async () => {
+    const { agent } = await signedIn("utilisateur");
+    const room = await salle();
+    const { userId } = (await createAccount("technicien")).compte;
+    for (const name of ["C", "A", "B"]) {
+      await Material.create({ type: "Autre", materialName: name, model: "X", stateID: 1, respID: userId, salleID: room.salleID });
+    }
+    const first = await agent.get("/api/v1/materials").query({ salleID: room.salleID, pageSize: 2 }).expect(200);
+    expect(first.body.data.map((m) => m.materialName)).toEqual(["A", "B"]);
+    expect(first.body.meta).toEqual({ page: 1, pageSize: 2, total: 3, pages: 2 });
+    const second = await agent.get("/api/v1/materials").query({ salleID: room.salleID, pageSize: 2, page: 2 }).expect(200);
+    expect(second.body.data.map((m) => m.materialName)).toEqual(["C"]);
+    await agent.get("/api/v1/materials").query({ pageSize: 500 }).expect(400);
   });
 });
 

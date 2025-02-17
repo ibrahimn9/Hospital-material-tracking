@@ -5,6 +5,7 @@ const {
   createMaterialValidator,
   updateMaterialValidator,
   materialIdValidator,
+  materialQueryValidator,
 } = require("../validators/materialValidators");
 const router = express.Router();
 
@@ -12,7 +13,7 @@ const router = express.Router();
 router.use(protect);
 
 router.post('/', restrictTo("admin"), createMaterialValidator, materialController.createMaterial);
-router.get('/', materialController.getAllMaterials);
+router.get('/', materialQueryValidator, materialController.getAllMaterials);
 router.get('/:id', materialIdValidator, materialController.getMaterialById);
 router.put('/:id', restrictTo("admin"), updateMaterialValidator, materialController.updateMaterial);
 router.delete('/:id', restrictTo("admin"), materialIdValidator, materialController.deleteMaterial);

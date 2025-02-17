@@ -1,3 +1,4 @@
+const { Op } = require("sequelize");
 const { Material, State, Salle, Bureau, Service, Structure, Compte, Personne } = require("../models");
 const ApiError = require("../utils/ApiError");
 const catchAsync = require("../utils/catchAsync");
@@ -44,8 +45,31 @@ exports.createMaterial = catchAsync(async (req, res) => {
   res.status(201).json(await Material.create(pick(req.body)));
 });
 
+// The place filters, from the room up to the structure.
+const PLACE_FILTERS = {
+  salleID: "salleID",
+  bureauID: "$Salle.bureauID$",
+  servID: "$Salle.Bureau.servID$",
+  structureID: "$Salle.Bureau.Service.structureID$",
+};
+
+/** The conditions of a list query: state, type, place and text. */
+const filtersOf = (query) => {
+  const where = {};
+  if (query.stateID !== undefined) where.stateID = query.stateID;
+  if (query.type !== undefined) where.type = query.type;
+  for (const [param, column] of Object.entries(PLACE_FILTERS)) {
+    if (query[param] !== undefined) where[column] = query[param];
+  }
+  if (query.q) {
+    const pattern = `%${query.q.replace(/[\\%_]/g, "\\$&")}%`;
+    where[Op.or] = ["materialName", "model", "desc"].map((column) => ({ [column]: { [Op.like]: pattern } }));
+  }
+  return where;
+};
+
 exports.getAllMaterials = catchAsync(async (req, res) => {
-  const materials = await Material.findAll({ include: DETAILS });
+  const materials = await Material.findAll({ where: filtersOf(req.query), include: DETAILS });
   res.status(200).json(materials);
 });
 

@@ -1,4 +1,4 @@
-const { body } = require("express-validator");
+const { body, query } = require("express-validator");
 const validate = require("./validate");
 const { idParam, name, reference } = require("./common");
 
@@ -19,3 +19,11 @@ exports.MATERIAL_TYPES = MATERIAL_TYPES;
 exports.createMaterialValidator = validate(rules());
 exports.updateMaterialValidator = validate([idParam(), ...rules().map((chain) => chain.optional())]);
 exports.materialIdValidator = validate([idParam()]);
+
+exports.materialQueryValidator = validate([
+  ...["stateID", "salleID", "bureauID", "servID", "structureID"].map((field) =>
+    query(field, `Le filtre ${field} doit être un identifiant.`).optional().isInt({ min: 1 }).toInt(),
+  ),
+  query("type", `Le type doit être l'un de : ${MATERIAL_TYPES.join(", ")}.`).optional().isIn(MATERIAL_TYPES),
+  query("q", "La recherche fait 100 caractères au plus.").optional().isString().trim().isLength({ max: 100 }),
+]);

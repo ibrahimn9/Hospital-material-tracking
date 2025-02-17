@@ -1,5 +1,5 @@
 const sequelize = require("../../config/database");
-const { Structure, Service, Bureau, Salle } = require("../../models");
+const { Structure, Service, Bureau, Salle, Material } = require("../../models");
 const { createAccount, signedIn, uniqueName } = require("../helpers");
 const { readableByAllWritableByAdmins } = require("../accessCases");
 
@@ -86,3 +86,48 @@ describe("equipment details", () => {
     expect(list.find((m) => m.materialID === created.materialID).Salle.salleName).toBe("Salle 3");
   });
 });
+
+describe("equipment filters", () => {
+  let agent;
+  let room;
+  let other;
+  beforeAll(async () => {
+    agent = (await signedIn("utilisateur")).agent;
+    room = await salle();
+    other = await Salle.create({ salleName: "Salle 4", bureauID: room.bureauID });
+    const { userId } = (await createAccount("technicien")).compte;
+    const item = (fields) => Material.create({ type: "Ordinateur", model: "HP", stateID: 1, respID: userId, salleID: room.salleID, ...fields });
+    await item({ materialName: "PC triage" });
+    await item({ materialName: "Imprimante 100% couleur", type: "Imprimante", stateID: 2 });
+    await item({ materialName: "PC repos", salleID: other.salleID, desc: "Écran fissuré" });
+  });
+
+  const names = async (query) => {
+    const { body } = await agent.get("/api/v1/materials").query(query).expect(200);
+    return body.map((m) => m.materialName).sort();
+  };
+
+  it("filters by place, from the room up to the structure", async () => {
+    const { structureID } = (await Service.findByPk((await Bureau.findByPk(room.bureauID)).servID));
+    expect(await names({ structureID })).toEqual(["Imprimante 100% couleur", "PC repos", "PC triage"]);
+    expect(await names({ bureauID: room.bureauID })).toHaveLength(3);
+    expect(await names({ salleID: other.salleID })).toEqual(["PC repos"]);
+  });
+
+  it("filters by state, type and text", async () => {
+    const bureauID = room.bureauID;
+    expect(await names({ bureauID, stateID: 2 })).toEqual(["Imprimante 100% couleur"]);
+    expect(await names({ bureauID, type: "Ordinateur" })).toEqual(["PC repos", "PC triage"]);
+    expect(await names({ bureauID, q: "fissuré" })).toEqual(["PC repos"]);
+    expect(await names({ bureauID, q: "100%" })).toEqual(["Imprimante 100% couleur"]);
+    expect(await names({ bureauID, q: "0% " })).toEqual(["Imprimante 100% couleur"]);
+    expect(await names({ bureauID, q: "_" })).toEqual([]);
+  });
+
+  it("refuses a filter that is not valid", async () => {
+    const res = await agent.get("/api/v1/materials").query({ stateID: "actif", type: "Fax" }).expect(400);
+    expect(res.body.message).toContain("stateID");
+    expect(res.body.message).toContain("Le type doit être");
+  });
+});
+

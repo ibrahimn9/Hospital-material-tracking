@@ -30,6 +30,9 @@ Rapport.belongsTo(Demande, { foreignKey: "idDemande" });
 Rapport.belongsTo(Compte, { foreignKey: "idCompte" });
 
 Demande.belongsTo(Compte, { foreignKey: "idCompte" });
+Demande.belongsTo(Material, { foreignKey: "materialID" });
+Demande.belongsTo(Compte, { as: "technicien", foreignKey: "assignedTo" });
+Material.hasMany(Demande, { foreignKey: "materialID" });
 
 module.exports = {
   Compte,

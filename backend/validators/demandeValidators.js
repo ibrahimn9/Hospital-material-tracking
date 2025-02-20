@@ -1,6 +1,6 @@
 const { body } = require("express-validator");
 const validate = require("./validate");
-const { idParam } = require("./common");
+const { idParam, reference } = require("./common");
 const { MATERIAL_TYPES } = require("./materialValidators");
 
 /** Where a request stands: waiting, or handled by the staff. */
@@ -22,3 +22,5 @@ exports.updateDemandeValidator = validate([
 ]);
 
 exports.demandeIdValidator = validate([idParam()]);
+
+exports.takeDemandeValidator = validate([idParam(), reference("technicianId", "Le technicien").optional()]);

@@ -1,5 +1,6 @@
-const Demande = require("../models/Demande");
-const Compte = require("../models/Compte");
+const sequelize = require("../config/database");
+const { Demande, Compte, Type } = require("../models");
+const { transition } = require("../utils/requestWorkflow");
 const ApiError = require("../utils/ApiError");
 const catchAsync = require("../utils/catchAsync");
 
@@ -58,4 +59,43 @@ exports.deleteDemande = catchAsync(async (req, res) => {
   }
   await demande.destroy();
   res.status(204).send();
+});
+
+/**
+ * Runs an action on a request inside a transaction that locks its row, so
+ * two technicians acting at once cannot both move it.
+ */
+const act = (id, action, apply) =>
+  sequelize.transaction(async (transaction) => {
+    const demande = await Demande.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!demande) throw new ApiError("Demande not found", 404);
+    demande.status = transition(demande.status, action);
+    await apply(demande, transaction);
+    await demande.save({ transaction });
+    return demande;
+  });
+
+/** The technician account with this id, or a 400. */
+const technicianOf = async (userId, transaction) => {
+  const compte = await Compte.findByPk(userId, { include: Type, transaction });
+  if (!compte || compte.Type?.TypeName !== "technicien") {
+    throw new ApiError("Le compte assigné doit être un technicien.", 400);
+  }
+  return compte;
+};
+
+/**
+ * A technician takes a waiting request; an administrator may hand it to a
+ * technician by sending their id.
+ */
+exports.takeDemande = catchAsync(async (req, res) => {
+  const isAdmin = req.user.Type?.TypeName === "admin";
+  const demande = await act(req.params.id, "take", async (request, transaction) => {
+    request.assignedTo =
+      isAdmin && req.body.technicianId
+        ? (await technicianOf(req.body.technicianId, transaction)).userId
+        : req.user.userId;
+    request.takenAt = new Date();
+  });
+  res.status(200).json(demande);
 });

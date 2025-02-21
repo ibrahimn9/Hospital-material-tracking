@@ -24,3 +24,8 @@ exports.updateDemandeValidator = validate([
 exports.demandeIdValidator = validate([idParam()]);
 
 exports.takeDemandeValidator = validate([idParam(), reference("technicianId", "Le technicien").optional()]);
+
+exports.rejectDemandeValidator = validate([
+  idParam(),
+  body("remarque", "Indiquez la raison du refus (255 caractères au plus).").isString().trim().isLength({ min: 1, max: 255 }),
+]);

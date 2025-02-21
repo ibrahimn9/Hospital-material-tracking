@@ -50,3 +50,33 @@ describe("POST /api/v1/demandes/:id/take", () => {
     await tech.agent.post("/api/v1/demandes/999999/take").expect(404);
   });
 });
+
+describe("POST /api/v1/demandes/:id/reject", () => {
+  it("refuses a request with its reason", async () => {
+    const { demande, author } = await filed();
+    const tech = await signedIn("technicien");
+    const { body } = await tech.agent.post(`/api/v1/demandes/${demande.id}/reject`).send({ remarque: "Matériel hors parc" }).expect(200);
+    expect(body).toMatchObject({ status: "rejetee", remarque: "Matériel hors parc" });
+    expect(body.closedAt).toBeTruthy();
+    const { body: seen } = await author.agent.get(`/api/v1/demandes/${demande.id}`).expect(200);
+    expect(seen.status).toBe("rejetee");
+  });
+
+  it("asks for a reason", async () => {
+    const { demande } = await filed();
+    const tech = await signedIn("technicien");
+    await tech.agent.post(`/api/v1/demandes/${demande.id}/reject`).send({ remarque: " " }).expect(400);
+  });
+
+  it("leaves a taken request to its technician or an administrator", async () => {
+    const { demande } = await filed();
+    const owner = await signedIn("technicien");
+    const other = await signedIn("technicien");
+    await owner.agent.post(`/api/v1/demandes/${demande.id}/take`).expect(200);
+    await other.agent.post(`/api/v1/demandes/${demande.id}/reject`).send({ remarque: "Non" }).expect(403);
+    const admin = await signedIn("admin");
+    await admin.agent.post(`/api/v1/demandes/${demande.id}/reject`).send({ remarque: "Doublon" }).expect(200);
+    await admin.agent.post(`/api/v1/demandes/${demande.id}/reject`).send({ remarque: "Encore" }).expect(409);
+  });
+});
+

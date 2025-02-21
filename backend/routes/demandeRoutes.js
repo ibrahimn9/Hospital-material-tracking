@@ -7,6 +7,7 @@ const {
   updateDemandeValidator,
   demandeIdValidator,
   takeDemandeValidator,
+  rejectDemandeValidator,
 } = require("../validators/demandeValidators");
 
 router.use(protect);
@@ -24,5 +25,6 @@ router.delete("/:id", demandeIdValidator, demandeController.deleteDemande);
 
 // The steps of the workflow, each allowed from given statuses only.
 router.post("/:id/take", restrictTo("admin", "technicien"), takeDemandeValidator, demandeController.takeDemande);
+router.post("/:id/reject", restrictTo("admin", "technicien"), rejectDemandeValidator, demandeController.rejectDemande);
 
 module.exports = router;

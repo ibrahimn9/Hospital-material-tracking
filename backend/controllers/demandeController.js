@@ -99,3 +99,20 @@ exports.takeDemande = catchAsync(async (req, res) => {
   });
   res.status(200).json(demande);
 });
+
+/** Once taken, a request is in the hands of its technician or an administrator. */
+const assertHandler = (user, demande) => {
+  if (demande.assignedTo && demande.assignedTo !== user.userId && user.Type?.TypeName !== "admin") {
+    throw new ApiError("Cette demande est confiée à un autre technicien.", 403);
+  }
+};
+
+/** Refuses a request that is waiting or under way, saying why in the remark. */
+exports.rejectDemande = catchAsync(async (req, res) => {
+  const demande = await act(req.params.id, "reject", async (request) => {
+    assertHandler(req.user, request);
+    request.remarque = req.body.remarque;
+    request.closedAt = new Date();
+  });
+  res.status(200).json(demande);
+});

@@ -5,6 +5,7 @@ import rapportService from "../services/rapport";
 import images from "../constants/images";
 import { useParams } from "react-router-dom";
 import jsPDF from "jspdf";
+import { STATUS_LABELS } from "../constants/demandes";
 
 const UserDemandeTable = ({ demandes }) => {
   const { userData } = useStateContext();
@@ -177,7 +178,7 @@ const UserDemandeTable = ({ demandes }) => {
               <tr
                 key={index}
                 className={`border-b border-lightGray ${
-                  demande.decision === "traité" ? "bg-green-100" : "bg-white"
+                  demande.status === "terminee" ? "bg-green-100" : "bg-white"
                 }`}
               >
                 <td className="w-1/6 text-center p-4 font-normal ">
@@ -194,7 +195,7 @@ const UserDemandeTable = ({ demandes }) => {
                   })}
                 </td>
                 <td className="w-1/6 text-center p-4 font-normal">
-                  {demande.decision || "En Attente"}
+                  {STATUS_LABELS[demande.status]}
                 </td>
                 <td className="w-1/6 text-center p-4">
                   {rapports.find((rapp) => rapp.idDemande === demande.id) ? (

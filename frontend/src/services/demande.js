@@ -27,7 +27,23 @@ const deleteOne = async (id) => {
   return await api.delete(`${baseUrl}/${id}`);
 };
 
+// The steps of the workflow: take, refuse with a reason, close with a report
+const take = async (id, technicianId) => {
+  return await api.post(`${baseUrl}/${id}/take`, technicianId ? { technicianId } : {});
+};
+
+const reject = async (id, remarque) => {
+  return await api.post(`${baseUrl}/${id}/reject`, { remarque });
+};
+
+const close = async (id, context) => {
+  return await api.post(`${baseUrl}/${id}/close`, { context });
+};
+
 export default {
+  take,
+  reject,
+  close,
   createOne,
   getAll,
   getOneById,

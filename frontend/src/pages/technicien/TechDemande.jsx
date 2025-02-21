@@ -5,6 +5,9 @@ import demandeService from "../../services/demande";
 import rapportService from "../../services/rapport";
 import jsPDF from "jspdf";
 import images from "../../constants/images";
+import { STATUS_LABELS } from "../../constants/demandes";
+
+const STATUS_ORDER = ["en_attente", "en_cours", "terminee", "rejetee"];
 
 const TechDemande = () => {
   const { setSelectedItem, refetchDemandes, setRefetchDemandes, userData } =
@@ -15,24 +18,14 @@ const TechDemande = () => {
   }, []);
 
   const [demandes, setDemandes] = useState([]);
-  const [selectedDecision, setSelectedDecision] = useState({});
   const [rapportContext, setRapportContext] = useState({});
 
   const fetchAll = async () => {
     const res = await demandeService.getAll();
-    const sortedDemandes = res.data.sort((a, b) => {
-      if (
-        (a.decision === "attente" || a.decision === null) &&
-        b.decision === "traité"
-      )
-        return -1;
-      if (
-        a.decision === "traité" &&
-        (b.decision === "attente" || b.decision === null)
-      )
-        return 1;
-      return 0;
-    });
+    // Waiting first, then under way, then the closed ones.
+    const sortedDemandes = res.data.sort(
+      (a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)
+    );
     setDemandes(sortedDemandes);
   };
 
@@ -51,37 +44,41 @@ const TechDemande = () => {
     fetchRapp();
   }, []);
 
-  const handleRapportSubmit = async (demande) => {
+  const run = async (action, success) => {
     try {
-      await rapportService.createOne({
-        idDemande: demande.id,
-        idCompte: userData.id,
-        context: rapportContext[demande.id],
-      });
-
-      await demandeService.updateOne(demande.id, {
-        ...demande,
-        decision: selectedDecision[demande.id],
-      });
-
+      await action();
       setRefetchDemandes(!refetchDemandes);
-      alert("Rapport created successfully");
+      fetchRapp();
+      alert(success);
     } catch (error) {
-      console.error("Error creating rapport", error);
+      alert(error.response?.data?.message || "L'action a échoué.");
     }
   };
+
+  const handleTake = (demande) =>
+    run(() => demandeService.take(demande.id), "Demande prise en charge.");
+
+  const handleReject = (demande) => {
+    const remarque = window.prompt("Raison du refus :");
+    if (remarque) {
+      run(() => demandeService.reject(demande.id, remarque), "Demande rejetée.");
+    }
+  };
+
+  const handleClose = (demande) =>
+    run(
+      () => demandeService.close(demande.id, rapportContext[demande.id] || ""),
+      "Demande clôturée avec son rapport."
+    );
+
+  // A request under way is in the hands of its technician or an administrator.
+  const canHandle = (demande) =>
+    demande.assignedTo === userData?.id || userData?.type === "admin";
 
   const handleRapportContextChange = (id, context) => {
     setRapportContext((prevState) => ({
       ...prevState,
       [id]: context,
-    }));
-  };
-
-  const handleDecisionChange = (id, decision) => {
-    setSelectedDecision((prevState) => ({
-      ...prevState,
-      [id]: decision,
     }));
   };
 
@@ -139,128 +136,117 @@ const TechDemande = () => {
           </h1>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {demandes.map((demande, index) => (
-              <div
-                key={index}
-                className={`bg-white shadow-lg rounded-lg p-6 relative flex flex-col justify-between ${
-                  demande.decision === "traité" ? "bg-[#ddf8dacc]" : "bg-white"
-                }`}
-                style={{
-                  backgroundColor: demande.decision === "traité" && "#ddf8dacc",
-                }}
-              >
-                <div>
-                  <h2 className="text-lg font-bold text-primary mb-2">
-                    Demande ID: {demande.id}
-                  </h2>
-                  <p className="text-md font-medium text-gray-700 mb-2">
-                    Type: {demande.type}
-                  </p>
-                  <p className="text-md text-gray-600 mb-4">
-                    Description: {demande.desc}
-                  </p>
+            {demandes.map((demande) => {
+              const rapport = rapports.find((rapp) => rapp.idDemande === demande.id);
+              const auteur = rapport?.Compte?.Personne;
+              return (
+                <div
+                  key={demande.id}
+                  className={`shadow-lg rounded-lg p-6 relative flex flex-col justify-between ${
+                    demande.status === "terminee" ? "bg-[#ddf8dacc]" : "bg-white"
+                  }`}
+                >
+                  <div>
+                    <h2 className="text-lg font-bold text-primary mb-2">
+                      Demande ID: {demande.id}
+                    </h2>
+                    <p className="text-md font-medium text-gray-700 mb-2">
+                      Type: {demande.type}
+                    </p>
+                    <p className="text-md text-gray-600 mb-4">
+                      Description: {demande.desc}
+                    </p>
 
-                  <div className="mb-4">
-                    <label className="block text-gray-700 mb-1">
-                      État de la demande:
-                    </label>
-                    {demande.decision === "traité" ? (
+                    <div className="mb-4">
+                      <span className="block text-gray-700 mb-1">
+                        État de la demande:
+                      </span>
                       <p className="font-medium">
-                        traité Par{" "}
-                        {`${
-                          rapports.find(
-                            (rapp) => rapp?.idDemande === demande?.id
-                          )?.Compte?.Personne?.nom
-                        } ${
-                          rapports.find(
-                            (rapp) => rapp.idDemande === demande?.id
-                          )?.Compte?.Personne?.prenom
-                        }`}
+                        {STATUS_LABELS[demande.status]}
+                        {demande.status === "terminee" && auteur
+                          ? ` par ${auteur.nom} ${auteur.prenom}`
+                          : ""}
                       </p>
-                    ) : (
-                      <select
-                        value={selectedDecision[demande.id] || "attente"}
-                        onChange={(e) =>
-                          handleDecisionChange(demande.id, e.target.value)
-                        }
-                        className="border p-2 rounded-md w-full"
-                      >
-                        <option value="attente">En attente</option>
-                        <option value="traité">Traité</option>
-                      </select>
-                    )}
-                  </div>
+                      {demande.status === "rejetee" && (
+                        <p className="text-gray-600">Raison : {demande.remarque}</p>
+                      )}
+                    </div>
 
-                  <div className="mb-4">
-                    <label className="block text-gray-700 mb-1">
-                      Contexte du rapport:
-                    </label>
-                    {demande.decision === "traité" ? (
-                      <div className="font-normal">
-                        {rapports
-                          .find((rapp) => rapp.idDemande === demande.id)
-                          ?.context.slice(0, 30)}
+                    {demande.status === "terminee" && (
+                      <div className="mb-4">
+                        <span className="block text-gray-700 mb-1">Rapport:</span>
+                        <div className="font-normal">{rapport?.context.slice(0, 30)}</div>
                       </div>
-                    ) : (
-                      <textarea
-                        value={
-                          rapportContext[demande.id] ||
-                          rapports.find((rapp) => rapp.idDemande === demande.id)
-                            ?.context ||
-                          ""
+                    )}
+
+                    {demande.status === "en_cours" && canHandle(demande) && (
+                      <div className="mb-4">
+                        <label
+                          htmlFor={`rapport-${demande.id}`}
+                          className="block text-gray-700 mb-1"
+                        >
+                          Rapport d&apos;intervention:
+                        </label>
+                        <textarea
+                          id={`rapport-${demande.id}`}
+                          value={rapportContext[demande.id] || ""}
+                          onChange={(e) =>
+                            handleRapportContextChange(demande.id, e.target.value)
+                          }
+                          placeholder="Décrire le travail effectué"
+                          className="border p-2 rounded-md w-full h-24"
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    {demande.status === "terminee" && rapport && (
+                      <button
+                        onClick={() =>
+                          handleGeneratePDF(
+                            auteur ? `${auteur.nom} ${auteur.prenom}` : rapport.Compte?.username,
+                            rapport.context,
+                            new Date(rapport.date).toLocaleDateString("fr-FR", {
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric",
+                            })
+                          )
                         }
-                        onChange={(e) =>
-                          handleRapportContextChange(demande.id, e.target.value)
-                        }
-                        placeholder="Entrer le contexte du rapport"
-                        className="border p-2 rounded-md w-full h-24"
-                      />
+                        className="bg-lightGray text-white p-2 rounded-md w-full"
+                      >
+                        Imprimer le rapport
+                      </button>
+                    )}
+                    {demande.status === "en_attente" && (
+                      <button
+                        onClick={() => handleTake(demande)}
+                        className="bg-blue-500 text-white p-2 rounded-md w-full"
+                      >
+                        Prendre en charge
+                      </button>
+                    )}
+                    {demande.status === "en_cours" && canHandle(demande) && (
+                      <button
+                        onClick={() => handleClose(demande)}
+                        className="bg-blue-500 text-white p-2 rounded-md w-full"
+                      >
+                        Clôturer avec ce rapport
+                      </button>
+                    )}
+                    {(demande.status === "en_attente" ||
+                      (demande.status === "en_cours" && canHandle(demande))) && (
+                      <button
+                        onClick={() => handleReject(demande)}
+                        className="border border-red-500 text-red-600 p-2 rounded-md w-full"
+                      >
+                        Rejeter
+                      </button>
                     )}
                   </div>
                 </div>
-                <div>
-                  {demande.decision === "traité" ? (
-                    <button
-                      onClick={() =>
-                        handleGeneratePDF(
-                          `${
-                            rapports.find(
-                              (rapp) => rapp.idDemande === demande?.id
-                            ).Compte.Personne.nom
-                          } ${
-                            rapports.find(
-                              (rapp) => rapp.idDemande === demande?.id
-                            ).Compte.Personne.prenom
-                          }`,
-                          rapports.find(
-                            (rapp) => rapp.idDemande === demande?.id
-                          ).context,
-                          new Date(
-                            rapports.find(
-                              (rapp) => rapp.idDemande === demande.id
-                            ).date
-                          ).toLocaleDateString("fr-FR", {
-                            day: "2-digit",
-                            month: "2-digit",
-                            year: "numeric",
-                          })
-                        )
-                      }
-                      className="bg-lightGray text-white p-2 rounded-md w-full"
-                    >
-                      Imprimer le rapport
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => handleRapportSubmit(demande)}
-                      className="bg-blue-500 text-white p-2 rounded-md w-full"
-                    >
-                      Soumettre le rapport
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

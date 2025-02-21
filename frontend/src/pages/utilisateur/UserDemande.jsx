@@ -11,6 +11,8 @@ import { useStateContext } from "../../context/StateContext";
 
 import demandeService from "../../services/demande";
 
+const STATUS_ORDER = ["en_attente", "en_cours", "terminee", "rejetee"];
+
 const UserDemande = () => {
   const {
     selectedItem,
@@ -31,19 +33,10 @@ const UserDemande = () => {
 
   const fetchAll = async () => {
     const res = await demandeService.getAll();
-    const sortedDemandes = res.data.sort((a, b) => {
-      if (
-        (a.decision === "attente" || a.decision === null) &&
-        b.decision === "traité"
-      )
-        return -1;
-      if (
-        a.decision === "traité" &&
-        (b.decision === "attente" || b.decision === null)
-      )
-        return 1;
-      return 0;
-    });
+    // Open requests first, then the closed ones.
+    const sortedDemandes = res.data.sort(
+      (a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)
+    );
     setDemandes(sortedDemandes);
   };
 

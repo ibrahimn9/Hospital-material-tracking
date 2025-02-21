@@ -1,5 +1,6 @@
 const sequelize = require("../../config/database");
 const { signedIn } = require("../helpers");
+const { Rapport } = require("../../models");
 
 afterAll(() => sequelize.close());
 
@@ -77,6 +78,36 @@ describe("POST /api/v1/demandes/:id/reject", () => {
     const admin = await signedIn("admin");
     await admin.agent.post(`/api/v1/demandes/${demande.id}/reject`).send({ remarque: "Doublon" }).expect(200);
     await admin.agent.post(`/api/v1/demandes/${demande.id}/reject`).send({ remarque: "Encore" }).expect(409);
+  });
+});
+
+describe("POST /api/v1/demandes/:id/close", () => {
+  it("closes a request under way with its report", async () => {
+    const { demande, author } = await filed();
+    const tech = await signedIn("technicien");
+    await tech.agent.post(`/api/v1/demandes/${demande.id}/take`).expect(200);
+    const { body } = await tech.agent.post(`/api/v1/demandes/${demande.id}/close`).send({ context: "Alimentation remplacée" }).expect(200);
+    expect(body).toMatchObject({ status: "terminee", rapport: { idCompte: tech.compte.userId, context: "Alimentation remplacée" } });
+    expect(body.closedAt).toBeTruthy();
+    const { body: reports } = await author.agent.get("/api/v1/rapports").expect(200);
+    expect(reports.map((r) => r.idDemande)).toContain(demande.id);
+  });
+
+  it("closes only a request that was taken", async () => {
+    const { demande } = await filed();
+    const tech = await signedIn("technicien");
+    await tech.agent.post(`/api/v1/demandes/${demande.id}/close`).send({ context: "Fait" }).expect(409);
+    expect(await Rapport.count({ where: { idDemande: demande.id } })).toBe(0);
+  });
+
+  it("leaves the report to the assigned technician", async () => {
+    const { demande } = await filed();
+    const owner = await signedIn("technicien");
+    const other = await signedIn("technicien");
+    await owner.agent.post(`/api/v1/demandes/${demande.id}/take`).expect(200);
+    await other.agent.post(`/api/v1/demandes/${demande.id}/close`).send({ context: "Fait" }).expect(403);
+    await owner.agent.post(`/api/v1/demandes/${demande.id}/close`).send({ context: "" }).expect(400);
+    expect(await Rapport.count({ where: { idDemande: demande.id } })).toBe(0);
   });
 });
 

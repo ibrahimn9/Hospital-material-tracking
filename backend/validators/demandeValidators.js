@@ -29,3 +29,8 @@ exports.rejectDemandeValidator = validate([
   idParam(),
   body("remarque", "Indiquez la raison du refus (255 caractères au plus).").isString().trim().isLength({ min: 1, max: 255 }),
 ]);
+
+exports.closeDemandeValidator = validate([
+  idParam(),
+  body("context", "Le rapport est requis (5000 caractères au plus).").isString().trim().isLength({ min: 1, max: 5000 }),
+]);

@@ -1,5 +1,5 @@
 const sequelize = require("../config/database");
-const { Demande, Compte, Type } = require("../models");
+const { Demande, Compte, Type, Rapport } = require("../models");
 const { transition } = require("../utils/requestWorkflow");
 const ApiError = require("../utils/ApiError");
 const catchAsync = require("../utils/catchAsync");
@@ -115,4 +115,22 @@ exports.rejectDemande = catchAsync(async (req, res) => {
     request.closedAt = new Date();
   });
   res.status(200).json(demande);
+});
+
+/**
+ * Closes a request under way with the report of the work done, written by
+ * its technician (or an administrator) in the same transaction.
+ */
+exports.closeDemande = catchAsync(async (req, res) => {
+  let rapport;
+  const demande = await act(req.params.id, "close", async (request, transaction) => {
+    assertHandler(req.user, request);
+    const now = new Date();
+    request.closedAt = now;
+    rapport = await Rapport.create(
+      { idDemande: request.id, idCompte: req.user.userId, context: req.body.context, date: now },
+      { transaction },
+    );
+  });
+  res.status(200).json({ ...demande.toJSON(), rapport });
 });

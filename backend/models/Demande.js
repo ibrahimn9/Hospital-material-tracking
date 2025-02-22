@@ -30,10 +30,6 @@ const Demande = sequelize.define("Demande", {
     type: DataTypes.STRING,
     allowNull: true,
   },
-  decision: {
-    type: DataTypes.STRING,
-    allowNull: true,
-  },
   // en_attente → en_cours → terminee, or rejetee (see utils/requestWorkflow.js).
   status: {
     type: DataTypes.STRING(20),

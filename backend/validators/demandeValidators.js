@@ -3,9 +3,6 @@ const validate = require("./validate");
 const { idParam, reference } = require("./common");
 const { MATERIAL_TYPES } = require("./materialValidators");
 
-/** Where a request stands: waiting, or handled by the staff. */
-const DECISIONS = ["attente", "traité"];
-
 const typeRule = () =>
   body("type", `Le type doit être l'un de : ${MATERIAL_TYPES.join(", ")}.`).isIn(MATERIAL_TYPES);
 const textRule = (field, label) =>
@@ -18,7 +15,6 @@ exports.updateDemandeValidator = validate([
   typeRule().optional(),
   textRule("desc", "La description"),
   textRule("remarque", "La remarque"),
-  body("decision", `La décision doit être l'une de : ${DECISIONS.join(", ")}.`).optional().isIn(DECISIONS),
 ]);
 
 exports.demandeIdValidator = validate([idParam()]);

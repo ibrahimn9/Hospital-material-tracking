@@ -134,7 +134,6 @@ const seedDemo = async () => {
     type: "Ordinateur",
     desc: "Le PC du secrétariat redémarre tout seul plusieurs fois par jour.",
     date: day(6),
-    decision: "attente",
   });
   const done = await Demande.create({
     idCompte: utilisateur.userId,
@@ -142,7 +141,10 @@ const seedDemo = async () => {
     desc: "Bourrage papier à chaque impression recto verso.",
     date: day(12),
     remarque: "Rouleau d'entraînement usé, remplacé.",
-    decision: "traité",
+    status: "terminee",
+    assignedTo: technicien.userId,
+    takenAt: day(11),
+    closedAt: day(10),
   });
   await Rapport.create({
     idDemande: done.id,

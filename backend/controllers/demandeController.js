@@ -41,10 +41,13 @@ exports.getDemandeById = catchAsync(async (req, res) => {
   res.status(200).json(demande);
 });
 
-/** Changes the fields sent, including to an empty value; leaves the others. */
+/**
+ * Changes the fields sent, including to an empty value; leaves the others.
+ * The status moves only through the workflow actions.
+ */
 exports.updateDemande = catchAsync(async (req, res) => {
   const demande = await findVisible(req.user, req.params.id);
-  for (const field of ["type", "desc", "remarque", "decision"]) {
+  for (const field of ["type", "desc", "remarque"]) {
     if (req.body[field] !== undefined) demande[field] = req.body[field];
   }
   await demande.save();

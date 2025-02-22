@@ -61,17 +61,17 @@ describe("/api/v1/demandes", () => {
     await admin.agent.delete(`/api/v1/demandes/${second.id}`).expect(204);
   });
 
-  it("keeps handling a request to technicians and administrators", async () => {
+  it("keeps editing a request to technicians and administrators", async () => {
     const author = await signedIn("utilisateur");
     const { body } = await author.agent.post("/api/v1/demandes").send({ type: "Autre", desc: "Souris" }).expect(201);
-    await author.agent.put(`/api/v1/demandes/${body.id}`).send({ decision: "traité" }).expect(403);
+    await author.agent.put(`/api/v1/demandes/${body.id}`).send({ remarque: "Urgent" }).expect(403);
 
     const tech = await signedIn("technicien");
     const res = await tech.agent
       .put(`/api/v1/demandes/${body.id}`)
-      .send({ remarque: "Souris remplacée", decision: "traité" })
+      .send({ remarque: "Souris sans fil", status: "terminee" })
       .expect(200);
-    expect(res.body.decision).toBe("traité");
+    expect(res.body).toMatchObject({ remarque: "Souris sans fil", status: "en_attente" });
   });
 
   it("lets a technician clear a remark", async () => {
@@ -83,13 +83,12 @@ describe("/api/v1/demandes", () => {
     expect(res.body).toMatchObject({ remarque: "", desc: "Scanner" });
   });
 
-  it("refuses an unknown type or decision", async () => {
+  it("refuses an unknown type", async () => {
     const author = await signedIn("utilisateur");
     const bad = await author.agent.post("/api/v1/demandes").send({ type: "Fax", desc: "Ligne" }).expect(400);
     expect(bad.body.message).toContain("Le type doit être");
     const { body } = await author.agent.post("/api/v1/demandes").send({ type: "Autre", desc: "Clavier" }).expect(201);
     const tech = await signedIn("technicien");
-    const res = await tech.agent.put(`/api/v1/demandes/${body.id}`).send({ decision: "refusé" }).expect(400);
-    expect(res.body.message).toContain("La décision doit être");
+    await tech.agent.put(`/api/v1/demandes/${body.id}`).send({ type: "Fax" }).expect(400);
   });
 });

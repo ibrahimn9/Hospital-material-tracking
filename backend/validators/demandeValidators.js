@@ -8,7 +8,11 @@ const typeRule = () =>
 const textRule = (field, label) =>
   body(field, `${label} fait 255 caractères au plus.`).optional({ values: "null" }).isString().isLength({ max: 255 });
 
-exports.createDemandeValidator = validate([typeRule(), textRule("desc", "La description")]);
+exports.createDemandeValidator = validate([
+  typeRule(),
+  textRule("desc", "La description"),
+  reference("materialID", "Le matériel").optional({ values: "null" }),
+]);
 
 exports.updateDemandeValidator = validate([
   idParam(),

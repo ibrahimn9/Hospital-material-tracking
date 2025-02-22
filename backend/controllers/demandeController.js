@@ -1,5 +1,5 @@
 const sequelize = require("../config/database");
-const { Demande, Compte, Type, Rapport } = require("../models");
+const { Demande, Compte, Type, Rapport, Material } = require("../models");
 const { transition } = require("../utils/requestWorkflow");
 const ApiError = require("../utils/ApiError");
 const catchAsync = require("../utils/catchAsync");
@@ -17,18 +17,25 @@ const findVisible = async (user, id, options) => {
   return demande;
 };
 
+/** What a list or a detail shows with each request: the equipment and the technician. */
+const DETAILS = [
+  { model: Material, attributes: ["materialID", "materialName", "model", "type"] },
+  { model: Compte, as: "technicien", attributes: ["userId", "username"] },
+];
+
 exports.getAllDemandes = catchAsync(async (req, res) => {
   const where = isStaff(req.user) ? {} : { idCompte: req.user.userId };
-  res.status(200).json(await Demande.findAll({ where }));
+  res.status(200).json(await Demande.findAll({ where, include: DETAILS, order: [["id", "DESC"]] }));
 });
 
 exports.createDemande = catchAsync(async (req, res) => {
-  const { type, desc } = req.body;
+  const { type, desc, materialID } = req.body;
   const demande = await Demande.create({
     // The author is the signed-in account, never a value from the body.
     idCompte: req.user.userId,
     type,
     desc,
+    materialID,
     date: new Date(),
   });
   res.status(201).json(demande);
@@ -36,7 +43,7 @@ exports.createDemande = catchAsync(async (req, res) => {
 
 exports.getDemandeById = catchAsync(async (req, res) => {
   const demande = await findVisible(req.user, req.params.id, {
-    include: { model: Compte, attributes: ["username"] },
+    include: [{ model: Compte, attributes: ["username"] }, ...DETAILS],
   });
   res.status(200).json(demande);
 });

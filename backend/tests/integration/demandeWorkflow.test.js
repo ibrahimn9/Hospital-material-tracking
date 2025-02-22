@@ -1,6 +1,6 @@
 const sequelize = require("../../config/database");
-const { signedIn } = require("../helpers");
-const { Rapport } = require("../../models");
+const { signedIn, uniqueName } = require("../helpers");
+const { Rapport, Material, Structure, Service, Bureau, Salle } = require("../../models");
 
 afterAll(() => sequelize.close());
 
@@ -108,6 +108,33 @@ describe("POST /api/v1/demandes/:id/close", () => {
     await other.agent.post(`/api/v1/demandes/${demande.id}/close`).send({ context: "Fait" }).expect(403);
     await owner.agent.post(`/api/v1/demandes/${demande.id}/close`).send({ context: "" }).expect(400);
     expect(await Rapport.count({ where: { idDemande: demande.id } })).toBe(0);
+  });
+});
+
+describe("the equipment of a request", () => {
+  it("names the equipment it is about and its technician", async () => {
+    const tech = await signedIn("technicien");
+    const { structureID } = await Structure.create({ structureName: uniqueName("Clinique") });
+    const { servID } = await Service.create({ serviceName: "Imagerie", structureID });
+    const { bureauID } = await Bureau.create({ bureauName: "Scanner", servID });
+    const { salleID } = await Salle.create({ salleName: "S1", bureauID });
+    const material = await Material.create({ type: "Ordinateur", materialName: "Console scanner", model: "Z1", stateID: 1, salleID, respID: tech.compte.userId });
+
+    const author = await signedIn("utilisateur");
+    const { body } = await author.agent.post("/api/v1/demandes").send({ type: "Ordinateur", desc: "Gel", materialID: material.materialID }).expect(201);
+    await tech.agent.post(`/api/v1/demandes/${body.id}/take`).expect(200);
+
+    const { body: detail } = await author.agent.get(`/api/v1/demandes/${body.id}`).expect(200);
+    expect(detail.Material).toMatchObject({ materialName: "Console scanner" });
+    expect(detail.technicien).toMatchObject({ userId: tech.compte.userId });
+    const { body: list } = await author.agent.get("/api/v1/demandes").expect(200);
+    expect(list[0]).toMatchObject({ id: body.id, Material: { materialID: material.materialID } });
+  });
+
+  it("refuses equipment that does not exist", async () => {
+    const author = await signedIn("utilisateur");
+    await author.agent.post("/api/v1/demandes").send({ type: "Autre", materialID: 999999 }).expect(400);
+    await author.agent.post("/api/v1/demandes").send({ type: "Autre", materialID: "pc" }).expect(400);
   });
 });
 

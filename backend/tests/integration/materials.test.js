@@ -148,3 +148,26 @@ describe("equipment pages", () => {
   });
 });
 
+describe("equipment history", () => {
+  it("lists the requests on an item with their technician and report", async () => {
+    const tech = await signedIn("technicien");
+    const room = await salle();
+    const item = await Material.create({ type: "Imprimante", materialName: "Laser", model: "M1", stateID: 1, respID: tech.compte.userId, salleID: room.salleID });
+    const author = await signedIn("utilisateur");
+    const file = async (desc) =>
+      (await author.agent.post("/api/v1/demandes").send({ type: "Imprimante", desc, materialID: item.materialID }).expect(201)).body;
+    const first = await file("Bourrage");
+    await tech.agent.post(`/api/v1/demandes/${first.id}/take`).expect(200);
+    await tech.agent.post(`/api/v1/demandes/${first.id}/close`).send({ context: "Rouleau changé" }).expect(200);
+    const second = await file("Traces");
+
+    const { body } = await tech.agent.get(`/api/v1/materials/${item.materialID}/history`).expect(200);
+    expect(body.map((d) => d.id)).toEqual([second.id, first.id]);
+    expect(body[1]).toMatchObject({ status: "terminee", technicien: { userId: tech.compte.userId }, Rapport: { context: "Rouleau changé" } });
+    expect(body[0]).toMatchObject({ status: "en_attente", Rapport: null });
+
+    await author.agent.get(`/api/v1/materials/${item.materialID}/history`).expect(403);
+    await tech.agent.get("/api/v1/materials/999999/history").expect(404);
+  });
+});
+

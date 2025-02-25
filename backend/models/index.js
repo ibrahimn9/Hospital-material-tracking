@@ -27,6 +27,7 @@ Bureau.belongsTo(Service, { foreignKey: "servID" });
 Service.belongsTo(Structure, { foreignKey: "structureID" });
 
 Rapport.belongsTo(Demande, { foreignKey: "idDemande" });
+Demande.hasOne(Rapport, { foreignKey: "idDemande" });
 Rapport.belongsTo(Compte, { foreignKey: "idCompte" });
 
 Demande.belongsTo(Compte, { foreignKey: "idCompte" });

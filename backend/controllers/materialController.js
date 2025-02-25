@@ -1,5 +1,5 @@
 const { Op } = require("sequelize");
-const { Material, State, Salle, Bureau, Service, Structure, Compte, Personne } = require("../models");
+const { Material, State, Salle, Bureau, Service, Structure, Compte, Personne, Demande, Rapport } = require("../models");
 const ApiError = require("../utils/ApiError");
 const catchAsync = require("../utils/catchAsync");
 
@@ -99,4 +99,27 @@ exports.deleteMaterial = catchAsync(async (req, res) => {
   const material = await findOr404(req.params.id);
   await material.destroy();
   res.status(200).json({ message: "Material deleted successfully" });
+});
+
+/**
+ * The repair history of a piece of equipment: its requests, latest first,
+ * each with its technician and its report.
+ */
+exports.getMaterialHistory = catchAsync(async (req, res) => {
+  await findOr404(req.params.id);
+  const demandes = await Demande.findAll({
+    where: { materialID: req.params.id },
+    attributes: ["id", "type", "desc", "status", "remarque", "date", "takenAt", "closedAt"],
+    include: [
+      {
+        model: Compte,
+        as: "technicien",
+        attributes: ["userId", "username"],
+        include: { model: Personne, attributes: ["nom", "prenom"] },
+      },
+      { model: Rapport, attributes: ["id", "context", "date"] },
+    ],
+    order: [["date", "DESC"], ["id", "DESC"]],
+  });
+  res.status(200).json(demandes);
 });

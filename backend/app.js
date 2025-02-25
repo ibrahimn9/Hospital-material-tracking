@@ -17,6 +17,7 @@ const bureauRoutes = require("./routes/bureauRoutes");
 const salleRoutes = require("./routes/salleRoutes");
 const demandeRoutes = require("./routes/demandeRoutes");
 const rapportRoutes = require("./routes/rapportRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
 
 // Initialize express
 const app = express();
@@ -47,6 +48,7 @@ app.use("/api/v1/bureaux", bureauRoutes);
 app.use("/api/v1/salles", salleRoutes);
 app.use("/api/v1/demandes", demandeRoutes);
 app.use("/api/v1/rapports", rapportRoutes);
+app.use("/api/v1/dashboard", dashboardRoutes);
 
 // Handle unmounted routes
 app.all("*", (req, res, next) => {

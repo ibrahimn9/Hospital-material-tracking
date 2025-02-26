@@ -18,6 +18,7 @@ const salleRoutes = require("./routes/salleRoutes");
 const demandeRoutes = require("./routes/demandeRoutes");
 const rapportRoutes = require("./routes/rapportRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
+const { getHealth } = require("./controllers/healthController");
 
 // Initialize express
 const app = express();
@@ -39,6 +40,7 @@ if (config.env === "development") {
 }
 
 // Routes
+app.get("/api/v1/health", getHealth);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/materials", materialRoutes);
 app.use("/api/v1/comptes", compteRoutes);

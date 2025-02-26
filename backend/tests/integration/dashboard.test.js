@@ -1,5 +1,5 @@
 const sequelize = require("../../config/database");
-const { Structure, Service, Bureau, Salle, Material } = require("../../models");
+const { Structure, Service, Bureau, Salle, Material, Demande } = require("../../models");
 const { app, request, signedIn, createAccount, uniqueName } = require("../helpers");
 
 afterAll(() => sequelize.close());
@@ -43,3 +43,33 @@ describe("GET /api/v1/dashboard", () => {
     );
   });
 });
+
+describe("request figures", () => {
+  it("counts a user's own requests and every request for staff", async () => {
+    const user = await signedIn("utilisateur");
+    const tech = await signedIn("technicien");
+    const before = (await dashboard(tech.agent)).demandes;
+
+    const file = async (desc) => (await user.agent.post("/api/v1/demandes").send({ type: "Autre", desc }).expect(201)).body;
+    await file("Un");
+    const taken = await file("Deux");
+    await tech.agent.post(`/api/v1/demandes/${taken.id}/take`).expect(200);
+    // A request from five months ago counts in its own month.
+    const old = new Date();
+    old.setUTCDate(15);
+    old.setUTCMonth(old.getUTCMonth() - 5);
+    await Demande.create({ idCompte: user.compte.userId, type: "Autre", date: old, status: "rejetee" });
+
+    const mine = (await dashboard(user.agent)).demandes;
+    expect(mine.byStatus).toEqual({ en_attente: 1, en_cours: 1, terminee: 0, rejetee: 1 });
+    expect(mine.open).toBe(2);
+    expect(mine.perMonth).toHaveLength(12);
+    expect(mine.perMonth[11].count).toBe(2);
+    expect(mine.perMonth[6]).toEqual({ month: old.toISOString().slice(0, 7), count: 1 });
+
+    const all = (await dashboard(tech.agent)).demandes;
+    expect(all.open).toBe(before.open + 2);
+    expect(all.byStatus.rejetee).toBe(before.byStatus.rejetee + 1);
+  });
+});
+

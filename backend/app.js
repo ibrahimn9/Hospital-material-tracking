@@ -1,5 +1,4 @@
 const express = require("express");
-const morgan = require("morgan");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -7,6 +6,7 @@ const hpp = require("hpp");
 const config = require("./config");
 const ApiError = require("./utils/ApiError");
 const globalError = require("./middlewares/errorMiddleware");
+const requestLogger = require("./middlewares/requestLogger");
 
 const authRoutes = require("./routes/authRoutes");
 const materialRoutes = require("./routes/materialRoutes");
@@ -24,6 +24,7 @@ const { getHealth } = require("./controllers/healthController");
 const app = express();
 
 // Middleware setup
+app.use(requestLogger);
 // Security headers: no MIME sniffing, no framing, a strict referrer policy…
 app.use(helmet());
 app.use(cors({ origin: config.corsOrigins, credentials: true }));
@@ -33,11 +34,6 @@ app.use(cookieParser());
 // ?state=1&state=2 keeps the last value instead of an array a handler does not expect.
 app.use(hpp());
 
-//Development logging
-if (config.env === "development") {
-  app.use(morgan("dev"));
-  console.log(`Mode: ${config.env}`);
-}
 
 // Routes
 app.get("/api/v1/health", getHealth);

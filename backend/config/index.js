@@ -18,6 +18,8 @@ const config = {
     password: env.DB_PASSWORD,
   },
   jwtSecret: env.JWT_SECRET_KEY,
+  // fatal, error, warn, info, debug, trace or silent.
+  logLevel: env.LOG_LEVEL || (env.NODE_ENV === "test" ? "silent" : "info"),
   // Lifetime of a session, in hours.
   sessionHours: Number(env.SESSION_HOURS) || 24,
   // Sign-in attempts allowed per IP address in 15 minutes.

@@ -1,3 +1,4 @@
+const logger = require("../utils/logger");
 const config = require("../config");
 
 /**
@@ -31,7 +32,8 @@ const normalize = (err) => {
 // eslint-disable-next-line no-unused-vars
 module.exports = (err, req, res, next) => {
   const { statusCode, message } = normalize(err);
-  if (statusCode >= 500) console.error(err);
+  // pino-http logs the response; this adds the cause of a server error.
+  if (statusCode >= 500) (req.log || logger).error({ err }, "request failed");
 
   const body = { status: statusCode < 500 ? "fail" : "error", message };
   if (config.env === "development") body.stack = err.stack;

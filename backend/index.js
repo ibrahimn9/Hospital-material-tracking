@@ -5,6 +5,7 @@ config.assertValid();
 
 const app = require("./app");
 const sequelize = require("./config/database");
+const logger = require("./utils/logger");
 
 const PORT = config.port;
 
@@ -14,18 +15,19 @@ const server = http.createServer(app);
 sequelize
   .authenticate()
   .then(() => {
-    console.log("Connected to the database.");
+    logger.info("connected to the database");
     server.listen(PORT, () => {
-      console.log(`Server is listening on PORT ${PORT}`);
+      logger.info({ port: PORT, env: config.env }, "listening");
     });
   })
   .catch((error) => {
-    console.error("Unable to connect to the database:", error);
+    logger.fatal({ err: error }, "cannot connect to the database");
+    process.exitCode = 1;
   });
 
 // Handle unhandled promise rejections
 process.on("unhandledRejection", (err) => {
-  console.error(`Unhandled Rejection Errors: ${err.name} | ${err.message}`);
+  logger.fatal({ err }, "unhandled rejection");
   server.close(() => {
     process.exit(1);
   });

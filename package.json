@@ -20,9 +20,12 @@
     "db:seed": "npm run db:seed -w backend",
     "test": "npm test -w backend",
     "build": "npm run build -w frontend",
-    "lint": "npm run lint -w frontend"
+    "lint": "npm run lint -w frontend",
+    "format": "prettier --write backend",
+    "format:check": "prettier --check backend"
   },
   "devDependencies": {
-    "concurrently": "9.0.1"
+    "concurrently": "9.0.1",
+    "prettier": "3.5.2"
   }
 }

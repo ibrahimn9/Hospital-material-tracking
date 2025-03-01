@@ -1,20 +1,22 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/database');
+const { DataTypes } = require("sequelize");
+const sequelize = require("../config/database");
 
-
-const State = sequelize.define('States', {
+const State = sequelize.define(
+  "States",
+  {
     stateID: {
       type: DataTypes.INTEGER,
       primaryKey: true,
-      autoIncrement: true
+      autoIncrement: true,
     },
     stateName: {
       type: DataTypes.STRING,
-      allowNull: false
-    }
-  }, {
-  tableName: "states",
-});
+      allowNull: false,
+    },
+  },
+  {
+    tableName: "states",
+  },
+);
 
-  
 module.exports = State;

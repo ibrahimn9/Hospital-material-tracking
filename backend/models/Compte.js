@@ -1,52 +1,56 @@
-const bcrypt = require('bcryptjs');
-const { DataTypes } = require('sequelize');
-const ApiError = require('../utils/ApiError');
-const { passwordProblem } = require('../utils/passwordPolicy');
-const sequelize = require('../config/database');
+const bcrypt = require("bcryptjs");
+const { DataTypes } = require("sequelize");
+const ApiError = require("../utils/ApiError");
+const { passwordProblem } = require("../utils/passwordPolicy");
+const sequelize = require("../config/database");
 
-const Compte = sequelize.define('Compte', {
-  userId: {
-    type: DataTypes.INTEGER,
-    primaryKey: true,
-    autoIncrement: true,
-  },
-  username: {
-    type: DataTypes.STRING,
-    allowNull: false,
-    unique: true,
-  },
-  password: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
-  typeID: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    references: {
-      model: "types",
-      key: 'typeID',
+const Compte = sequelize.define(
+  "Compte",
+  {
+    userId: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true,
+    },
+    username: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+    },
+    password: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    typeID: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: "types",
+        key: "typeID",
+      },
+    },
+    persID: {
+      type: DataTypes.INTEGER,
+      references: {
+        model: "personnes",
+        key: "persID",
+      },
+    },
+    // Raised to end every session of the account (see db/migrations/003).
+    tokenVersion: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 0,
     },
   },
-  persID: {
-    type: DataTypes.INTEGER,
-    references: {
-      model: "personnes",
-      key: 'persID',
-    },
+  {
+    tableName: "comptes",
+    timestamps: false,
+    // The password hash is read only where it is checked: Compte.scope("withPassword").
+    defaultScope: { attributes: { exclude: ["password"] } },
+    scopes: { withPassword: { attributes: { include: ["password"] } } },
   },
-  // Raised to end every session of the account (see db/migrations/003).
-  tokenVersion: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    defaultValue: 0,
-  },
-}, {
-  tableName: "comptes",
-  timestamps: false,
-  // The password hash is read only where it is checked: Compte.scope("withPassword").
-  defaultScope: { attributes: { exclude: ["password"] } },
-  scopes: { withPassword: { attributes: { include: ["password"] } } },
-});
+);
 
 // Every write path stores a hash: callers pass the password as typed.
 Compte.addHook("beforeSave", async (compte) => {

@@ -20,13 +20,33 @@ router.post("/", createDemandeValidator, demandeController.createDemande);
 
 router.get("/:id", demandeIdValidator, demandeController.getDemandeById);
 
-router.put("/:id", restrictTo("admin", "technicien"), updateDemandeValidator, demandeController.updateDemande);
+router.put(
+  "/:id",
+  restrictTo("admin", "technicien"),
+  updateDemandeValidator,
+  demandeController.updateDemande,
+);
 
 router.delete("/:id", demandeIdValidator, demandeController.deleteDemande);
 
 // The steps of the workflow, each allowed from given statuses only.
-router.post("/:id/take", restrictTo("admin", "technicien"), takeDemandeValidator, demandeController.takeDemande);
-router.post("/:id/reject", restrictTo("admin", "technicien"), rejectDemandeValidator, demandeController.rejectDemande);
-router.post("/:id/close", restrictTo("admin", "technicien"), closeDemandeValidator, demandeController.closeDemande);
+router.post(
+  "/:id/take",
+  restrictTo("admin", "technicien"),
+  takeDemandeValidator,
+  demandeController.takeDemande,
+);
+router.post(
+  "/:id/reject",
+  restrictTo("admin", "technicien"),
+  rejectDemandeValidator,
+  demandeController.rejectDemande,
+);
+router.post(
+  "/:id/close",
+  restrictTo("admin", "technicien"),
+  closeDemandeValidator,
+  demandeController.closeDemande,
+);
 
 module.exports = router;

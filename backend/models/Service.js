@@ -1,26 +1,30 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/database');
+const { DataTypes } = require("sequelize");
+const sequelize = require("../config/database");
 
-const Service = sequelize.define('Services', {
+const Service = sequelize.define(
+  "Services",
+  {
     servID: {
       type: DataTypes.INTEGER,
       primaryKey: true,
-      autoIncrement: true
+      autoIncrement: true,
     },
     serviceName: {
       type: DataTypes.STRING,
-      allowNull: false
+      allowNull: false,
     },
     structureID: {
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'structures',
-        key: 'structureID'
-      }
-    }
-  }, {
-  tableName: "services",
-});
+        model: "structures",
+        key: "structureID",
+      },
+    },
+  },
+  {
+    tableName: "services",
+  },
+);
 
-module.exports = Service
+module.exports = Service;

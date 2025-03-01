@@ -9,7 +9,10 @@ const rules = () => [
   body("type", `Le type doit être l'un de : ${MATERIAL_TYPES.join(", ")}.`).isIn(MATERIAL_TYPES),
   name("materialName", "Le nom du matériel"),
   name("model", "Le modèle"),
-  body("desc", "La description fait 255 caractères au plus.").optional({ values: "null" }).isString().isLength({ max: 255 }),
+  body("desc", "La description fait 255 caractères au plus.")
+    .optional({ values: "null" })
+    .isString()
+    .isLength({ max: 255 }),
   reference("salleID", "La salle"),
   reference("stateID", "L'état"),
   reference("respID", "Le responsable"),
@@ -24,7 +27,9 @@ exports.materialQueryValidator = validate([
   ...["stateID", "salleID", "bureauID", "servID", "structureID"].map((field) =>
     query(field, `Le filtre ${field} doit être un identifiant.`).optional().isInt({ min: 1 }).toInt(),
   ),
-  query("type", `Le type doit être l'un de : ${MATERIAL_TYPES.join(", ")}.`).optional().isIn(MATERIAL_TYPES),
+  query("type", `Le type doit être l'un de : ${MATERIAL_TYPES.join(", ")}.`)
+    .optional()
+    .isIn(MATERIAL_TYPES),
   query("page", "La page doit être un nombre positif.").optional().isInt({ min: 1 }).toInt(),
   query("pageSize", "La taille de page va de 1 à 100.").optional().isInt({ min: 1, max: 100 }).toInt(),
   query("q", "La recherche fait 100 caractères au plus.").optional().isString().trim().isLength({ max: 100 }),

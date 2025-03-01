@@ -9,7 +9,10 @@ const logger = pino({
   level: config.logLevel,
   // Sessions and passwords never reach the logs.
   redact: ["req.headers.cookie", "req.headers.authorization", 'res.headers["set-cookie"]', "password"],
-  transport: config.env === "development" ? { target: "pino-pretty", options: { translateTime: "SYS:HH:MM:ss" } } : undefined,
+  transport:
+    config.env === "development"
+      ? { target: "pino-pretty", options: { translateTime: "SYS:HH:MM:ss" } }
+      : undefined,
 });
 
 module.exports = logger;

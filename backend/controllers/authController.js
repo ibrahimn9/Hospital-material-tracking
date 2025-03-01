@@ -47,9 +47,7 @@ exports.login = catchAsync(async (req, res, next) => {
   const user = await Compte.scope("withPassword").findOne({ where: { username } });
 
   if (!user || !(await bcrypt.compare(password, user.password))) {
-    return next(
-      new ApiError("Nom d'utilisateur ou mot de passe incorrect", 401)
-    );
+    return next(new ApiError("Nom d'utilisateur ou mot de passe incorrect", 401));
   }
 
   // 3. If everything is okay, open the session

@@ -37,10 +37,7 @@ const createAccount = async ({ username, password, typeName, nom, prenom }) => {
     secret = crypto.randomBytes(9).toString("base64url");
   }
   await sequelize.transaction(async (transaction) => {
-    const personne = await Personne.create(
-      { nom, prenom, date_naissance: "1990-01-01" },
-      { transaction },
-    );
+    const personne = await Personne.create({ nom, prenom, date_naissance: "1990-01-01" }, { transaction });
     await Compte.create(
       {
         username,
@@ -61,15 +58,24 @@ const FACILITY = [
   {
     structure: "Siège de l'EPSP",
     services: [
-      { service: "Administration", bureaux: [{ bureau: "Direction", salles: ["Bureau du directeur", "Secrétariat"] }] },
+      {
+        service: "Administration",
+        bureaux: [{ bureau: "Direction", salles: ["Bureau du directeur", "Secrétariat"] }],
+      },
       { service: "Informatique", bureaux: [{ bureau: "Support", salles: ["Atelier", "Salle serveurs"] }] },
     ],
   },
   {
     structure: "Polyclinique Centre",
     services: [
-      { service: "Médecine générale", bureaux: [{ bureau: "Consultations", salles: ["Cabinet 1", "Cabinet 2"] }] },
-      { service: "Radiologie", bureaux: [{ bureau: "Imagerie", salles: ["Salle de radio", "Salle d'attente"] }] },
+      {
+        service: "Médecine générale",
+        bureaux: [{ bureau: "Consultations", salles: ["Cabinet 1", "Cabinet 2"] }],
+      },
+      {
+        service: "Radiologie",
+        bureaux: [{ bureau: "Imagerie", salles: ["Salle de radio", "Salle d'attente"] }],
+      },
       { service: "Laboratoire", bureaux: [{ bureau: "Analyses", salles: ["Paillasse", "Réception"] }] },
     ],
   },
@@ -98,8 +104,20 @@ const seedDemo = async () => {
     return;
   }
   const password = process.env.SEED_DEMO_PASSWORD || "Demo12345";
-  await createAccount({ username: "technicien", password, typeName: "technicien", nom: "Benali", prenom: "Karim" });
-  await createAccount({ username: "utilisateur", password, typeName: "utilisateur", nom: "Haddad", prenom: "Samia" });
+  await createAccount({
+    username: "technicien",
+    password,
+    typeName: "technicien",
+    nom: "Benali",
+    prenom: "Karim",
+  });
+  await createAccount({
+    username: "utilisateur",
+    password,
+    typeName: "utilisateur",
+    nom: "Haddad",
+    prenom: "Samia",
+  });
   const technicien = await Compte.findOne({ where: { username: "technicien" } });
   const utilisateur = await Compte.findOne({ where: { username: "utilisateur" } });
 
@@ -152,7 +170,9 @@ const seedDemo = async () => {
     date: day(10),
     context: "Rouleau d'entraînement remplacé et imprimante nettoyée. Tests recto verso concluants.",
   });
-  console.log(`demo: ${Object.keys(salles).length} rooms, ${EQUIPMENT.length} pieces of equipment, 2 requests`);
+  console.log(
+    `demo: ${Object.keys(salles).length} rooms, ${EQUIPMENT.length} pieces of equipment, 2 requests`,
+  );
 };
 
 const main = async () => {

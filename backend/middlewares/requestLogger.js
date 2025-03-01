@@ -18,6 +18,7 @@ module.exports = pinoHttp({
     res.setHeader("X-Request-Id", id);
     return id;
   },
-  customLogLevel: (req, res, err) => (err || res.statusCode >= 500 ? "error" : res.statusCode >= 400 ? "warn" : "info"),
+  customLogLevel: (req, res, err) =>
+    err || res.statusCode >= 500 ? "error" : res.statusCode >= 400 ? "warn" : "info",
   autoLogging: { ignore: (req) => req.url === "/api/v1/health" },
 });

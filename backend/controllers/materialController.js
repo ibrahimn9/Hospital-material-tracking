@@ -1,5 +1,16 @@
 const { Op } = require("sequelize");
-const { Material, State, Salle, Bureau, Service, Structure, Compte, Personne, Demande, Rapport } = require("../models");
+const {
+  Material,
+  State,
+  Salle,
+  Bureau,
+  Service,
+  Structure,
+  Compte,
+  Personne,
+  Demande,
+  Rapport,
+} = require("../models");
 const ApiError = require("../utils/ApiError");
 const catchAsync = require("../utils/catchAsync");
 
@@ -7,7 +18,9 @@ const catchAsync = require("../utils/catchAsync");
 const FIELDS = ["type", "materialName", "model", "desc", "salleID", "stateID", "respID"];
 
 const pick = (body) =>
-  Object.fromEntries(FIELDS.filter((field) => body[field] !== undefined).map((field) => [field, body[field]]));
+  Object.fromEntries(
+    FIELDS.filter((field) => body[field] !== undefined).map((field) => [field, body[field]]),
+  );
 
 /**
  * What a list or a detail shows with each item: its state, where it stands
@@ -75,7 +88,10 @@ exports.getAllMaterials = catchAsync(async (req, res) => {
   const { rows, count } = await Material.findAndCountAll({
     where: filtersOf(req.query),
     include: DETAILS,
-    order: [["materialName", "ASC"], ["materialID", "ASC"]],
+    order: [
+      ["materialName", "ASC"],
+      ["materialID", "ASC"],
+    ],
     limit: pageSize,
     offset: (page - 1) * pageSize,
   });
@@ -119,7 +135,10 @@ exports.getMaterialHistory = catchAsync(async (req, res) => {
       },
       { model: Rapport, attributes: ["id", "context", "date"] },
     ],
-    order: [["date", "DESC"], ["id", "DESC"]],
+    order: [
+      ["date", "DESC"],
+      ["id", "DESC"],
+    ],
   });
   res.status(200).json(demandes);
 });

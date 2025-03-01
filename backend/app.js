@@ -34,7 +34,6 @@ app.use(cookieParser());
 // ?state=1&state=2 keeps the last value instead of an array a handler does not expect.
 app.use(hpp());
 
-
 // Routes
 app.get("/api/v1/health", getHealth);
 app.use("/api/v1/auth", authRoutes);

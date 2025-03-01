@@ -50,7 +50,9 @@ const requests = async (user) => {
   const scope = staff ? "" : "AND idCompte = :userId";
   const months = lastMonths(12);
   const [byStatusRows, perMonthRows] = await Promise.all([
-    select(`SELECT status, COUNT(*) AS count FROM demandes WHERE 1 = 1 ${scope} GROUP BY status`, { userId: user.userId }),
+    select(`SELECT status, COUNT(*) AS count FROM demandes WHERE 1 = 1 ${scope} GROUP BY status`, {
+      userId: user.userId,
+    }),
     select(
       `SELECT DATE_FORMAT(date, '%Y-%m') AS month, COUNT(*) AS count FROM demandes
         WHERE date >= :since ${scope} GROUP BY month`,

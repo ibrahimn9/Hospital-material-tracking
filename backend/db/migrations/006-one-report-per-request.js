@@ -6,7 +6,10 @@
 
 module.exports = {
   async up({ context: { queryInterface } }) {
-    await queryInterface.addIndex("rapports", ["idDemande"], { name: "rapports_demande_unique", unique: true });
+    await queryInterface.addIndex("rapports", ["idDemande"], {
+      name: "rapports_demande_unique",
+      unique: true,
+    });
   },
 
   async down({ context: { queryInterface } }) {

@@ -8,5 +8,8 @@ afterAll(() => sequelize.close());
 const structure = () => Structure.create({ structureName: uniqueName("Polyclinique") });
 
 describe("/api/v1/services", () => {
-  readableByAllWritableByAdmins("/api/v1/services", async () => ({ serviceName: "Pédiatrie", structureID: (await structure()).structureID }));
+  readableByAllWritableByAdmins("/api/v1/services", async () => ({
+    serviceName: "Pédiatrie",
+    structureID: (await structure()).structureID,
+  }));
 });

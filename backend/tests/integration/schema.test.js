@@ -21,7 +21,9 @@ describe("database constraints", () => {
 
   it("requires a type on every account", async () => {
     await expect(
-      sequelize.query("INSERT INTO comptes (username, password) VALUES ('sans_type', 'x')", { type: QueryTypes.INSERT }),
+      sequelize.query("INSERT INTO comptes (username, password) VALUES ('sans_type', 'x')", {
+        type: QueryTypes.INSERT,
+      }),
     ).rejects.toThrow(/typeID/);
   });
 });

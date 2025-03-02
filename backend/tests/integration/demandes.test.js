@@ -41,7 +41,10 @@ describe("/api/v1/demandes", () => {
   it("hides the request of another account", async () => {
     const author = await signedIn("utilisateur");
     const other = await signedIn("utilisateur");
-    const { body } = await author.agent.post("/api/v1/demandes").send({ type: "Autre", desc: "Onduleur" }).expect(201);
+    const { body } = await author.agent
+      .post("/api/v1/demandes")
+      .send({ type: "Autre", desc: "Onduleur" })
+      .expect(201);
     await author.agent.get(`/api/v1/demandes/${body.id}`).expect(200);
     await other.agent.get(`/api/v1/demandes/${body.id}`).expect(404);
   });
@@ -63,7 +66,10 @@ describe("/api/v1/demandes", () => {
 
   it("keeps editing a request to technicians and administrators", async () => {
     const author = await signedIn("utilisateur");
-    const { body } = await author.agent.post("/api/v1/demandes").send({ type: "Autre", desc: "Souris" }).expect(201);
+    const { body } = await author.agent
+      .post("/api/v1/demandes")
+      .send({ type: "Autre", desc: "Souris" })
+      .expect(201);
     await author.agent.put(`/api/v1/demandes/${body.id}`).send({ remarque: "Urgent" }).expect(403);
 
     const tech = await signedIn("technicien");
@@ -76,7 +82,10 @@ describe("/api/v1/demandes", () => {
 
   it("lets a technician clear a remark", async () => {
     const author = await signedIn("utilisateur");
-    const { body } = await author.agent.post("/api/v1/demandes").send({ type: "Autre", desc: "Scanner" }).expect(201);
+    const { body } = await author.agent
+      .post("/api/v1/demandes")
+      .send({ type: "Autre", desc: "Scanner" })
+      .expect(201);
     const tech = await signedIn("technicien");
     await tech.agent.put(`/api/v1/demandes/${body.id}`).send({ remarque: "Pièce commandée" }).expect(200);
     const res = await tech.agent.put(`/api/v1/demandes/${body.id}`).send({ remarque: "" }).expect(200);
@@ -87,7 +96,10 @@ describe("/api/v1/demandes", () => {
     const author = await signedIn("utilisateur");
     const bad = await author.agent.post("/api/v1/demandes").send({ type: "Fax", desc: "Ligne" }).expect(400);
     expect(bad.body.message).toContain("Le type doit être");
-    const { body } = await author.agent.post("/api/v1/demandes").send({ type: "Autre", desc: "Clavier" }).expect(201);
+    const { body } = await author.agent
+      .post("/api/v1/demandes")
+      .send({ type: "Autre", desc: "Clavier" })
+      .expect(201);
     const tech = await signedIn("technicien");
     await tech.agent.put(`/api/v1/demandes/${body.id}`).send({ type: "Fax" }).expect(400);
   });

@@ -37,7 +37,14 @@ describe("account validation", () => {
     const { agent } = await signedIn("admin");
     const res = await agent
       .post("/api/v1/comptes")
-      .send({ username: "a b", password: "Secret12345", typeName: "chef", nom: "", prenom: "X", date_naissance: "10/04/1992" })
+      .send({
+        username: "a b",
+        password: "Secret12345",
+        typeName: "chef",
+        nom: "",
+        prenom: "X",
+        date_naissance: "10/04/1992",
+      })
       .expect(400);
     for (const part of ["nom d'utilisateur", "type de compte", "Le nom est requis", "date de naissance"]) {
       expect(res.body.message).toContain(part);

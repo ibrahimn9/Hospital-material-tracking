@@ -21,19 +21,23 @@ describe("GET /api/v1/dashboard", () => {
     const { bureauID } = await Bureau.create({ bureauName: "B1", servID });
     const { salleID } = await Salle.create({ salleName: "S1", bureauID });
     const { userId } = (await createAccount("technicien")).compte;
-    const item = (type, stateID) => Material.create({ type, materialName: "X", model: "Y", stateID, salleID, respID: userId });
+    const item = (type, stateID) =>
+      Material.create({ type, materialName: "X", model: "Y", stateID, salleID, respID: userId });
     await item("Imprimante", 2);
     await item("Imprimante", 1);
     await item("Autre", 2);
 
     const { materials } = await dashboard(agent);
     expect(materials.total).toBe(before.materials.total + 3);
-    const byState = (id) => materials.byState.find((row) => row.stateID === id).count - before.materials.byState.find((row) => row.stateID === id).count;
+    const byState = (id) =>
+      materials.byState.find((row) => row.stateID === id).count -
+      before.materials.byState.find((row) => row.stateID === id).count;
     expect(byState(2)).toBe(2);
     expect(byState(1)).toBe(1);
     expect(materials.byState.map((row) => row.stateName)).toEqual(["actif", "endommagé", "maintenance"]);
     const byType = (type) =>
-      materials.byType.find((row) => row.type === type).count - (before.materials.byType.find((row) => row.type === type)?.count || 0);
+      materials.byType.find((row) => row.type === type).count -
+      (before.materials.byType.find((row) => row.type === type)?.count || 0);
     expect(byType("Imprimante")).toBe(2);
     expect(materials.byStructure).toEqual(
       expect.arrayContaining([
@@ -50,7 +54,8 @@ describe("request figures", () => {
     const tech = await signedIn("technicien");
     const before = (await dashboard(tech.agent)).demandes;
 
-    const file = async (desc) => (await user.agent.post("/api/v1/demandes").send({ type: "Autre", desc }).expect(201)).body;
+    const file = async (desc) =>
+      (await user.agent.post("/api/v1/demandes").send({ type: "Autre", desc }).expect(201)).body;
     await file("Un");
     const taken = await file("Deux");
     await tech.agent.post(`/api/v1/demandes/${taken.id}/take`).expect(200);
@@ -72,4 +77,3 @@ describe("request figures", () => {
     expect(all.byStatus.rejetee).toBe(before.byStatus.rejetee + 1);
   });
 });
-

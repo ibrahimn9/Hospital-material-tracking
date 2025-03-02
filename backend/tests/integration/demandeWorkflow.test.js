@@ -7,7 +7,10 @@ afterAll(() => sequelize.close());
 /** A new waiting request filed by a new user, with that user's agent. */
 const filed = async () => {
   const author = await signedIn("utilisateur");
-  const { body } = await author.agent.post("/api/v1/demandes").send({ type: "Ordinateur", desc: "Ne démarre plus" }).expect(201);
+  const { body } = await author.agent
+    .post("/api/v1/demandes")
+    .send({ type: "Ordinateur", desc: "Ne démarre plus" })
+    .expect(201);
   return { author, demande: body };
 };
 
@@ -25,14 +28,20 @@ describe("POST /api/v1/demandes/:id/take", () => {
     const { demande } = await filed();
     const admin = await signedIn("admin");
     const tech = await signedIn("technicien");
-    const { body } = await admin.agent.post(`/api/v1/demandes/${demande.id}/take`).send({ technicianId: tech.compte.userId }).expect(200);
+    const { body } = await admin.agent
+      .post(`/api/v1/demandes/${demande.id}/take`)
+      .send({ technicianId: tech.compte.userId })
+      .expect(200);
     expect(body.assignedTo).toBe(tech.compte.userId);
   });
 
   it("assigns only technicians", async () => {
     const { demande, author } = await filed();
     const admin = await signedIn("admin");
-    const res = await admin.agent.post(`/api/v1/demandes/${demande.id}/take`).send({ technicianId: author.compte.userId }).expect(400);
+    const res = await admin.agent
+      .post(`/api/v1/demandes/${demande.id}/take`)
+      .send({ technicianId: author.compte.userId })
+      .expect(400);
     expect(res.body.message).toContain("technicien");
   });
 
@@ -56,7 +65,10 @@ describe("POST /api/v1/demandes/:id/reject", () => {
   it("refuses a request with its reason", async () => {
     const { demande, author } = await filed();
     const tech = await signedIn("technicien");
-    const { body } = await tech.agent.post(`/api/v1/demandes/${demande.id}/reject`).send({ remarque: "Matériel hors parc" }).expect(200);
+    const { body } = await tech.agent
+      .post(`/api/v1/demandes/${demande.id}/reject`)
+      .send({ remarque: "Matériel hors parc" })
+      .expect(200);
     expect(body).toMatchObject({ status: "rejetee", remarque: "Matériel hors parc" });
     expect(body.closedAt).toBeTruthy();
     const { body: seen } = await author.agent.get(`/api/v1/demandes/${demande.id}`).expect(200);
@@ -86,8 +98,14 @@ describe("POST /api/v1/demandes/:id/close", () => {
     const { demande, author } = await filed();
     const tech = await signedIn("technicien");
     await tech.agent.post(`/api/v1/demandes/${demande.id}/take`).expect(200);
-    const { body } = await tech.agent.post(`/api/v1/demandes/${demande.id}/close`).send({ context: "Alimentation remplacée" }).expect(200);
-    expect(body).toMatchObject({ status: "terminee", rapport: { idCompte: tech.compte.userId, context: "Alimentation remplacée" } });
+    const { body } = await tech.agent
+      .post(`/api/v1/demandes/${demande.id}/close`)
+      .send({ context: "Alimentation remplacée" })
+      .expect(200);
+    expect(body).toMatchObject({
+      status: "terminee",
+      rapport: { idCompte: tech.compte.userId, context: "Alimentation remplacée" },
+    });
     expect(body.closedAt).toBeTruthy();
     const { body: reports } = await author.agent.get("/api/v1/rapports").expect(200);
     expect(reports.map((r) => r.idDemande)).toContain(demande.id);
@@ -118,10 +136,20 @@ describe("the equipment of a request", () => {
     const { servID } = await Service.create({ serviceName: "Imagerie", structureID });
     const { bureauID } = await Bureau.create({ bureauName: "Scanner", servID });
     const { salleID } = await Salle.create({ salleName: "S1", bureauID });
-    const material = await Material.create({ type: "Ordinateur", materialName: "Console scanner", model: "Z1", stateID: 1, salleID, respID: tech.compte.userId });
+    const material = await Material.create({
+      type: "Ordinateur",
+      materialName: "Console scanner",
+      model: "Z1",
+      stateID: 1,
+      salleID,
+      respID: tech.compte.userId,
+    });
 
     const author = await signedIn("utilisateur");
-    const { body } = await author.agent.post("/api/v1/demandes").send({ type: "Ordinateur", desc: "Gel", materialID: material.materialID }).expect(201);
+    const { body } = await author.agent
+      .post("/api/v1/demandes")
+      .send({ type: "Ordinateur", desc: "Gel", materialID: material.materialID })
+      .expect(201);
     await tech.agent.post(`/api/v1/demandes/${body.id}/take`).expect(200);
 
     const { body: detail } = await author.agent.get(`/api/v1/demandes/${body.id}`).expect(200);
@@ -137,4 +165,3 @@ describe("the equipment of a request", () => {
     await author.agent.post("/api/v1/demandes").send({ type: "Autre", materialID: "pc" }).expect(400);
   });
 });
-

@@ -22,7 +22,10 @@ const readableByAllWritableByAdmins = (path, validBody) => {
 
   it("lets an administrator add one", async () => {
     const { agent } = await signedIn("admin");
-    await agent.post(path).send(await validBody()).expect(201);
+    await agent
+      .post(path)
+      .send(await validBody())
+      .expect(201);
   });
 };
 

@@ -18,7 +18,11 @@ const createAccount = async (typeName = "utilisateur", overrides = {}) => {
   counter += 1;
   const password = "Secret12345";
   const type = await Type.findOne({ where: { TypeName: typeName } });
-  const personne = await Personne.create({ nom: "Test", prenom: `N${counter}`, date_naissance: "1990-01-01" });
+  const personne = await Personne.create({
+    nom: "Test",
+    prenom: `N${counter}`,
+    date_naissance: "1990-01-01",
+  });
   const compte = await Compte.create({
     username: `${typeName}${counter}_${Date.now()}`,
     password,

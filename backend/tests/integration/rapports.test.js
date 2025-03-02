@@ -39,7 +39,9 @@ describe("/api/v1/rapports", () => {
     expect(res.body.map((r) => r.idDemande)).toEqual([mine.demande.id]);
 
     const all = await tech.agent.get("/api/v1/rapports").expect(200);
-    expect(all.body.map((r) => r.idDemande)).toEqual(expect.arrayContaining([mine.demande.id, theirs.demande.id]));
+    expect(all.body.map((r) => r.idDemande)).toEqual(
+      expect.arrayContaining([mine.demande.id, theirs.demande.id]),
+    );
   });
 
   it("names the technician who wrote each report", async () => {
@@ -47,6 +49,10 @@ describe("/api/v1/rapports", () => {
     const tech = await signedIn("technicien");
     await closeWithReport(tech, demande, "Fusible remplacé");
     const { body } = await author.agent.get("/api/v1/rapports").expect(200);
-    expect(body[0]).toMatchObject({ idCompte: tech.compte.userId, context: "Fusible remplacé", Compte: { username: tech.compte.username } });
+    expect(body[0]).toMatchObject({
+      idCompte: tech.compte.userId,
+      context: "Fusible remplacé",
+      Compte: { username: tech.compte.username },
+    });
   });
 });

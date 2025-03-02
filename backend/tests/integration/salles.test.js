@@ -12,5 +12,8 @@ const bureau = async () => {
 };
 
 describe("/api/v1/salles", () => {
-  readableByAllWritableByAdmins("/api/v1/salles", async () => ({ salleName: "Salle 3", bureauID: (await bureau()).bureauID }));
+  readableByAllWritableByAdmins("/api/v1/salles", async () => ({
+    salleName: "Salle 3",
+    bureauID: (await bureau()).bureauID,
+  }));
 });

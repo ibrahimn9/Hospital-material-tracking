@@ -11,5 +11,8 @@ const service = async () => {
 };
 
 describe("/api/v1/bureaux", () => {
-  readableByAllWritableByAdmins("/api/v1/bureaux", async () => ({ bureauName: "Accueil", servID: (await service()).servID }));
+  readableByAllWritableByAdmins("/api/v1/bureaux", async () => ({
+    bureauName: "Accueil",
+    servID: (await service()).servID,
+  }));
 });

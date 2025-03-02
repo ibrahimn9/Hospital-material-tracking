@@ -62,7 +62,10 @@ describe("equipment validation", () => {
 
   it("lets an update change a single field", async () => {
     const { agent } = await signedIn("admin");
-    const { body } = await agent.post("/api/v1/materials").send(await material()).expect(201);
+    const { body } = await agent
+      .post("/api/v1/materials")
+      .send(await material())
+      .expect(201);
     await agent.put(`/api/v1/materials/${body.materialID}`).send({ stateID: 2 }).expect(200);
     await agent.put(`/api/v1/materials/${body.materialID}`).send({ type: "Toaster" }).expect(400);
   });
@@ -77,7 +80,10 @@ describe("equipment details", () => {
 
     const { body: detail } = await agent.get(`/api/v1/materials/${created.materialID}`).expect(200);
     expect(detail.State.stateName).toBe("actif");
-    expect(detail.Salle).toMatchObject({ salleName: "Salle 3", Bureau: { bureauName: "Accueil", Service: { serviceName: "Pédiatrie" } } });
+    expect(detail.Salle).toMatchObject({
+      salleName: "Salle 3",
+      Bureau: { bureauName: "Accueil", Service: { serviceName: "Pédiatrie" } },
+    });
     expect(detail.Salle.Bureau.Service.Structure.structureName).toMatch(/^Polyclinique /);
     expect(detail.Compte).toMatchObject({ userId: body.respID, Personne: { nom: "Test" } });
     expect(detail.Compte).not.toHaveProperty("password");
@@ -96,7 +102,15 @@ describe("equipment filters", () => {
     room = await salle();
     other = await Salle.create({ salleName: "Salle 4", bureauID: room.bureauID });
     const { userId } = (await createAccount("technicien")).compte;
-    const item = (fields) => Material.create({ type: "Ordinateur", model: "HP", stateID: 1, respID: userId, salleID: room.salleID, ...fields });
+    const item = (fields) =>
+      Material.create({
+        type: "Ordinateur",
+        model: "HP",
+        stateID: 1,
+        respID: userId,
+        salleID: room.salleID,
+        ...fields,
+      });
     await item({ materialName: "PC triage" });
     await item({ materialName: "Imprimante 100% couleur", type: "Imprimante", stateID: 2 });
     await item({ materialName: "PC repos", salleID: other.salleID, desc: "Écran fissuré" });
@@ -108,7 +122,7 @@ describe("equipment filters", () => {
   };
 
   it("filters by place, from the room up to the structure", async () => {
-    const { structureID } = (await Service.findByPk((await Bureau.findByPk(room.bureauID)).servID));
+    const { structureID } = await Service.findByPk((await Bureau.findByPk(room.bureauID)).servID);
     expect(await names({ structureID })).toEqual(["Imprimante 100% couleur", "PC repos", "PC triage"]);
     expect(await names({ bureauID: room.bureauID })).toHaveLength(3);
     expect(await names({ salleID: other.salleID })).toEqual(["PC repos"]);
@@ -137,12 +151,25 @@ describe("equipment pages", () => {
     const room = await salle();
     const { userId } = (await createAccount("technicien")).compte;
     for (const name of ["C", "A", "B"]) {
-      await Material.create({ type: "Autre", materialName: name, model: "X", stateID: 1, respID: userId, salleID: room.salleID });
+      await Material.create({
+        type: "Autre",
+        materialName: name,
+        model: "X",
+        stateID: 1,
+        respID: userId,
+        salleID: room.salleID,
+      });
     }
-    const first = await agent.get("/api/v1/materials").query({ salleID: room.salleID, pageSize: 2 }).expect(200);
+    const first = await agent
+      .get("/api/v1/materials")
+      .query({ salleID: room.salleID, pageSize: 2 })
+      .expect(200);
     expect(first.body.data.map((m) => m.materialName)).toEqual(["A", "B"]);
     expect(first.body.meta).toEqual({ page: 1, pageSize: 2, total: 3, pages: 2 });
-    const second = await agent.get("/api/v1/materials").query({ salleID: room.salleID, pageSize: 2, page: 2 }).expect(200);
+    const second = await agent
+      .get("/api/v1/materials")
+      .query({ salleID: room.salleID, pageSize: 2, page: 2 })
+      .expect(200);
     expect(second.body.data.map((m) => m.materialName)).toEqual(["C"]);
     await agent.get("/api/v1/materials").query({ pageSize: 500 }).expect(400);
   });
@@ -152,22 +179,40 @@ describe("equipment history", () => {
   it("lists the requests on an item with their technician and report", async () => {
     const tech = await signedIn("technicien");
     const room = await salle();
-    const item = await Material.create({ type: "Imprimante", materialName: "Laser", model: "M1", stateID: 1, respID: tech.compte.userId, salleID: room.salleID });
+    const item = await Material.create({
+      type: "Imprimante",
+      materialName: "Laser",
+      model: "M1",
+      stateID: 1,
+      respID: tech.compte.userId,
+      salleID: room.salleID,
+    });
     const author = await signedIn("utilisateur");
     const file = async (desc) =>
-      (await author.agent.post("/api/v1/demandes").send({ type: "Imprimante", desc, materialID: item.materialID }).expect(201)).body;
+      (
+        await author.agent
+          .post("/api/v1/demandes")
+          .send({ type: "Imprimante", desc, materialID: item.materialID })
+          .expect(201)
+      ).body;
     const first = await file("Bourrage");
     await tech.agent.post(`/api/v1/demandes/${first.id}/take`).expect(200);
-    await tech.agent.post(`/api/v1/demandes/${first.id}/close`).send({ context: "Rouleau changé" }).expect(200);
+    await tech.agent
+      .post(`/api/v1/demandes/${first.id}/close`)
+      .send({ context: "Rouleau changé" })
+      .expect(200);
     const second = await file("Traces");
 
     const { body } = await tech.agent.get(`/api/v1/materials/${item.materialID}/history`).expect(200);
     expect(body.map((d) => d.id)).toEqual([second.id, first.id]);
-    expect(body[1]).toMatchObject({ status: "terminee", technicien: { userId: tech.compte.userId }, Rapport: { context: "Rouleau changé" } });
+    expect(body[1]).toMatchObject({
+      status: "terminee",
+      technicien: { userId: tech.compte.userId },
+      Rapport: { context: "Rouleau changé" },
+    });
     expect(body[0]).toMatchObject({ status: "en_attente", Rapport: null });
 
     await author.agent.get(`/api/v1/materials/${item.materialID}/history`).expect(403);
     await tech.agent.get("/api/v1/materials/999999/history").expect(404);
   });
 });
-

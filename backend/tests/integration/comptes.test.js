@@ -46,7 +46,14 @@ describe("/api/v1/comptes", () => {
     const username = `hash_${Date.now()}`;
     const { body } = await agent
       .post("/api/v1/comptes")
-      .send({ username, password: "First12345", typeName: "utilisateur", nom: "Kaci", prenom: "Rym", date_naissance: "1995-05-05" })
+      .send({
+        username,
+        password: "First12345",
+        typeName: "utilisateur",
+        nom: "Kaci",
+        prenom: "Rym",
+        date_naissance: "1995-05-05",
+      })
       .expect(201);
     const stored = await Compte.scope("withPassword").findByPk(body.userId);
     expect(stored.password).not.toBe("First12345");
@@ -60,7 +67,14 @@ describe("/api/v1/comptes", () => {
     const { agent } = await signedIn("admin");
     await agent
       .post("/api/v1/comptes")
-      .send({ nom: "A", prenom: "B", date_naissance: "1990-01-01", username: `weak_${Date.now()}`, password: "123", typeName: "utilisateur" })
+      .send({
+        nom: "A",
+        prenom: "B",
+        date_naissance: "1990-01-01",
+        username: `weak_${Date.now()}`,
+        password: "123",
+        typeName: "utilisateur",
+      })
       .expect(400);
   });
 
@@ -68,9 +82,19 @@ describe("/api/v1/comptes", () => {
     const { agent } = await signedIn("admin");
     const res = await agent
       .post("/api/v1/comptes")
-      .send({ username: `rym_${Date.now()}`, password: "Secret12345", typeName: "technicien", nom: "Kaci", prenom: "Rym", date_naissance: "1995-05-05" })
+      .send({
+        username: `rym_${Date.now()}`,
+        password: "Secret12345",
+        typeName: "technicien",
+        nom: "Kaci",
+        prenom: "Rym",
+        date_naissance: "1995-05-05",
+      })
       .expect(201);
-    expect(res.body).toMatchObject({ Personne: { nom: "Kaci", prenom: "Rym" }, Type: { TypeName: "technicien" } });
+    expect(res.body).toMatchObject({
+      Personne: { nom: "Kaci", prenom: "Rym" },
+      Type: { TypeName: "technicien" },
+    });
   });
 
   it("rolls the person back when the account cannot be created", async () => {
@@ -78,7 +102,14 @@ describe("/api/v1/comptes", () => {
     const before = await Personne.count();
     await agent
       .post("/api/v1/comptes")
-      .send({ username: `x_${Date.now()}`, password: "123", typeName: "utilisateur", nom: "A", prenom: "B", date_naissance: "1990-01-01" })
+      .send({
+        username: `x_${Date.now()}`,
+        password: "123",
+        typeName: "utilisateur",
+        nom: "A",
+        prenom: "B",
+        date_naissance: "1990-01-01",
+      })
       .expect(400);
     expect(await Personne.count()).toBe(before);
   });
@@ -87,11 +118,28 @@ describe("/api/v1/comptes", () => {
     const { agent } = await signedIn("admin");
     const { body } = await agent
       .post("/api/v1/comptes")
-      .send({ username: `edit_${Date.now()}`, password: "Secret12345", typeName: "utilisateur", nom: "Old", prenom: "Name", date_naissance: "1990-01-01" })
+      .send({
+        username: `edit_${Date.now()}`,
+        password: "Secret12345",
+        typeName: "utilisateur",
+        nom: "Old",
+        prenom: "Name",
+        date_naissance: "1990-01-01",
+      })
       .expect(201);
-    const res = await agent.put(`/api/v1/comptes/${body.userId}`).send({ nom: "New", typeName: "technicien" }).expect(200);
-    expect(res.body).toMatchObject({ username: body.username, Personne: { nom: "New", prenom: "Name" }, Type: { TypeName: "technicien" } });
-    await request(app).post("/api/v1/auth/login").send({ username: body.username, password: "Secret12345" }).expect(200);
+    const res = await agent
+      .put(`/api/v1/comptes/${body.userId}`)
+      .send({ nom: "New", typeName: "technicien" })
+      .expect(200);
+    expect(res.body).toMatchObject({
+      username: body.username,
+      Personne: { nom: "New", prenom: "Name" },
+      Type: { TypeName: "technicien" },
+    });
+    await request(app)
+      .post("/api/v1/auth/login")
+      .send({ username: body.username, password: "Secret12345" })
+      .expect(200);
   });
 
   it("does not let an administrator delete their own account", async () => {
@@ -110,8 +158,14 @@ describe("/api/v1/comptes", () => {
   it("lets an administrator reset a password, ending the account's sessions", async () => {
     const admin = await signedIn("admin");
     const user = await signedIn("utilisateur");
-    await admin.agent.put(`/api/v1/comptes/${user.compte.userId}`).send({ password: "Reset12345" }).expect(200);
+    await admin.agent
+      .put(`/api/v1/comptes/${user.compte.userId}`)
+      .send({ password: "Reset12345" })
+      .expect(200);
     await user.agent.get("/api/v1/auth/me").expect(401);
-    await request(app).post("/api/v1/auth/login").send({ username: user.compte.username, password: "Reset12345" }).expect(200);
+    await request(app)
+      .post("/api/v1/auth/login")
+      .send({ username: user.compte.username, password: "Reset12345" })
+      .expect(200);
   });
 });

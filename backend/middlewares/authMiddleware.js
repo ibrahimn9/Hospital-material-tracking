@@ -24,7 +24,7 @@ exports.protect = catchAsync(async (req, res, next) => {
   let decoded;
   try {
     decoded = jwt.verify(token, config.jwtSecret);
-  } catch (error) {
+  } catch {
     return next(new ApiError("Session invalide ou expirée, veuillez vous reconnecter.", 401));
   }
 

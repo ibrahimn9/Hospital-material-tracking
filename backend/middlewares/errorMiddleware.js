@@ -29,7 +29,6 @@ const normalize = (err) => {
   return { statusCode: 500, message: "Erreur interne du serveur." };
 };
 
-// eslint-disable-next-line no-unused-vars
 module.exports = (err, req, res, next) => {
   const { statusCode, message } = normalize(err);
   // pino-http logs the response; this adds the cause of a server error.

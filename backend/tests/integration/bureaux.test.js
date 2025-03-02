@@ -1,6 +1,6 @@
 const sequelize = require("../../config/database");
 const { uniqueName } = require("../helpers");
-const { Structure, Service, Bureau } = require("../../models");
+const { Structure, Service } = require("../../models");
 const { readableByAllWritableByAdmins } = require("../accessCases");
 
 afterAll(() => sequelize.close());

@@ -38,6 +38,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run lint -w backend
+      - run: npm run format:check
       - run: npm test
       - name: Migrations apply, revert and apply again on an empty database
         env:

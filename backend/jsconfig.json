@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "noEmit": true,
+    "target": "es2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "types": ["node", "jest"]
+  },
+  "include": ["*.js", "config", "controllers", "db", "middlewares", "models", "routes", "scripts", "utils", "validators", "tests"],
+  "exclude": ["node_modules", "coverage"]
+}

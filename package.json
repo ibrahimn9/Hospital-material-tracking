@@ -20,7 +20,7 @@
     "db:seed": "npm run db:seed -w backend",
     "test": "npm test -w backend",
     "build": "npm run build -w frontend",
-    "lint": "npm run lint -w frontend",
+    "lint": "npm run lint --workspaces",
     "format": "prettier --write backend",
     "format:check": "prettier --check backend"
   },

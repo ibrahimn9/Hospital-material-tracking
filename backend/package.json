@@ -8,7 +8,8 @@
     "dev": "nodemon index.js",
     "db:migrate": "node scripts/migrate.js",
     "db:seed": "node scripts/seed.js",
-    "test": "jest --runInBand"
+    "test": "jest --runInBand",
+    "lint": "eslint ."
   },
   "keywords": [],
   "author": "",

@@ -1,5 +1,5 @@
 const { randomUUID } = require("crypto");
-const pinoHttp = require("pino-http");
+const { pinoHttp } = require("pino-http");
 const logger = require("../utils/logger");
 
 // A request id from a proxy is kept when it looks like one.

@@ -1,7 +1,8 @@
 const express = require("express");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
-const helmet = require("helmet");
+// helmet publishes its middleware as the default export.
+const helmet = require("helmet").default;
 const hpp = require("hpp");
 const config = require("./config");
 const ApiError = require("./utils/ApiError");

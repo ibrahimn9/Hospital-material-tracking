@@ -1,4 +1,4 @@
-const rateLimit = require("express-rate-limit");
+const { rateLimit } = require("express-rate-limit");
 const config = require("../config");
 
 /** At most `max` requests per IP address in `minutes`, then 429. */

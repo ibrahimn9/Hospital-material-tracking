@@ -1,22 +1,31 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../config/database");
 
-const Structure = sequelize.define(
-  "Structures",
-  {
-    structureID: {
-      type: DataTypes.INTEGER,
-      primaryKey: true,
-      autoIncrement: true,
+/**
+ * A structure: the top of the facility, such as a hospital or a polyclinic.
+ * @typedef {object} StructureAttributes
+ * @property {number} structureID
+ * @property {string} structureName
+ */
+
+const Structure = /** @type {import("./types").ModelOf<StructureAttributes>} */ (
+  sequelize.define(
+    "Structures",
+    {
+      structureID: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+      },
+      structureName: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
     },
-    structureName: {
-      type: DataTypes.STRING,
-      allowNull: false,
+    {
+      tableName: "structures",
     },
-  },
-  {
-    tableName: "structures",
-  },
+  )
 );
 
 module.exports = Structure;

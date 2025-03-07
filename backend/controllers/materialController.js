@@ -26,25 +26,30 @@ const pick = (body) =>
  * What a list or a detail shows with each item: its state, where it stands
  * (room → office → service → structure) and who is in charge of it.
  */
+/** @type {import("sequelize").Includeable[]} */
 const DETAILS = [
   { model: State, attributes: ["stateName"] },
   {
     model: Salle,
     attributes: ["salleID", "salleName"],
-    include: {
-      model: Bureau,
-      attributes: ["bureauID", "bureauName"],
-      include: {
-        model: Service,
-        attributes: ["servID", "serviceName"],
-        include: { model: Structure, attributes: ["structureID", "structureName"] },
+    include: [
+      {
+        model: Bureau,
+        attributes: ["bureauID", "bureauName"],
+        include: [
+          {
+            model: Service,
+            attributes: ["servID", "serviceName"],
+            include: [{ model: Structure, attributes: ["structureID", "structureName"] }],
+          },
+        ],
       },
-    },
+    ],
   },
   {
     model: Compte,
     attributes: ["userId", "username"],
-    include: { model: Personne, attributes: ["nom", "prenom"] },
+    include: [{ model: Personne, attributes: ["nom", "prenom"] }],
   },
 ];
 
@@ -68,6 +73,7 @@ const PLACE_FILTERS = {
 
 /** The conditions of a list query: state, type, place and text. */
 const filtersOf = (query) => {
+  /** @type {import("sequelize").WhereOptions & Record<string | symbol, unknown>} */
   const where = {};
   if (query.stateID !== undefined) where.stateID = query.stateID;
   if (query.type !== undefined) where.type = query.type;
@@ -131,7 +137,7 @@ exports.getMaterialHistory = catchAsync(async (req, res) => {
         model: Compte,
         as: "technicien",
         attributes: ["userId", "username"],
-        include: { model: Personne, attributes: ["nom", "prenom"] },
+        include: [{ model: Personne, attributes: ["nom", "prenom"] }],
       },
       { model: Rapport, attributes: ["id", "context", "date"] },
     ],

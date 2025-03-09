@@ -4,6 +4,12 @@ const { Material, State } = require("../models");
 const catchAsync = require("../utils/catchAsync");
 const { STATUSES } = require("../utils/requestWorkflow");
 
+/**
+ * The rows of a read-only query; MySQL returns COUNT(*) as a string.
+ * @param {string} sql
+ * @param {Record<string, unknown>} [replacements]
+ * @returns {Promise<Array<Record<string, any>>>}
+ */
 const select = (sql, replacements) => sequelize.query(sql, { type: QueryTypes.SELECT, replacements });
 
 /** The equipment by state, by type and by structure (structures without any count 0). */

@@ -5,7 +5,8 @@ const catchAsync = require("../utils/catchAsync");
 const { STATUSES } = require("../utils/requestWorkflow");
 
 /**
- * The rows of a read-only query; MySQL returns COUNT(*) as a string.
+ * The rows of a read-only query. Counts go through Number(): the driver
+ * may return a BIGINT as a string.
  * @param {string} sql
  * @param {Record<string, unknown>} [replacements]
  * @returns {Promise<Array<Record<string, any>>>}

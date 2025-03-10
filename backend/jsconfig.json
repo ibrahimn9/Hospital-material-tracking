@@ -20,7 +20,8 @@
     "scripts",
     "utils",
     "validators",
-    "tests"
+    "tests",
+    "types"
   ],
   "exclude": ["node_modules", "coverage"]
 }

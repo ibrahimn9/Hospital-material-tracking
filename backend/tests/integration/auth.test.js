@@ -19,7 +19,8 @@ describe("POST /api/v1/auth/login", () => {
       .post("/api/v1/auth/login")
       .send({ username: compte.username, password })
       .expect(200);
-    const cookie = res.headers["set-cookie"].find((c) => c.startsWith("jwt="));
+    const cookies = /** @type {string[]} */ (/** @type {unknown} */ (res.headers["set-cookie"]));
+    const cookie = cookies.find((c) => c.startsWith("jwt="));
     expect(cookie).toMatch(/HttpOnly/);
     expect(cookie).toMatch(/SameSite=Lax/);
     expect(cookie).toMatch(/Max-Age=86400/);

@@ -12,7 +12,7 @@ const main = async () => {
   if (command === "up") {
     await migrator.up();
   } else if (command === "down") {
-    await migrator.down(process.argv[3] === "all" ? { to: 0 } : undefined);
+    await migrator.down(process.argv[3] === "all" ? { to: /** @type {0} */ (0) } : undefined);
   } else if (command === "status") {
     const executed = await migrator.executed();
     const pending = await migrator.pending();

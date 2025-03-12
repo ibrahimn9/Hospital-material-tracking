@@ -22,7 +22,8 @@
     "build": "npm run build -w frontend",
     "lint": "npm run lint --workspaces",
     "format": "prettier --write backend",
-    "format:check": "prettier --check backend"
+    "format:check": "prettier --check backend",
+    "typecheck": "npm run typecheck -w backend"
   },
   "devDependencies": {
     "concurrently": "9.0.1",

@@ -216,3 +216,37 @@ describe("equipment history", () => {
     await tech.agent.get("/api/v1/materials/999999/history").expect(404);
   });
 });
+
+describe("equipment export", () => {
+  it("sends the filtered inventory as a CSV file", async () => {
+    const tech = await signedIn("technicien");
+    const room = await salle();
+    await Material.create({
+      type: "Ordinateur",
+      materialName: "PC; accueil",
+      model: "=1+1",
+      stateID: 2,
+      respID: tech.compte.userId,
+      salleID: room.salleID,
+    });
+    const res = await tech.agent.get("/api/v1/materials/export").query({ salleID: room.salleID }).expect(200);
+    expect(res.headers["content-type"]).toBe("text/csv; charset=utf-8");
+    expect(res.headers["content-disposition"]).toMatch(
+      /^attachment; filename="inventaire-\d{4}-\d{2}-\d{2}\.csv"$/,
+    );
+    const lines = res.text
+      .replace(/^\uFEFF/, "")
+      .trim()
+      .split("\r\n");
+    expect(lines[0]).toBe("ID;Nom;Type;Modèle;État;Structure;Service;Bureau;Salle;Responsable;Description");
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toMatch(
+      /;"PC; accueil";Ordinateur;'=1\+1;endommagé;Polyclinique [^;]+;Pédiatrie;Accueil;Salle 3;N\d+ Test;$/,
+    );
+  });
+
+  it("keeps the export to staff", async () => {
+    const { agent } = await signedIn("utilisateur");
+    await agent.get("/api/v1/materials/export").expect(403);
+  });
+});

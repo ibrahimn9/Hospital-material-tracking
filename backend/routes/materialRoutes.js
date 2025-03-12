@@ -14,6 +14,13 @@ router.use(protect);
 
 router.post("/", restrictTo("admin"), createMaterialValidator, materialController.createMaterial);
 router.get("/", materialQueryValidator, materialController.getAllMaterials);
+// Before /:id, which would take "export" for an id.
+router.get(
+  "/export",
+  restrictTo("admin", "technicien"),
+  materialQueryValidator,
+  materialController.exportMaterials,
+);
 router.get("/:id", materialIdValidator, materialController.getMaterialById);
 router.get(
   "/:id/history",

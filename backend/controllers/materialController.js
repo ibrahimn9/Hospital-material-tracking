@@ -13,6 +13,7 @@ const {
 } = require("../models");
 const ApiError = require("../utils/ApiError");
 const catchAsync = require("../utils/catchAsync");
+const { toCsv } = require("../utils/csv");
 
 // The columns a request may set: never the id or the timestamps.
 const FIELDS = ["type", "materialName", "model", "desc", "salleID", "stateID", "respID"];
@@ -147,4 +148,53 @@ exports.getMaterialHistory = catchAsync(async (req, res) => {
     ],
   });
   res.status(200).json(demandes);
+});
+
+const EXPORT_HEADER = [
+  "ID",
+  "Nom",
+  "Type",
+  "Modèle",
+  "État",
+  "Structure",
+  "Service",
+  "Bureau",
+  "Salle",
+  "Responsable",
+  "Description",
+];
+
+/** The inventory matching the filters, every page at once, as a CSV file. */
+exports.exportMaterials = catchAsync(async (req, res) => {
+  const materials = await Material.findAll({
+    where: filtersOf(req.query),
+    include: DETAILS,
+    order: [
+      ["materialName", "ASC"],
+      ["materialID", "ASC"],
+    ],
+  });
+  const rows = materials.map((material) => {
+    const { Salle: salle, State: state, Compte: compte } = /** @type {any} */ (material);
+    const bureau = salle?.Bureau;
+    const service = bureau?.Service;
+    const person = compte?.Personne;
+    return [
+      material.materialID,
+      material.materialName,
+      material.type,
+      material.model,
+      state?.stateName,
+      service?.Structure?.structureName,
+      service?.serviceName,
+      bureau?.bureauName,
+      salle?.salleName,
+      person ? `${person.prenom} ${person.nom}` : compte?.username,
+      material.desc,
+    ];
+  });
+  const day = new Date().toISOString().slice(0, 10);
+  res.attachment(`inventaire-${day}.csv`);
+  res.type("text/csv; charset=utf-8");
+  res.status(200).send(toCsv(EXPORT_HEADER, rows));
 });

@@ -22,6 +22,8 @@ const config = {
   logLevel: env.LOG_LEVEL || (env.NODE_ENV === "test" ? "silent" : "info"),
   // Lifetime of a session, in hours.
   sessionHours: Number(env.SESSION_HOURS) || 24,
+  // Tries to reach the database at start, about 1, 2, 4, 5, 5… seconds apart.
+  dbConnectAttempts: Number(env.DB_CONNECT_ATTEMPTS) || 10,
   // Sign-in attempts allowed per IP address in 15 minutes.
   loginAttempts: Number(env.LOGIN_ATTEMPTS) || 10,
   // Origins of the web app allowed to call the API with the session cookie.

@@ -1,0 +1,9 @@
+# The images copy what they need from the repository root.
+.git
+.github
+**/node_modules
+**/dist
+**/coverage
+**/.env
+improvments
+*.md

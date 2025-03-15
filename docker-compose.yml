@@ -1,0 +1,80 @@
+# Development stack: MySQL, the API (restarted on change) and the Vite
+# server, seeded with demo data.
+#   docker compose up --build    or, syncing your edits:   docker compose watch
+# Web app http://localhost:5173 (admin / Admin12345, technicien and
+# utilisateur / Demo12345), API http://localhost:3000. Change the host
+# ports with WEB_PORT, API_PORT and DB_PORT.
+name: matguard
+
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: matguard
+      MYSQL_USER: matguard
+      MYSQL_PASSWORD: matguard
+    ports:
+      - "${DB_PORT:-3307}:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: dev
+    environment:
+      DB_HOST: db
+      DB_NAME: matguard
+      DB_USER: matguard
+      DB_PASSWORD: matguard
+      JWT_SECRET_KEY: development-only-secret-not-for-production
+      CORS_ORIGINS: http://localhost:${WEB_PORT:-5173}
+      PORT: 3000
+      SEED_ADMIN_PASSWORD: Admin12345
+    command: sh -c "npm run db:migrate && npm run db:seed -- --demo && npm run dev"
+    ports:
+      - "${API_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    develop:
+      watch:
+        - action: sync
+          path: ./backend
+          target: /app/backend
+          ignore:
+            - node_modules/
+        - action: rebuild
+          path: ./backend/package.json
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      target: dev
+    environment:
+      VITE_API_URL: http://localhost:${API_PORT:-3000}
+    ports:
+      - "${WEB_PORT:-5173}:5173"
+    depends_on:
+      - api
+    develop:
+      watch:
+        - action: sync
+          path: ./frontend
+          target: /app/frontend
+          ignore:
+            - node_modules/
+            - dist/
+        - action: rebuild
+          path: ./frontend/package.json
+
+volumes:
+  db-data:

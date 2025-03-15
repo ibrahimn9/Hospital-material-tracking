@@ -23,6 +23,7 @@ const { getHealth } = require("./controllers/healthController");
 
 // Initialize express
 const app = express();
+app.set("trust proxy", config.trustProxy);
 
 // Middleware setup
 app.use(requestLogger);

@@ -26,6 +26,10 @@ const config = {
   dbConnectAttempts: Number(env.DB_CONNECT_ATTEMPTS) || 10,
   // Sign-in attempts allowed per IP address in 15 minutes.
   loginAttempts: Number(env.LOGIN_ATTEMPTS) || 10,
+  // Proxies in front of the API (nginx in docker-compose.prod.yml): the
+  // client address used for rate limiting is read from X-Forwarded-For past
+  // that many hops. 0 when the API faces the clients directly.
+  trustProxy: Number(env.TRUST_PROXY) || 0,
   // Origins of the web app allowed to call the API with the session cookie.
   corsOrigins: (env.CORS_ORIGINS || "http://localhost:5173")
     .split(",")

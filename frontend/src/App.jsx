@@ -30,38 +30,17 @@ const App = () => {
         <Route path="/" element={<Authentication />} />
 
         <Route path="/admin/:id" element={<AdminHome />} />
-        <Route
-          path="/admin/:id/material-management"
-          element={<MaterialManagment />}
-        />
-        <Route
-          path="/admin/:id/user-management"
-          element={<UserManagment />}
-        />
-        <Route
-          path="/admin/:id/room-department-management"
-          element={<Structure />}
-        />
+        <Route path="/admin/:id/material-management" element={<MaterialManagment />} />
+        <Route path="/admin/:id/user-management" element={<UserManagment />} />
+        <Route path="/admin/:id/room-department-management" element={<Structure />} />
 
         <Route path="/utilisateur/:id" element={<UserHome />} />
-        <Route
-          path="/utilisateur/:id/materials"
-          element={<UserMaterial />}
-        />
-        <Route
-          path="/utilisateur/:id/demandes"
-          element={<UserDemande />}
-        />
+        <Route path="/utilisateur/:id/materials" element={<UserMaterial />} />
+        <Route path="/utilisateur/:id/demandes" element={<UserDemande />} />
 
         <Route path="/technicien/:id" element={<TechHome />} />
-        <Route
-          path="/technicien/:id/materials"
-          element={<UserMaterial />}
-        />
-        <Route
-          path="/technicien/:id/demandes"
-          element={<TechDemande />}
-        />
+        <Route path="/technicien/:id/materials" element={<UserMaterial />} />
+        <Route path="/technicien/:id/demandes" element={<TechDemande />} />
       </Routes>
     </BrowserRouter>
   );

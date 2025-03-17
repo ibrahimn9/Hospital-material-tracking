@@ -22,9 +22,7 @@ const NavBar = () => {
         <div className="flex justify-between h-16">
           {/* Left side */}
           <div className="flex items-center gap-4">
-            <p className="text-darkGray font-medium text-sm">
-              Bienvenue{fullName ? `, ${fullName}` : ""}
-            </p>
+            <p className="text-darkGray font-medium text-sm">Bienvenue{fullName ? `, ${fullName}` : ""}</p>
           </div>
           {/* Right side */}
           <div className="flex items-center gap-4">
@@ -42,12 +40,8 @@ const NavBar = () => {
                   {initials}
                 </div>
                 <div className="px-4 py-2 text-sm text-gray-700 text-left">
-                  <p className="font-semibold">
-                    {userData?.username?.toUpperCase()}
-                  </p>
-                  <p className="text-xs text-gray-500 capitalize">
-                    {userData?.type}
-                  </p>
+                  <p className="font-semibold">{userData?.username?.toUpperCase()}</p>
+                  <p className="text-xs text-gray-500 capitalize">{userData?.type}</p>
                 </div>
               </button>
             </div>

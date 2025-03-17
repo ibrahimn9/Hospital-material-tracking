@@ -10,8 +10,7 @@ import { STATUS_LABELS } from "../../constants/demandes";
 const STATUS_ORDER = ["en_attente", "en_cours", "terminee", "rejetee"];
 
 const TechDemande = () => {
-  const { setSelectedItem, refetchDemandes, setRefetchDemandes, userData } =
-    useStateContext();
+  const { setSelectedItem, refetchDemandes, setRefetchDemandes, userData } = useStateContext();
 
   useEffect(() => {
     setSelectedItem(2);
@@ -24,7 +23,7 @@ const TechDemande = () => {
     const res = await demandeService.getAll();
     // Waiting first, then under way, then the closed ones.
     const sortedDemandes = res.data.sort(
-      (a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status)
+      (a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status),
     );
     setDemandes(sortedDemandes);
   };
@@ -55,8 +54,7 @@ const TechDemande = () => {
     }
   };
 
-  const handleTake = (demande) =>
-    run(() => demandeService.take(demande.id), "Demande prise en charge.");
+  const handleTake = (demande) => run(() => demandeService.take(demande.id), "Demande prise en charge.");
 
   const handleReject = (demande) => {
     const remarque = window.prompt("Raison du refus :");
@@ -68,12 +66,11 @@ const TechDemande = () => {
   const handleClose = (demande) =>
     run(
       () => demandeService.close(demande.id, rapportContext[demande.id] || ""),
-      "Demande clôturée avec son rapport."
+      "Demande clôturée avec son rapport.",
     );
 
   // A request under way is in the hands of its technician or an administrator.
-  const canHandle = (demande) =>
-    demande.assignedTo === userData?.id || userData?.type === "admin";
+  const canHandle = (demande) => demande.assignedTo === userData?.id || userData?.type === "admin";
 
   const handleRapportContextChange = (id, context) => {
     setRapportContext((prevState) => ({
@@ -98,7 +95,7 @@ const TechDemande = () => {
     doc.text(
       "ETABLISSEMENT PUBLIC DE SANTE DE PROXIMITE DE MAGHNIA\nSOUS-DIRECTION DU SYSTEME D'INFORMATION HOSPITALIER",
       10,
-      10
+      10,
     );
 
     doc.addImage(images.epsp, "PNG", imgX, 20, imgWidth, imgHeight);
@@ -131,9 +128,7 @@ const TechDemande = () => {
       <div className="relative sm:ml-[200px] md:ml-[320px]">
         <NavBar />
         <div className="p-4">
-          <h1 className="text-2xl font-bold text-primary mb-8">
-            Gestion de demandes
-          </h1>
+          <h1 className="text-2xl font-bold text-primary mb-8">Gestion de demandes</h1>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {demandes.map((demande) => {
@@ -147,25 +142,15 @@ const TechDemande = () => {
                   }`}
                 >
                   <div>
-                    <h2 className="text-lg font-bold text-primary mb-2">
-                      Demande ID: {demande.id}
-                    </h2>
-                    <p className="text-md font-medium text-gray-700 mb-2">
-                      Type: {demande.type}
-                    </p>
-                    <p className="text-md text-gray-600 mb-4">
-                      Description: {demande.desc}
-                    </p>
+                    <h2 className="text-lg font-bold text-primary mb-2">Demande ID: {demande.id}</h2>
+                    <p className="text-md font-medium text-gray-700 mb-2">Type: {demande.type}</p>
+                    <p className="text-md text-gray-600 mb-4">Description: {demande.desc}</p>
 
                     <div className="mb-4">
-                      <span className="block text-gray-700 mb-1">
-                        État de la demande:
-                      </span>
+                      <span className="block text-gray-700 mb-1">État de la demande:</span>
                       <p className="font-medium">
                         {STATUS_LABELS[demande.status]}
-                        {demande.status === "terminee" && auteur
-                          ? ` par ${auteur.nom} ${auteur.prenom}`
-                          : ""}
+                        {demande.status === "terminee" && auteur ? ` par ${auteur.nom} ${auteur.prenom}` : ""}
                       </p>
                       {demande.status === "rejetee" && (
                         <p className="text-gray-600">Raison : {demande.remarque}</p>
@@ -181,18 +166,13 @@ const TechDemande = () => {
 
                     {demande.status === "en_cours" && canHandle(demande) && (
                       <div className="mb-4">
-                        <label
-                          htmlFor={`rapport-${demande.id}`}
-                          className="block text-gray-700 mb-1"
-                        >
+                        <label htmlFor={`rapport-${demande.id}`} className="block text-gray-700 mb-1">
                           Rapport d&apos;intervention:
                         </label>
                         <textarea
                           id={`rapport-${demande.id}`}
                           value={rapportContext[demande.id] || ""}
-                          onChange={(e) =>
-                            handleRapportContextChange(demande.id, e.target.value)
-                          }
+                          onChange={(e) => handleRapportContextChange(demande.id, e.target.value)}
                           placeholder="Décrire le travail effectué"
                           className="border p-2 rounded-md w-full h-24"
                         />
@@ -210,7 +190,7 @@ const TechDemande = () => {
                               day: "2-digit",
                               month: "2-digit",
                               year: "numeric",
-                            })
+                            }),
                           )
                         }
                         className="bg-lightGray text-white p-2 rounded-md w-full"

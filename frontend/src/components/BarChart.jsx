@@ -7,11 +7,8 @@ import Chart from "chart.js/auto";
 const BarChart = ({ materials }) => {
   const materialStates = {
     Active: materials.filter((mat) => mat.State.stateName === "actif").length,
-    Damaged: materials.filter((mat) => mat.State.stateName === "endommagé")
-      .length,
-    Maintenance: materials.filter(
-      (mat) => mat.State.stateName === "maintenance"
-    ).length,
+    Damaged: materials.filter((mat) => mat.State.stateName === "endommagé").length,
+    Maintenance: materials.filter((mat) => mat.State.stateName === "maintenance").length,
   };
 
   const data = {
@@ -19,11 +16,7 @@ const BarChart = ({ materials }) => {
     datasets: [
       {
         label: "Materials by State",
-        data: [
-          materialStates.Active,
-          materialStates.Damaged,
-          materialStates.Maintenance,
-        ],
+        data: [materialStates.Active, materialStates.Damaged, materialStates.Maintenance],
         backgroundColor: ["#2E86FB", "#FF6F6F", "#FFD700"], // Colors for each state
         hoverBackgroundColor: ["#4F46E5", "#FF5733", "#FFA500"], // Hover colors
         borderWidth: 1,

@@ -1,11 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  SideBar,
-  NavBar,
-  BarChart,
-  MaterialStats,
-  MaterialTable,
-} from "../../components";
+import { SideBar, NavBar, BarChart, MaterialStats, MaterialTable } from "../../components";
 import { BsPcDisplay } from "react-icons/bs";
 import { RiPrinterFill } from "react-icons/ri";
 import { IoTv } from "react-icons/io5";
@@ -57,9 +51,7 @@ const MaterialManagment = () => {
       <div className="relative sm:ml-[200px] md:ml-[320px]">
         <NavBar />
         <div className="p-4">
-          <h1 className="text-2xl font-bold text-primary mb-8">
-            Gestion des Matériaux
-          </h1>
+          <h1 className="text-2xl font-bold text-primary mb-8">Gestion des Matériaux</h1>
           <MaterialTable materials={materials} salles={salles} />
         </div>
       </div>

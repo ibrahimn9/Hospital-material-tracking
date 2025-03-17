@@ -10,8 +10,7 @@ import { useStateContext } from "../../context/StateContext";
 import materialService from "../../services/material";
 
 const Home = () => {
-  const { selectedItem, setSelectedItem, userData, setUserData } =
-    useStateContext();
+  const { selectedItem, setSelectedItem, userData, setUserData } = useStateContext();
 
   useEffect(() => {
     setSelectedItem(0);
@@ -31,8 +30,6 @@ const Home = () => {
     fetchAll();
   }, []);
 
-  
-
   return (
     <div className="relative pb-10 bg-[#f5f5f5] w-full overflow-hidden min-h-screen">
       <SideBar />
@@ -43,9 +40,7 @@ const Home = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="bg-white max-h-[130px] p-6 rounded-lg shadow-md flex items-center justify-around">
               <div>
-                <h2 className="text-lg font-semibold text-darkGray mb-1">
-                  Total des Ordinateurs
-                </h2>
+                <h2 className="text-lg font-semibold text-darkGray mb-1">Total des Ordinateurs</h2>
                 <p className="text-3xl text-[#6833ff] font-bold">
                   {materials.filter((mat) => mat.type === "Ordinateur")?.length}
                 </p>
@@ -56,9 +51,7 @@ const Home = () => {
             </div>
             <div className="bg-white max-h-[130px] p-6 rounded-lg shadow-md flex items-center justify-around">
               <div>
-                <h2 className="text-lg font-semibold text-darkGray mb-1">
-                  Total des Imprimantes
-                </h2>
+                <h2 className="text-lg font-semibold text-darkGray mb-1">Total des Imprimantes</h2>
                 <p className="text-3xl text-[#6833ff] font-bold">
                   {materials.filter((mat) => mat.type === "Imprimante")?.length}
                 </p>
@@ -69,9 +62,7 @@ const Home = () => {
             </div>
             <div className="bg-white max-h-[130px] p-6 rounded-lg shadow-md flex items-center justify-around">
               <div>
-                <h2 className="text-lg font-semibold text-darkGray mb-1">
-                  TV
-                </h2>
+                <h2 className="text-lg font-semibold text-darkGray mb-1">TV</h2>
                 <p className="text-3xl text-[#6833ff] font-bold">
                   {materials.filter((mat) => mat.type === "TV")?.length}
                 </p>
@@ -82,9 +73,7 @@ const Home = () => {
             </div>
             <div className="bg-white max-h-[130px] p-6 rounded-lg shadow-md flex items-center justify-around">
               <div>
-                <h2 className="text-lg font-semibold text-darkGray mb-1">
-                  Autre
-                </h2>
+                <h2 className="text-lg font-semibold text-darkGray mb-1">Autre</h2>
                 <p className="text-3xl text-[#6833ff] font-bold">
                   {materials.filter((mat) => mat.type === "Autre")?.length}
                 </p>
@@ -98,9 +87,7 @@ const Home = () => {
         <div className="px-4 grid grid-cols-1 sm:grid-cols-4 gap-6 w-full mt-8">
           <BarChart materials={materials} />
           <div className="bg-white p-4 rounded-lg shadow-md h-[300px] sm:h-auto relative">
-            <p className="text-primary font-semibold">
-              Matériels en état Actif
-            </p>
+            <p className="text-primary font-semibold">Matériels en état Actif</p>
             <div className="absolute top-1/2 left-1/2 translate-x-[-50%] translate-y-[-50%]">
               <MaterialStats materials={materials} />
             </div>
@@ -112,9 +99,7 @@ const Home = () => {
                 </div>
                 <p className="text-gray font-medium text-center">
                   {(
-                    (materials.filter((mat) => mat.State.stateName === "actif")
-                      .length *
-                      100) /
+                    (materials.filter((mat) => mat.State.stateName === "actif").length * 100) /
                     materials.length
                   ).toFixed(2)}{" "}
                   %
@@ -126,14 +111,11 @@ const Home = () => {
                   <span className="text-gray font-medium">E / M</span>
                 </div>
                 <p className="text-gray font-medium text-center">
-                  {(100 -
-                    (
-                      (materials.filter(
-                        (mat) => mat.State.stateName === "actif"
-                      ).length *
-                        100) /
+                  {(
+                    100 -
+                    (materials.filter((mat) => mat.State.stateName === "actif").length * 100) /
                       materials.length
-                    )).toFixed(2)}{" "}
+                  ).toFixed(2)}{" "}
                   %
                 </p>
               </div>

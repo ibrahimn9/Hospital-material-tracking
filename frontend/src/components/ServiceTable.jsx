@@ -58,10 +58,7 @@ const ServiceTable = ({ services, structures }) => {
     <div>
       {/* Add Service Form */}
       {!ajouteOpen && (
-        <button
-          onClick={() => setAjouteOpen(true)}
-          className="bg-blue-500 text-white p-2 rounded-md"
-        >
+        <button onClick={() => setAjouteOpen(true)} className="bg-blue-500 text-white p-2 rounded-md">
           Ajouter Service
         </button>
       )}
@@ -73,16 +70,12 @@ const ServiceTable = ({ services, structures }) => {
               type="text"
               placeholder="Nom du service"
               value={newService.serviceName}
-              onChange={(e) =>
-                setNewService({ ...newService, serviceName: e.target.value })
-              }
+              onChange={(e) => setNewService({ ...newService, serviceName: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             />
             <select
               value={newService.structureID}
-              onChange={(e) =>
-                setNewService({ ...newService, structureID: e.target.value })
-              }
+              onChange={(e) => setNewService({ ...newService, structureID: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             >
               <option value="">Choisir la structure</option>
@@ -92,10 +85,7 @@ const ServiceTable = ({ services, structures }) => {
                 </option>
               ))}
             </select>
-            <button
-              onClick={handleAdd}
-              className="bg-blue-500 text-white p-2 rounded-md"
-            >
+            <button onClick={handleAdd} className="bg-blue-500 text-white p-2 rounded-md">
               Ajouter
             </button>
             <button
@@ -119,9 +109,7 @@ const ServiceTable = ({ services, structures }) => {
           <tbody>
             {services?.map((service, index) => (
               <tr key={index} className="border-b border-lightGray">
-                <td className="w-4/5 text-center p-4 font-normal">
-                  {service.serviceName}
-                </td>
+                <td className="w-4/5 text-center p-4 font-normal">{service.serviceName}</td>
                 <td className="w-1/5 text-center p-2">
                   <div className="w-full flex justify-center">
                     <div className="border border-darkGray rounded-lg flex gap-2 items-center justify-center w-[30px] h-[28px] text-center">

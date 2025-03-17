@@ -25,9 +25,7 @@ const UserTable = ({ users }) => {
   };
 
   const handleDelete = async (id) => {
-    if (
-      window.confirm("Êtes-vous sûr de vouloir supprimer cet utilisateur ?")
-    ) {
+    if (window.confirm("Êtes-vous sûr de vouloir supprimer cet utilisateur ?")) {
       try {
         await api.deleteOne(id);
         alert("Utilisateur supprimé avec succès");
@@ -72,18 +70,13 @@ const UserTable = ({ users }) => {
     <div>
       {/* Add User Form */}
       {!ajouteOpen && (
-        <button
-          onClick={() => setAjouteOpen(true)}
-          className="bg-blue-500 text-white p-2 rounded-md"
-        >
+        <button onClick={() => setAjouteOpen(true)} className="bg-blue-500 text-white p-2 rounded-md">
           Ajouter Utilisateur
         </button>
       )}
       {ajouteOpen && (
         <div className="mt-4">
-          <h3 className="text-lg font-semibold">
-            Ajouter un nouvel utilisateur
-          </h3>
+          <h3 className="text-lg font-semibold">Ajouter un nouvel utilisateur</h3>
           <div className="mt-2">
             <input
               type="text"
@@ -96,42 +89,32 @@ const UserTable = ({ users }) => {
               type="text"
               placeholder="Prénom"
               value={newUser.prenom}
-              onChange={(e) =>
-                setNewUser({ ...newUser, prenom: e.target.value })
-              }
+              onChange={(e) => setNewUser({ ...newUser, prenom: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             />
             <input
               type="date"
               value={newUser.date_naissance}
-              onChange={(e) =>
-                setNewUser({ ...newUser, date_naissance: e.target.value })
-              }
+              onChange={(e) => setNewUser({ ...newUser, date_naissance: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             />
             <input
               type="text"
               placeholder="Nom d'utilisateur"
               value={newUser.username}
-              onChange={(e) =>
-                setNewUser({ ...newUser, username: e.target.value })
-              }
+              onChange={(e) => setNewUser({ ...newUser, username: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             />
             <input
               type="password"
               placeholder="Mot de passe"
               value={newUser.password}
-              onChange={(e) =>
-                setNewUser({ ...newUser, password: e.target.value })
-              }
+              onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             />
             <select
               value={newUser.typeName}
-              onChange={(e) =>
-                setNewUser({ ...newUser, typeName: e.target.value })
-              }
+              onChange={(e) => setNewUser({ ...newUser, typeName: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             >
               {types.map((type, index) => (
@@ -140,10 +123,7 @@ const UserTable = ({ users }) => {
                 </option>
               ))}
             </select>
-            <button
-              onClick={handleAdd}
-              className="bg-blue-500 text-white p-2 rounded-md"
-            >
+            <button onClick={handleAdd} className="bg-blue-500 text-white p-2 rounded-md">
               Ajouter
             </button>
             <button
@@ -170,27 +150,15 @@ const UserTable = ({ users }) => {
           <tbody>
             {users?.map((user, index) => (
               <tr key={index} className="border-b border-lightGray">
-                <td className="w-1/5 text-center p-4 font-normal">
-                  {user.username}
-                </td>
-                <td className="w-1/5 text-center p-4 font-normal">
-                  {user.Personne.nom}
-                </td>
-                <td className="w-1/5 text-center p-4 font-normal">
-                  {user.Personne.prenom}
-                </td>
-                <td className="w-1/5 text-center p-4 font-normal">
-                  {user.Personne.date_naissance}
-                </td>
+                <td className="w-1/5 text-center p-4 font-normal">{user.username}</td>
+                <td className="w-1/5 text-center p-4 font-normal">{user.Personne.nom}</td>
+                <td className="w-1/5 text-center p-4 font-normal">{user.Personne.prenom}</td>
+                <td className="w-1/5 text-center p-4 font-normal">{user.Personne.date_naissance}</td>
                 <td className="w-1/5 text-center p-2">
                   <div className="w-full flex justify-center">
                     <div className="border border-darkGray rounded-lg flex gap-2 items-center justify-center w-[30px] h-[28px] text-center">
                       <button onClick={() => handleDelete(user.userId)}>
-                        <img
-                          src={images.deletebtn}
-                          className="w-[16px] aspect-square"
-                          alt="delete-btn"
-                        />
+                        <img src={images.deletebtn} className="w-[16px] aspect-square" alt="delete-btn" />
                       </button>
                     </div>
                   </div>

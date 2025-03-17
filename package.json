@@ -21,8 +21,8 @@
     "test": "npm test -w backend",
     "build": "npm run build -w frontend",
     "lint": "npm run lint --workspaces",
-    "format": "prettier --write backend",
-    "format:check": "prettier --check backend",
+    "format": "prettier --write backend frontend",
+    "format:check": "prettier --check backend frontend",
     "typecheck": "npm run typecheck -w backend"
   },
   "devDependencies": {

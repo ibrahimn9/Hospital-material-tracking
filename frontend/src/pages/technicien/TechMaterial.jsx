@@ -1,9 +1,7 @@
-import React from 'react'
+import React from "react";
 
 const TechMaterial = () => {
-  return (
-    <div>TechMaterial</div>
-  )
-}
+  return <div>TechMaterial</div>;
+};
 
-export default TechMaterial
+export default TechMaterial;

@@ -16,10 +16,7 @@ const MaterialItem = ({ material }) => {
   };
   return (
     <div className="bg-white shadow-md rounded-md flex flex-col items-center overflow-hidden">
-      <img
-        src={images[selectedPic(material.type)]}
-        className="w-[180px] h-[180px]"
-      />
+      <img src={images[selectedPic(material.type)]} className="w-[180px] h-[180px]" />
       <div className="w-full bg-gray-200 flex justify-between items-center p-2">
         <p className="font-medium">{material.materialName}</p>
         <div

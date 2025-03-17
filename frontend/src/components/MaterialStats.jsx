@@ -67,10 +67,7 @@ const MaterialStats = ({ materials }) => {
   const data = [
     {
       state: "Actif",
-      percent:
-        (materials.filter((mat) => mat.State.stateName === "actif").length *
-          100) /
-        materials.length,
+      percent: (materials.filter((mat) => mat.State.stateName === "actif").length * 100) / materials.length,
       color: "#30b37e",
     },
   ];

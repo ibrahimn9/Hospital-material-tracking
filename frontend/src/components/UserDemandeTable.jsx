@@ -80,7 +80,7 @@ const UserDemandeTable = ({ demandes }) => {
     doc.text(
       "ETABLISSEMENT PUBLIC DE SANTE DE PROXIMITE DE MAGHNIA\nSOUS-DIRECTION DU SYSTEME D'INFORMATION HOSPITALIER",
       10,
-      10
+      10,
     );
 
     doc.addImage(images.epsp, "PNG", imgX, 20, imgWidth, imgHeight);
@@ -107,15 +107,10 @@ const UserDemandeTable = ({ demandes }) => {
     doc.save("rapport.pdf");
   };
 
-
-
   return (
     <div>
       {!ajouteOpen && (
-        <button
-          onClick={() => setAjouteOpen(true)}
-          className="bg-blue-500 text-white p-2 rounded-md"
-        >
+        <button onClick={() => setAjouteOpen(true)} className="bg-blue-500 text-white p-2 rounded-md">
           Ajouter une Demande
         </button>
       )}
@@ -125,9 +120,7 @@ const UserDemandeTable = ({ demandes }) => {
           <div className="mt-2">
             <select
               value={newDemande.type}
-              onChange={(e) =>
-                setNewDemande({ ...newDemande, type: e.target.value })
-              }
+              onChange={(e) => setNewDemande({ ...newDemande, type: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             >
               <option value="">Choisir le type</option>
@@ -141,15 +134,10 @@ const UserDemandeTable = ({ demandes }) => {
               type="text"
               placeholder="Description"
               value={newDemande.desc}
-              onChange={(e) =>
-                setNewDemande({ ...newDemande, desc: e.target.value })
-              }
+              onChange={(e) => setNewDemande({ ...newDemande, desc: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             />
-            <button
-              onClick={handleAdd}
-              className="bg-blue-500 text-white p-2 rounded-md"
-            >
+            <button onClick={handleAdd} className="bg-blue-500 text-white p-2 rounded-md">
               Ajouter
             </button>
             <button
@@ -181,12 +169,8 @@ const UserDemandeTable = ({ demandes }) => {
                   demande.status === "terminee" ? "bg-green-100" : "bg-white"
                 }`}
               >
-                <td className="w-1/6 text-center p-4 font-normal ">
-                  {demande?.id}
-                </td>
-                <td className="w-1/6 text-center p-4 font-normal">
-                  {demande.type}
-                </td>
+                <td className="w-1/6 text-center p-4 font-normal ">{demande?.id}</td>
+                <td className="w-1/6 text-center p-4 font-normal">{demande.type}</td>
                 <td className="w-1/6 text-center p-4 font-normal">
                   {new Date(demande.date).toLocaleDateString("fr-FR", {
                     day: "2-digit",
@@ -194,35 +178,23 @@ const UserDemandeTable = ({ demandes }) => {
                     year: "numeric",
                   })}
                 </td>
-                <td className="w-1/6 text-center p-4 font-normal">
-                  {STATUS_LABELS[demande.status]}
-                </td>
+                <td className="w-1/6 text-center p-4 font-normal">{STATUS_LABELS[demande.status]}</td>
                 <td className="w-1/6 text-center p-4">
                   {rapports.find((rapp) => rapp.idDemande === demande.id) ? (
                     <button
                       onClick={() =>
                         handleGeneratePDF(
-                          `${
-                            rapports.find(
-                              (rapp) => rapp.idDemande === demande?.id
-                            ).Compte.Personne.nom
-                          } ${
-                            rapports.find(
-                              (rapp) => rapp.idDemande === demande?.id
-                            ).Compte.Personne.prenom
+                          `${rapports.find((rapp) => rapp.idDemande === demande?.id).Compte.Personne.nom} ${
+                            rapports.find((rapp) => rapp.idDemande === demande?.id).Compte.Personne.prenom
                           }`,
-                          rapports.find(
-                            (rapp) => rapp.idDemande === demande?.id
-                          ).context,
+                          rapports.find((rapp) => rapp.idDemande === demande?.id).context,
                           new Date(
-                            rapports.find(
-                              (rapp) => rapp.idDemande === demande.id
-                            ).date
+                            rapports.find((rapp) => rapp.idDemande === demande.id).date,
                           ).toLocaleDateString("fr-FR", {
                             day: "2-digit",
                             month: "2-digit",
                             year: "numeric",
-                          })
+                          }),
                         )
                       }
                       className="px-2 py-1 bg-blue-500 text-white rounded-md"

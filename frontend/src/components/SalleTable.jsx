@@ -58,10 +58,7 @@ const SalleTable = ({ salles, bureaux }) => {
     <div>
       {/* Add Salle Form */}
       {!ajouteOpen && (
-        <button
-          onClick={() => setAjouteOpen(true)}
-          className="bg-blue-500 text-white p-2 rounded-md"
-        >
+        <button onClick={() => setAjouteOpen(true)} className="bg-blue-500 text-white p-2 rounded-md">
           Ajouter Salle
         </button>
       )}
@@ -73,16 +70,12 @@ const SalleTable = ({ salles, bureaux }) => {
               type="text"
               placeholder="Nom de la salle"
               value={newSalle.salleName}
-              onChange={(e) =>
-                setNewSalle({ ...newSalle, salleName: e.target.value })
-              }
+              onChange={(e) => setNewSalle({ ...newSalle, salleName: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             />
             <select
               value={newSalle.bureauID}
-              onChange={(e) =>
-                setNewSalle({ ...newSalle, bureauID: e.target.value })
-              }
+              onChange={(e) => setNewSalle({ ...newSalle, bureauID: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             >
               <option value="">Choisir le Bureau</option>
@@ -92,10 +85,7 @@ const SalleTable = ({ salles, bureaux }) => {
                 </option>
               ))}
             </select>
-            <button
-              onClick={handleAdd}
-              className="bg-blue-500 text-white p-2 rounded-md"
-            >
+            <button onClick={handleAdd} className="bg-blue-500 text-white p-2 rounded-md">
               Ajouter
             </button>
             <button
@@ -119,9 +109,7 @@ const SalleTable = ({ salles, bureaux }) => {
           <tbody>
             {salles?.map((salle, index) => (
               <tr key={index} className="border-b border-lightGray">
-                <td className="w-4/5 text-center p-4 font-normal">
-                  {salle.salleName}
-                </td>
+                <td className="w-4/5 text-center p-4 font-normal">{salle.salleName}</td>
                 <td className="w-1/5 text-center p-2">
                   <div className="w-full flex justify-center">
                     <div className="border border-darkGray rounded-lg flex gap-2 items-center justify-center w-[30px] h-[28px] text-center">

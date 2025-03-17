@@ -20,9 +20,7 @@ const Authentication = () => {
     try {
       const response = await auth.login({ username, password });
       setUserData(response.data.data.user);
-      navigate(
-        `/${response.data.data.user.type}/${response.data.data.user.id}`
-      );
+      navigate(`/${response.data.data.user.type}/${response.data.data.user.id}`);
     } catch (error) {
       if (error.response) {
         setErrorMsg(error.response.data.message);
@@ -42,10 +40,7 @@ const Authentication = () => {
             <span className="block sm:inline text-sm">{errorMsg}</span>
           </div>
         )}
-        <form
-          onSubmit={handleSubmit}
-          className={`${errorMsg ? "mt-2" : "mt-14"} w-[80%]`}
-        >
+        <form onSubmit={handleSubmit} className={`${errorMsg ? "mt-2" : "mt-14"} w-[80%]`}>
           <div>
             <p className="font-normal text-darkGray">nom d'utilisateur</p>
             <input

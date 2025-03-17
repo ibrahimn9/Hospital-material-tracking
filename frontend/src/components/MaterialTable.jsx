@@ -2,12 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import images from "../constants/images";
 import { IoSearchOutline } from "react-icons/io5";
 import { RxReset } from "react-icons/rx";
-import {
-  FaChevronLeft,
-  FaChevronRight,
-  FaChevronUp,
-  FaChevronDown,
-} from "react-icons/fa";
+import { FaChevronLeft, FaChevronRight, FaChevronUp, FaChevronDown } from "react-icons/fa";
 import { useStateContext } from "../context/StateContext";
 import api from "../services/material";
 
@@ -111,10 +106,7 @@ const MaterialTable = ({ materials, salles }) => {
     <div>
       {/* Add Material Form */}
       {!ajouteOpen && (
-        <button
-          onClick={() => setAjouteOpen(true)}
-          className="bg-blue-500 text-white p-2 rounded-md"
-        >
+        <button onClick={() => setAjouteOpen(true)} className="bg-blue-500 text-white p-2 rounded-md">
           Ajouter Matériel
         </button>
       )}
@@ -126,26 +118,20 @@ const MaterialTable = ({ materials, salles }) => {
               type="text"
               placeholder="Nom du matériel"
               value={newMaterial.materialName}
-              onChange={(e) =>
-                setNewMaterial({ ...newMaterial, materialName: e.target.value })
-              }
+              onChange={(e) => setNewMaterial({ ...newMaterial, materialName: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             />
             <input
               type="text"
               placeholder="Modèle"
               value={newMaterial.model}
-              onChange={(e) =>
-                setNewMaterial({ ...newMaterial, model: e.target.value })
-              }
+              onChange={(e) => setNewMaterial({ ...newMaterial, model: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             />
 
             <select
               value={newMaterial.type}
-              onChange={(e) =>
-                setNewMaterial({ ...newMaterial, type: e.target.value })
-              }
+              onChange={(e) => setNewMaterial({ ...newMaterial, type: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             >
               <option value="">Choisir le type</option>
@@ -157,9 +143,7 @@ const MaterialTable = ({ materials, salles }) => {
             </select>
             <select
               value={newMaterial.respID}
-              onChange={(e) =>
-                setNewMaterial({ ...newMaterial, respID: e.target.value })
-              }
+              onChange={(e) => setNewMaterial({ ...newMaterial, respID: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             >
               <option value="">Choisir le responsable</option>
@@ -171,9 +155,7 @@ const MaterialTable = ({ materials, salles }) => {
             </select>
             <select
               value={newMaterial.salleID}
-              onChange={(e) =>
-                setNewMaterial({ ...newMaterial, salleID: e.target.value })
-              }
+              onChange={(e) => setNewMaterial({ ...newMaterial, salleID: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             >
               <option value="">Choisir la salle</option>
@@ -199,10 +181,7 @@ const MaterialTable = ({ materials, salles }) => {
                 </option>
               ))}
             </select>
-            <button
-              onClick={handleAdd}
-              className="bg-blue-500 text-white p-2 rounded-md"
-            >
+            <button onClick={handleAdd} className="bg-blue-500 text-white p-2 rounded-md">
               Ajouter
             </button>
             <button
@@ -234,16 +213,12 @@ const MaterialTable = ({ materials, salles }) => {
               type="text"
               placeholder="Modèle"
               value={editMaterial.model}
-              onChange={(e) =>
-                setEditMaterial({ ...editMaterial, model: e.target.value })
-              }
+              onChange={(e) => setEditMaterial({ ...editMaterial, model: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             />
             <select
               value={editMaterial.respID}
-              onChange={(e) =>
-                setEditMaterial({ ...editMaterial, respID: e.target.value })
-              }
+              onChange={(e) => setEditMaterial({ ...editMaterial, respID: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             >
               <option value="">Choisir le responsable</option>
@@ -255,9 +230,7 @@ const MaterialTable = ({ materials, salles }) => {
             </select>
             <select
               value={editMaterial.type}
-              onChange={(e) =>
-                setEditMaterial({ ...editMaterial, type: e.target.value })
-              }
+              onChange={(e) => setEditMaterial({ ...editMaterial, type: e.target.value })}
               className="border p-2 rounded-md w-full mb-2"
             >
               <option value="">Choisir le type</option>
@@ -283,10 +256,7 @@ const MaterialTable = ({ materials, salles }) => {
                 </option>
               ))}
             </select>
-            <button
-              onClick={handleUpdate}
-              className="bg-blue-500 text-white p-2 rounded-md"
-            >
+            <button onClick={handleUpdate} className="bg-blue-500 text-white p-2 rounded-md">
               Modifier
             </button>
             <button
@@ -313,19 +283,11 @@ const MaterialTable = ({ materials, salles }) => {
             {materials?.map((mat, index) => (
               <tr key={index} className="border-b border-lightGray">
                 <td className="flex justify-start items-center gap-3 p-4">
-                  <img
-                    src={images[selectedPic(mat.type)]}
-                    className="w-[55px] h-[55px]"
-                    alt="material"
-                  />
+                  <img src={images[selectedPic(mat.type)]} className="w-[55px] h-[55px]" alt="material" />
                   <p className="font-normal">{mat.materialName}</p>
                 </td>
-                <td className="w-1/5 text-center p-4 font-normal">
-                  {mat.model}
-                </td>
-                <td className="w-1/5 text-center p-4 font-normal">
-                  {mat.type}
-                </td>
+                <td className="w-1/5 text-center p-4 font-normal">{mat.model}</td>
+                <td className="w-1/5 text-center p-4 font-normal">{mat.type}</td>
                 <td className="w-1/5 text-center p-4">
                   <p className="font-normal flex items-center gap-2 justify-center">
                     <span
@@ -341,19 +303,11 @@ const MaterialTable = ({ materials, salles }) => {
                   <div className="w-full flex justify-center">
                     <div className="border border-darkGray rounded-lg flex gap-2 items-center justify-center w-[70px] h-[28px] text-center">
                       <button onClick={() => handleEdit(mat)}>
-                        <img
-                          src={images.edit}
-                          className="w-[16px] aspect-square"
-                          alt="edit-btn"
-                        />
+                        <img src={images.edit} className="w-[16px] aspect-square" alt="edit-btn" />
                       </button>
                       <div className="bg-[#D5D5D5] h-[28px] w-[1px]" />
                       <button onClick={() => handleDelete(mat.materialID)}>
-                        <img
-                          src={images.deletebtn}
-                          className="w-[16px] aspect-square"
-                          alt="delete-btn"
-                        />
+                        <img src={images.deletebtn} className="w-[16px] aspect-square" alt="delete-btn" />
                       </button>
                     </div>
                   </div>

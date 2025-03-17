@@ -12,10 +12,9 @@ export default {
         primary: "#4200FF",
         darkGray: "#404040",
         lightGray: "#C5C5C5",
-        secondary: "#6833ff"
-      }
+        secondary: "#6833ff",
+      },
     },
   },
   plugins: [],
-}
-
+};

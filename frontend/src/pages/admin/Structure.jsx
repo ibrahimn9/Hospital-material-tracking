@@ -105,27 +105,17 @@ const Structure = () => {
                 key={index}
                 onClick={() => setNavState(n)}
                 className={`font-medium cursor-pointer ${
-                  navState === n
-                    ? "border-b-[3px] pb-1 border-primary text-primary"
-                    : ""
+                  navState === n ? "border-b-[3px] pb-1 border-primary text-primary" : ""
                 }`}
               >
                 {n}
               </div>
             ))}
           </div>
-          {navState === "Structure" && (
-            <StructureTable structures={structures} />
-          )}
-          {navState === "Service" && (
-            <ServiceTable services={services} structures={structures} />
-          )}
-          {navState === "Bureau" && (
-            <BureauTable services={services} bureaux={bureaux} />
-          )}
-          {navState === "Salle" && (
-            <SalleTable salles={salles} bureaux={bureaux} />
-          )}
+          {navState === "Structure" && <StructureTable structures={structures} />}
+          {navState === "Service" && <ServiceTable services={services} structures={structures} />}
+          {navState === "Bureau" && <BureauTable services={services} bureaux={bureaux} />}
+          {navState === "Salle" && <SalleTable salles={salles} bureaux={bureaux} />}
         </div>
       </div>
     </div>

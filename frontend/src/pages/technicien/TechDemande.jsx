@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { UserSideBar, NavBar } from "../../components";
+
 import { useStateContext } from "../../context/StateContext";
 import demandeService from "../../services/demande";
 import rapportService from "../../services/rapport";
@@ -10,11 +10,7 @@ import { STATUS_LABELS } from "../../constants/demandes";
 const STATUS_ORDER = ["en_attente", "en_cours", "terminee", "rejetee"];
 
 const TechDemande = () => {
-  const { setSelectedItem, refetchDemandes, setRefetchDemandes, userData } = useStateContext();
-
-  useEffect(() => {
-    setSelectedItem(2);
-  }, []);
+  const { refetchDemandes, setRefetchDemandes, userData } = useStateContext();
 
   const [demandes, setDemandes] = useState([]);
   const [rapportContext, setRapportContext] = useState({});
@@ -123,112 +119,106 @@ const TechDemande = () => {
   };
 
   return (
-    <div className="relative pb-10 bg-[#f5f5f5] w-full overflow-hidden min-h-screen">
-      <UserSideBar />
-      <div className="relative sm:ml-[200px] md:ml-[320px]">
-        <NavBar />
-        <div className="p-4">
-          <h1 className="text-2xl font-bold text-primary mb-8">Gestion de demandes</h1>
+    <div className="p-4">
+      <h1 className="text-2xl font-bold text-primary mb-8">Gestion de demandes</h1>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {demandes.map((demande) => {
-              const rapport = rapports.find((rapp) => rapp.idDemande === demande.id);
-              const auteur = rapport?.Compte?.Personne;
-              return (
-                <div
-                  key={demande.id}
-                  className={`shadow-lg rounded-lg p-6 relative flex flex-col justify-between ${
-                    demande.status === "terminee" ? "bg-[#ddf8dacc]" : "bg-white"
-                  }`}
-                >
-                  <div>
-                    <h2 className="text-lg font-bold text-primary mb-2">Demande ID: {demande.id}</h2>
-                    <p className="text-md font-medium text-gray-700 mb-2">Type: {demande.type}</p>
-                    <p className="text-md text-gray-600 mb-4">Description: {demande.desc}</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {demandes.map((demande) => {
+          const rapport = rapports.find((rapp) => rapp.idDemande === demande.id);
+          const auteur = rapport?.Compte?.Personne;
+          return (
+            <div
+              key={demande.id}
+              className={`shadow-lg rounded-lg p-6 relative flex flex-col justify-between ${
+                demande.status === "terminee" ? "bg-[#ddf8dacc]" : "bg-white"
+              }`}
+            >
+              <div>
+                <h2 className="text-lg font-bold text-primary mb-2">Demande ID: {demande.id}</h2>
+                <p className="text-md font-medium text-gray-700 mb-2">Type: {demande.type}</p>
+                <p className="text-md text-gray-600 mb-4">Description: {demande.desc}</p>
 
-                    <div className="mb-4">
-                      <span className="block text-gray-700 mb-1">État de la demande:</span>
-                      <p className="font-medium">
-                        {STATUS_LABELS[demande.status]}
-                        {demande.status === "terminee" && auteur ? ` par ${auteur.nom} ${auteur.prenom}` : ""}
-                      </p>
-                      {demande.status === "rejetee" && (
-                        <p className="text-gray-600">Raison : {demande.remarque}</p>
-                      )}
-                    </div>
-
-                    {demande.status === "terminee" && (
-                      <div className="mb-4">
-                        <span className="block text-gray-700 mb-1">Rapport:</span>
-                        <div className="font-normal">{rapport?.context.slice(0, 30)}</div>
-                      </div>
-                    )}
-
-                    {demande.status === "en_cours" && canHandle(demande) && (
-                      <div className="mb-4">
-                        <label htmlFor={`rapport-${demande.id}`} className="block text-gray-700 mb-1">
-                          Rapport d&apos;intervention:
-                        </label>
-                        <textarea
-                          id={`rapport-${demande.id}`}
-                          value={rapportContext[demande.id] || ""}
-                          onChange={(e) => handleRapportContextChange(demande.id, e.target.value)}
-                          placeholder="Décrire le travail effectué"
-                          className="border p-2 rounded-md w-full h-24"
-                        />
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    {demande.status === "terminee" && rapport && (
-                      <button
-                        onClick={() =>
-                          handleGeneratePDF(
-                            auteur ? `${auteur.nom} ${auteur.prenom}` : rapport.Compte?.username,
-                            rapport.context,
-                            new Date(rapport.date).toLocaleDateString("fr-FR", {
-                              day: "2-digit",
-                              month: "2-digit",
-                              year: "numeric",
-                            }),
-                          )
-                        }
-                        className="bg-lightGray text-white p-2 rounded-md w-full"
-                      >
-                        Imprimer le rapport
-                      </button>
-                    )}
-                    {demande.status === "en_attente" && (
-                      <button
-                        onClick={() => handleTake(demande)}
-                        className="bg-blue-500 text-white p-2 rounded-md w-full"
-                      >
-                        Prendre en charge
-                      </button>
-                    )}
-                    {demande.status === "en_cours" && canHandle(demande) && (
-                      <button
-                        onClick={() => handleClose(demande)}
-                        className="bg-blue-500 text-white p-2 rounded-md w-full"
-                      >
-                        Clôturer avec ce rapport
-                      </button>
-                    )}
-                    {(demande.status === "en_attente" ||
-                      (demande.status === "en_cours" && canHandle(demande))) && (
-                      <button
-                        onClick={() => handleReject(demande)}
-                        className="border border-red-500 text-red-600 p-2 rounded-md w-full"
-                      >
-                        Rejeter
-                      </button>
-                    )}
-                  </div>
+                <div className="mb-4">
+                  <span className="block text-gray-700 mb-1">État de la demande:</span>
+                  <p className="font-medium">
+                    {STATUS_LABELS[demande.status]}
+                    {demande.status === "terminee" && auteur ? ` par ${auteur.nom} ${auteur.prenom}` : ""}
+                  </p>
+                  {demande.status === "rejetee" && (
+                    <p className="text-gray-600">Raison : {demande.remarque}</p>
+                  )}
                 </div>
-              );
-            })}
-          </div>
-        </div>
+
+                {demande.status === "terminee" && (
+                  <div className="mb-4">
+                    <span className="block text-gray-700 mb-1">Rapport:</span>
+                    <div className="font-normal">{rapport?.context.slice(0, 30)}</div>
+                  </div>
+                )}
+
+                {demande.status === "en_cours" && canHandle(demande) && (
+                  <div className="mb-4">
+                    <label htmlFor={`rapport-${demande.id}`} className="block text-gray-700 mb-1">
+                      Rapport d&apos;intervention:
+                    </label>
+                    <textarea
+                      id={`rapport-${demande.id}`}
+                      value={rapportContext[demande.id] || ""}
+                      onChange={(e) => handleRapportContextChange(demande.id, e.target.value)}
+                      placeholder="Décrire le travail effectué"
+                      className="border p-2 rounded-md w-full h-24"
+                    />
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-col gap-2">
+                {demande.status === "terminee" && rapport && (
+                  <button
+                    onClick={() =>
+                      handleGeneratePDF(
+                        auteur ? `${auteur.nom} ${auteur.prenom}` : rapport.Compte?.username,
+                        rapport.context,
+                        new Date(rapport.date).toLocaleDateString("fr-FR", {
+                          day: "2-digit",
+                          month: "2-digit",
+                          year: "numeric",
+                        }),
+                      )
+                    }
+                    className="bg-lightGray text-white p-2 rounded-md w-full"
+                  >
+                    Imprimer le rapport
+                  </button>
+                )}
+                {demande.status === "en_attente" && (
+                  <button
+                    onClick={() => handleTake(demande)}
+                    className="bg-blue-500 text-white p-2 rounded-md w-full"
+                  >
+                    Prendre en charge
+                  </button>
+                )}
+                {demande.status === "en_cours" && canHandle(demande) && (
+                  <button
+                    onClick={() => handleClose(demande)}
+                    className="bg-blue-500 text-white p-2 rounded-md w-full"
+                  >
+                    Clôturer avec ce rapport
+                  </button>
+                )}
+                {(demande.status === "en_attente" ||
+                  (demande.status === "en_cours" && canHandle(demande))) && (
+                  <button
+                    onClick={() => handleReject(demande)}
+                    className="border border-red-500 text-red-600 p-2 rounded-md w-full"
+                  >
+                    Rejeter
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

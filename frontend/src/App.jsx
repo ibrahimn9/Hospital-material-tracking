@@ -8,7 +8,7 @@ import { MaterialManagment, UserManagment, Structure } from "./pages/admin";
 import UserHome from "./pages/utilisateur/Home";
 import { UserMaterial, UserDemande } from "./pages/utilisateur";
 import TechHome from "./pages/technicien/Home";
-import { TechMaterial, TechDemande } from "./pages/technicien";
+import { TechDemande } from "./pages/technicien";
 import auth from "./services/auth";
 import { useStateContext } from "./context/StateContext";
 
@@ -37,13 +37,17 @@ const App = () => {
           <Route path="room-department-management" element={<Structure />} />
         </Route>
 
-        <Route path="/utilisateur/:id" element={<UserHome />} />
-        <Route path="/utilisateur/:id/materials" element={<UserMaterial />} />
-        <Route path="/utilisateur/:id/demandes" element={<UserDemande />} />
+        <Route path="/utilisateur/:id" element={<AppLayout />}>
+          <Route index element={<UserHome />} />
+          <Route path="materials" element={<UserMaterial />} />
+          <Route path="demandes" element={<UserDemande />} />
+        </Route>
 
-        <Route path="/technicien/:id" element={<TechHome />} />
-        <Route path="/technicien/:id/materials" element={<UserMaterial />} />
-        <Route path="/technicien/:id/demandes" element={<TechDemande />} />
+        <Route path="/technicien/:id" element={<AppLayout />}>
+          <Route index element={<TechHome />} />
+          <Route path="materials" element={<UserMaterial />} />
+          <Route path="demandes" element={<TechDemande />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

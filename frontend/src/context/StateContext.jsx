@@ -3,7 +3,6 @@ import { createContext, useContext, useState } from "react";
 const Context = createContext();
 
 export const StateContext = ({ children }) => {
-  const [selectedItem, setSelectedItem] = useState(0);
   const [userData, setUserData] = useState();
   const [refetchMaterial, setRefetchMaterial] = useState(false);
   const [refetchUsers, setRefetchUsers] = useState(false);
@@ -16,8 +15,6 @@ export const StateContext = ({ children }) => {
   return (
     <Context.Provider
       value={{
-        selectedItem,
-        setSelectedItem,
         userData,
         setUserData,
         refetchMaterial,

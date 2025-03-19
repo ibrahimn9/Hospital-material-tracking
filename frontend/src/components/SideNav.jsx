@@ -1,0 +1,56 @@
+import { NavLink, useNavigate } from "react-router-dom";
+import { IoLogOut } from "react-icons/io5";
+import images from "../constants/images";
+import { NAVIGATION } from "../constants/navigation";
+import { useStateContext } from "../context/StateContext";
+import auth from "../services/auth";
+
+/** The side navigation of the signed-in account's area, with the sign-out button. */
+const SideNav = () => {
+  const navigate = useNavigate();
+  const { userData, setUserData } = useStateContext();
+  const root = `/${userData?.type}/${userData?.id}`;
+  const items = NAVIGATION[userData?.type] || [];
+
+  const logOut = async () => {
+    // The API removes the session cookie; the page forgets the account.
+    await auth.logout().catch(() => {});
+    setUserData(undefined);
+    navigate("/");
+  };
+
+  return (
+    <div className="hidden sm:flex fixed left-0 top-0 h-screen z-[100] bg-white p-4 sm:w-[200px] md:w-[320px] border-r border-gray4 flex-col items-center shadow-xl">
+      <NavLink to={root}>
+        <img src={images.logo} className="h-[50px] w-auto" alt="MatGuard, accueil" />
+      </NavLink>
+      <nav className="mt-[5vh] overflow-y-auto w-full">
+        {items.map(({ label, icon: Icon, path }) => (
+          <NavLink
+            key={label}
+            to={path ? `${root}/${path}` : root}
+            end
+            className={({ isActive }) =>
+              `py-2 sm:px-2 md:px-8 flex items-center rounded-md gap-12 text-md transition-colors duration-300 font-medium ${
+                isActive ? "bg-primary text-white" : "text-gray-500"
+              } mb-5 hover:bg-primary hover:text-white`
+            }
+          >
+            <Icon className="text-[22px] shrink-0" aria-hidden="true" />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+        <button
+          type="button"
+          onClick={logOut}
+          className="py-2 sm:px-2 md:px-8 mt-10 flex items-center rounded-md gap-3 text-md transition-colors duration-300 font-medium text-gray-500 hover:text-primary"
+        >
+          <IoLogOut className="text-[22px]" aria-hidden="true" />
+          <span>Déconnexion</span>
+        </button>
+      </nav>
+    </div>
+  );
+};
+
+export default SideNav;

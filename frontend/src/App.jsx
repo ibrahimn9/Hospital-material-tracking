@@ -2,6 +2,7 @@ import React from "react";
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Authentication } from "./pages";
+import AppLayout from "./layouts/AppLayout";
 import AdminHome from "./pages/admin/Home";
 import { MaterialManagment, UserManagment, Structure } from "./pages/admin";
 import UserHome from "./pages/utilisateur/Home";
@@ -29,10 +30,12 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Authentication />} />
 
-        <Route path="/admin/:id" element={<AdminHome />} />
-        <Route path="/admin/:id/material-management" element={<MaterialManagment />} />
-        <Route path="/admin/:id/user-management" element={<UserManagment />} />
-        <Route path="/admin/:id/room-department-management" element={<Structure />} />
+        <Route path="/admin/:id" element={<AppLayout />}>
+          <Route index element={<AdminHome />} />
+          <Route path="material-management" element={<MaterialManagment />} />
+          <Route path="user-management" element={<UserManagment />} />
+          <Route path="room-department-management" element={<Structure />} />
+        </Route>
 
         <Route path="/utilisateur/:id" element={<UserHome />} />
         <Route path="/utilisateur/:id/materials" element={<UserMaterial />} />

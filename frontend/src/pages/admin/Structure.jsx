@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from "react";
 import {
-  SideBar,
-  NavBar,
   BarChart,
   MaterialStats,
   MaterialTable,
@@ -26,16 +24,11 @@ import salleService from "../../services/salle";
 import { useStateContext } from "../../context/StateContext";
 
 const Structure = () => {
-  const { selectedItem, setSelectedItem } = useStateContext();
   const { refetchUsers, setRefetchUsers } = useStateContext();
   const { refetchStructures, setRefetchStructures } = useStateContext();
   const { refetchServices, setRefetchServices } = useStateContext();
   const { refetchBureaux, setRefetchBureaux } = useStateContext();
   const { refetchSalles, setRefetchSalles } = useStateContext();
-
-  useEffect(() => {
-    setSelectedItem(3);
-  }, []);
 
   const [navState, setNavState] = useState("Structure");
 
@@ -94,30 +87,24 @@ const Structure = () => {
   }, [refetchSalles]);
 
   return (
-    <div className="relative pb-10 bg-[#f5f5f5] w-full overflow-hidden min-h-screen">
-      <SideBar />
-      <div className="relative sm:ml-[200px] md:ml-[320px]">
-        <NavBar />
-        <div className="p-4">
-          <div className="flex w-full items-center justify-around border-b-[2px] border-gray-300 mb-4">
-            {nav.map((n, index) => (
-              <div
-                key={index}
-                onClick={() => setNavState(n)}
-                className={`font-medium cursor-pointer ${
-                  navState === n ? "border-b-[3px] pb-1 border-primary text-primary" : ""
-                }`}
-              >
-                {n}
-              </div>
-            ))}
+    <div className="p-4">
+      <div className="flex w-full items-center justify-around border-b-[2px] border-gray-300 mb-4">
+        {nav.map((n, index) => (
+          <div
+            key={index}
+            onClick={() => setNavState(n)}
+            className={`font-medium cursor-pointer ${
+              navState === n ? "border-b-[3px] pb-1 border-primary text-primary" : ""
+            }`}
+          >
+            {n}
           </div>
-          {navState === "Structure" && <StructureTable structures={structures} />}
-          {navState === "Service" && <ServiceTable services={services} structures={structures} />}
-          {navState === "Bureau" && <BureauTable services={services} bureaux={bureaux} />}
-          {navState === "Salle" && <SalleTable salles={salles} bureaux={bureaux} />}
-        </div>
+        ))}
       </div>
+      {navState === "Structure" && <StructureTable structures={structures} />}
+      {navState === "Service" && <ServiceTable services={services} structures={structures} />}
+      {navState === "Bureau" && <BureauTable services={services} bureaux={bureaux} />}
+      {navState === "Salle" && <SalleTable salles={salles} bureaux={bureaux} />}
     </div>
   );
 };

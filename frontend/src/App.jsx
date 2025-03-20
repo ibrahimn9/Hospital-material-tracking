@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Authentication } from "./pages";
 import AppLayout from "./layouts/AppLayout";
+import RequireRole from "./components/RequireRole";
 import AdminHome from "./pages/admin/Home";
 import { MaterialManagment, UserManagment, Structure } from "./pages/admin";
 import UserHome from "./pages/utilisateur/Home";
@@ -13,16 +14,16 @@ import auth from "./services/auth";
 import { useStateContext } from "./context/StateContext";
 
 const App = () => {
-  const { userData, setUserData } = useStateContext();
+  const { setUserData, setSessionChecked } = useStateContext();
 
   // Restores the session after a reload: the cookie is out of reach of
   // scripts, so the API says who is signed in (401 when nobody is).
   useEffect(() => {
-    if (userData?.id) return;
     auth
       .me()
       .then((res) => setUserData(res.data.data.user))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setSessionChecked(true));
   }, []);
 
   return (
@@ -30,20 +31,41 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Authentication />} />
 
-        <Route path="/admin" element={<AppLayout />}>
+        <Route
+          path="/admin"
+          element={
+            <RequireRole role="admin">
+              <AppLayout />
+            </RequireRole>
+          }
+        >
           <Route index element={<AdminHome />} />
           <Route path="material-management" element={<MaterialManagment />} />
           <Route path="user-management" element={<UserManagment />} />
           <Route path="room-department-management" element={<Structure />} />
         </Route>
 
-        <Route path="/utilisateur" element={<AppLayout />}>
+        <Route
+          path="/utilisateur"
+          element={
+            <RequireRole role="utilisateur">
+              <AppLayout />
+            </RequireRole>
+          }
+        >
           <Route index element={<UserHome />} />
           <Route path="materials" element={<UserMaterial />} />
           <Route path="demandes" element={<UserDemande />} />
         </Route>
 
-        <Route path="/technicien" element={<AppLayout />}>
+        <Route
+          path="/technicien"
+          element={
+            <RequireRole role="technicien">
+              <AppLayout />
+            </RequireRole>
+          }
+        >
           <Route index element={<TechHome />} />
           <Route path="materials" element={<UserMaterial />} />
           <Route path="demandes" element={<TechDemande />} />

@@ -4,6 +4,8 @@ const Context = createContext();
 
 export const StateContext = ({ children }) => {
   const [userData, setUserData] = useState();
+  // False until the API said who is signed in (see App.jsx).
+  const [sessionChecked, setSessionChecked] = useState(false);
   const [refetchMaterial, setRefetchMaterial] = useState(false);
   const [refetchUsers, setRefetchUsers] = useState(false);
   const [refetchStructures, setRefetchStructures] = useState(false);
@@ -17,6 +19,8 @@ export const StateContext = ({ children }) => {
       value={{
         userData,
         setUserData,
+        sessionChecked,
+        setSessionChecked,
         refetchMaterial,
         setRefetchMaterial,
         refetchUsers,

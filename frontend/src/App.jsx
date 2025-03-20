@@ -30,20 +30,20 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Authentication />} />
 
-        <Route path="/admin/:id" element={<AppLayout />}>
+        <Route path="/admin" element={<AppLayout />}>
           <Route index element={<AdminHome />} />
           <Route path="material-management" element={<MaterialManagment />} />
           <Route path="user-management" element={<UserManagment />} />
           <Route path="room-department-management" element={<Structure />} />
         </Route>
 
-        <Route path="/utilisateur/:id" element={<AppLayout />}>
+        <Route path="/utilisateur" element={<AppLayout />}>
           <Route index element={<UserHome />} />
           <Route path="materials" element={<UserMaterial />} />
           <Route path="demandes" element={<UserDemande />} />
         </Route>
 
-        <Route path="/technicien/:id" element={<AppLayout />}>
+        <Route path="/technicien" element={<AppLayout />}>
           <Route index element={<TechHome />} />
           <Route path="materials" element={<UserMaterial />} />
           <Route path="demandes" element={<TechDemande />} />

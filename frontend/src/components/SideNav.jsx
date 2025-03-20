@@ -9,7 +9,7 @@ import auth from "../services/auth";
 const SideNav = () => {
   const navigate = useNavigate();
   const { userData, setUserData } = useStateContext();
-  const root = `/${userData?.type}/${userData?.id}`;
+  const root = `/${userData?.type}`;
   const items = NAVIGATION[userData?.type] || [];
 
   const logOut = async () => {

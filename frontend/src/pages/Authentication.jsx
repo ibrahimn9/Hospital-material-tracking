@@ -20,7 +20,7 @@ const Authentication = () => {
     try {
       const response = await auth.login({ username, password });
       setUserData(response.data.data.user);
-      navigate(`/${response.data.data.user.type}/${response.data.data.user.id}`);
+      navigate(`/${response.data.data.user.type}`);
     } catch (error) {
       if (error.response) {
         setErrorMsg(error.response.data.message);

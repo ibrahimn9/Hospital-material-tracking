@@ -3,7 +3,6 @@ import { useStateContext } from "../context/StateContext";
 import api from "../services/demande";
 import rapportService from "../services/rapport";
 import images from "../constants/images";
-import { useParams } from "react-router-dom";
 import jsPDF from "jspdf";
 import { STATUS_LABELS } from "../constants/demandes";
 
@@ -14,8 +13,6 @@ const UserDemandeTable = ({ demandes }) => {
     desc: "",
     idCompte: "",
   });
-
-  const { id } = useParams();
 
   const types = ["Ordinateur", "Imprimante", "Autre"];
 

@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Authentication } from "./pages";
 import AppLayout from "./layouts/AppLayout";
 import RequireRole from "./components/RequireRole";
+import NotFound from "./pages/NotFound";
 import AdminHome from "./pages/admin/Home";
 import { MaterialManagment, UserManagment, Structure } from "./pages/admin";
 import UserHome from "./pages/utilisateur/Home";
@@ -70,6 +71,8 @@ const App = () => {
           <Route path="materials" element={<UserMaterial />} />
           <Route path="demandes" element={<TechDemande />} />
         </Route>
+
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );

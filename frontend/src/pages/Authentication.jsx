@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import images from "../constants/images";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import auth from "../services/auth";
 import { useStateContext } from "../context/StateContext";
 
@@ -13,20 +13,27 @@ const Authentication = () => {
   const [errorMsg, setErrorMsg] = useState();
 
   const { userData, setUserData } = useStateContext();
+  // The page a visitor asked for before signing in (see RequireRole).
+  const from = useLocation().state?.from;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg();
     try {
       const response = await auth.login({ username, password });
-      setUserData(response.data.data.user);
-      navigate(`/${response.data.data.user.type}`);
+      const user = response.data.data.user;
+      setUserData(user);
+      // Back to the page asked for when it belongs to this account's area.
+      const home = `/${user.type}`;
+      navigate(from === home || from?.startsWith(`${home}/`) ? from : home, { replace: true });
     } catch (error) {
       if (error.response) {
         setErrorMsg(error.response.data.message);
       }
     }
   };
+
+  if (userData) return <Navigate to={`/${userData.type}`} replace />;
 
   return (
     <div className="h-screen w-full auth-bg flex justify-center items-center">

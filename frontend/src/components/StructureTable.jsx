@@ -1,6 +1,5 @@
 import React, { useState, useRef } from "react";
-import api from "../services/structure";
-import { useStateContext } from "../context/StateContext";
+import { useResourceMutations } from "../hooks/useResource";
 import images from "../constants/images";
 
 const StructureTable = ({ structures }) => {
@@ -16,14 +15,13 @@ const StructureTable = ({ structures }) => {
     editSectionRef.current.scrollIntoView({ behavior: "smooth" });
   };
 
-  const { refetchStructures, setRefetchStructures } = useStateContext();
+  const { create, update, remove } = useResourceMutations("structures");
 
   const handleDelete = async (id) => {
     if (window.confirm("Êtes-vous sûr de vouloir supprimer cette structure ?")) {
       try {
-        await api.deleteOne(id);
+        await remove.mutateAsync(id);
         alert("Structure supprimée avec succès");
-        setRefetchStructures(!refetchStructures);
       } catch (error) {
         alert("Échec de la suppression de la structure");
       }
@@ -32,9 +30,8 @@ const StructureTable = ({ structures }) => {
 
   const handleAdd = async () => {
     try {
-      await api.createOne(newStructure);
+      await create.mutateAsync(newStructure);
       setNewStructure({ structureName: "" });
-      setRefetchStructures(!refetchStructures);
     } catch (error) {
       console.error("Échec de l'ajout de la structure", error);
     }
@@ -42,10 +39,9 @@ const StructureTable = ({ structures }) => {
 
   const handleUpdate = async () => {
     try {
-      await api.updateOne(editStructure.structureID, editStructure);
+      await update.mutateAsync({ id: editStructure.structureID, body: editStructure });
       alert("Structure mise à jour avec succès");
       setEditStructure(null); // Close the edit form
-      setRefetchStructures(!refetchStructures);
     } catch (error) {
       alert("Échec de la mise à jour de la structure");
     }

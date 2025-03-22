@@ -1,0 +1,36 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import resources from "../services";
+
+// Changes to these resources also change the figures of the dashboard.
+const AFFECTS_DASHBOARD = ["materials", "demandes", "structures"];
+
+/**
+ * The list of a resource, cached under [resource, "list", params] and
+ * shared by every component that asks for it.
+ * @param {keyof typeof resources} resource
+ * @param {object} [params] query string of the list (filters, page)
+ */
+export const useList = (resource, params) =>
+  useQuery({
+    queryKey: [resource, "list", params ?? {}],
+    queryFn: async () => (await resources[resource].getAll(params)).data,
+  });
+
+/**
+ * Create, update and remove for a resource; each refreshes the lists of the
+ * resource (and the dashboard) once the API has answered.
+ * @param {keyof typeof resources} resource
+ */
+export const useResourceMutations = (resource) => {
+  const queryClient = useQueryClient();
+  const onSuccess = () => {
+    queryClient.invalidateQueries({ queryKey: [resource] });
+    if (AFFECTS_DASHBOARD.includes(resource)) queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+  };
+  const api = resources[resource];
+  return {
+    create: useMutation({ mutationFn: (body) => api.createOne(body), onSuccess }),
+    update: useMutation({ mutationFn: ({ id, body }) => api.updateOne(id, body), onSuccess }),
+    remove: useMutation({ mutationFn: (id) => api.deleteOne(id), onSuccess }),
+  };
+};

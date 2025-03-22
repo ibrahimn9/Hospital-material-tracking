@@ -1,90 +1,16 @@
-import React, { useEffect, useState } from "react";
-import {
-  BarChart,
-  MaterialStats,
-  MaterialTable,
-  UserTable,
-  StructureTable,
-  ServiceTable,
-  BureauTable,
-  SalleTable,
-} from "../../components";
-import { BsPcDisplay } from "react-icons/bs";
-import { RiPrinterFill } from "react-icons/ri";
-import { IoTv } from "react-icons/io5";
-import { HiServerStack } from "react-icons/hi2";
-import { FaPlus } from "react-icons/fa6";
-import materialService from "../../services/material";
-import userService from "../../services/compte";
-import structureService from "../../services/structure";
-import serviceService from "../../services/service";
-import bureauService from "../../services/bureau";
-import salleService from "../../services/salle";
-
-import { useStateContext } from "../../context/StateContext";
+import { useState } from "react";
+import { StructureTable, ServiceTable, BureauTable, SalleTable } from "../../components";
+import { useList } from "../../hooks/useResource";
 
 const Structure = () => {
-  const { refetchUsers, setRefetchUsers } = useStateContext();
-  const { refetchStructures, setRefetchStructures } = useStateContext();
-  const { refetchServices, setRefetchServices } = useStateContext();
-  const { refetchBureaux, setRefetchBureaux } = useStateContext();
-  const { refetchSalles, setRefetchSalles } = useStateContext();
-
   const [navState, setNavState] = useState("Structure");
 
   const nav = ["Structure", "Service", "Bureau", "Salle"];
 
-  // fetch structures
-
-  const [structures, setStructures] = useState([]);
-
-  const fetchAll = async () => {
-    const res = await structureService.getAll();
-    setStructures(res.data);
-  };
-
-  useEffect(() => {
-    fetchAll();
-  }, [refetchStructures]);
-
-  // fetch services
-
-  const [services, setServices] = useState([]);
-
-  const fetchAllSer = async () => {
-    const res = await serviceService.getAll();
-    setServices(res.data);
-  };
-
-  useEffect(() => {
-    fetchAllSer();
-  }, [refetchServices]);
-
-  // fetch bureaux
-
-  const [bureaux, setBureaux] = useState([]);
-
-  const fetchAllBur = async () => {
-    const res = await bureauService.getAll();
-    setBureaux(res.data);
-  };
-
-  useEffect(() => {
-    fetchAllBur();
-  }, [refetchBureaux]);
-
-  // fetch salles
-
-  const [salles, setSalles] = useState([]);
-
-  const fetchAllSall = async () => {
-    const res = await salleService.getAll();
-    setSalles(res.data);
-  };
-
-  useEffect(() => {
-    fetchAllSall();
-  }, [refetchSalles]);
+  const { data: structures = [] } = useList("structures");
+  const { data: services = [] } = useList("services");
+  const { data: bureaux = [] } = useList("bureaux");
+  const { data: salles = [] } = useList("salles");
 
   return (
     <div className="p-4">

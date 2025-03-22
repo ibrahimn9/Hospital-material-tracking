@@ -1,7 +1,6 @@
 import React, { useState, useRef } from "react";
-import api from "../services/service";
+import { useResourceMutations } from "../hooks/useResource";
 import images from "../constants/images";
-import { useStateContext } from "../context/StateContext";
 
 const ServiceTable = ({ services, structures }) => {
   const [editService, setEditService] = useState(null);
@@ -12,7 +11,7 @@ const ServiceTable = ({ services, structures }) => {
 
   const editSectionRef = useRef(null);
 
-  const { refetchServices, setRefetchServices } = useStateContext();
+  const { create, update, remove } = useResourceMutations("services");
 
   const handleEdit = (service) => {
     setEditService(service);
@@ -22,9 +21,8 @@ const ServiceTable = ({ services, structures }) => {
   const handleDelete = async (id) => {
     if (window.confirm("Êtes-vous sûr de vouloir supprimer ce service ?")) {
       try {
-        await api.deleteOne(id);
+        await remove.mutateAsync(id);
         alert("Service supprimé avec succès");
-        setRefetchServices(!refetchServices);
       } catch (error) {
         alert("Échec de la suppression du service");
       }
@@ -33,9 +31,8 @@ const ServiceTable = ({ services, structures }) => {
 
   const handleAdd = async () => {
     try {
-      await api.createOne(newService);
+      await create.mutateAsync(newService);
       setNewService({ serviceName: "", structureID: "" });
-      setRefetchServices(!refetchServices);
     } catch (error) {
       console.error("Échec de l'ajout du service", error);
     }
@@ -43,10 +40,9 @@ const ServiceTable = ({ services, structures }) => {
 
   const handleUpdate = async () => {
     try {
-      await api.updateOne(editService.servID, editService);
+      await update.mutateAsync({ id: editService.servID, body: editService });
       alert("Service mis à jour avec succès");
       setEditService(null); // Close the edit form
-      setRefetchServices(!refetchServices);
     } catch (error) {
       alert("Échec de la mise à jour du service");
     }

@@ -1,7 +1,6 @@
 import React, { useState, useRef } from "react";
-import api from "../services/bureau";
+import { useResourceMutations } from "../hooks/useResource";
 import images from "../constants/images";
-import { useStateContext } from "../context/StateContext";
 
 const BureauTable = ({ bureaux, services }) => {
   const [editBureau, setEditBureau] = useState(null);
@@ -17,14 +16,13 @@ const BureauTable = ({ bureaux, services }) => {
     editSectionRef.current.scrollIntoView({ behavior: "smooth" });
   };
 
-  const { refetchBureaux, setRefetchBureaux } = useStateContext();
+  const { create, update, remove } = useResourceMutations("bureaux");
 
   const handleDelete = async (id) => {
     if (window.confirm("Êtes-vous sûr de vouloir supprimer ce bureau ?")) {
       try {
-        await api.deleteOne(id);
+        await remove.mutateAsync(id);
         alert("Bureau supprimé avec succès");
-        setRefetchBureaux(!refetchBureaux);
       } catch (error) {
         alert("Échec de la suppression du bureau");
       }
@@ -33,9 +31,8 @@ const BureauTable = ({ bureaux, services }) => {
 
   const handleAdd = async () => {
     try {
-      await api.createOne(newBureau);
+      await create.mutateAsync(newBureau);
       setNewBureau({ bureauName: "", servID: "" });
-      setRefetchBureaux(!refetchBureaux);
     } catch (error) {
       console.error("Échec de l'ajout du bureau", error);
     }
@@ -43,10 +40,9 @@ const BureauTable = ({ bureaux, services }) => {
 
   const handleUpdate = async () => {
     try {
-      await api.updateOne(editBureau.bureauID, editBureau);
+      await update.mutateAsync({ id: editBureau.bureauID, body: editBureau });
       alert("Bureau mis à jour avec succès");
       setEditBureau(null); // Close the edit form
-      setRefetchBureaux(!refetchBureaux);
     } catch (error) {
       alert("Échec de la mise à jour du bureau");
     }

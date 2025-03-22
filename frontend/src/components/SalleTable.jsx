@@ -1,7 +1,6 @@
 import React, { useState, useRef } from "react";
-import api from "../services/salle";
+import { useResourceMutations } from "../hooks/useResource";
 import images from "../constants/images";
-import { useStateContext } from "../context/StateContext";
 
 const SalleTable = ({ salles, bureaux }) => {
   const [editSalle, setEditSalle] = useState(null);
@@ -17,14 +16,13 @@ const SalleTable = ({ salles, bureaux }) => {
     editSectionRef.current.scrollIntoView({ behavior: "smooth" });
   };
 
-  const { refetchSalles, setRefetchSalles } = useStateContext();
+  const { create, update, remove } = useResourceMutations("salles");
 
   const handleDelete = async (id) => {
     if (window.confirm("Êtes-vous sûr de vouloir supprimer cette salle ?")) {
       try {
-        await api.deleteOne(id);
+        await remove.mutateAsync(id);
         alert("Salle supprimée avec succès");
-        setRefetchSalles(!refetchSalles);
       } catch (error) {
         alert("Échec de la suppression de la salle");
       }
@@ -33,9 +31,8 @@ const SalleTable = ({ salles, bureaux }) => {
 
   const handleAdd = async () => {
     try {
-      await api.createOne(newSalle);
+      await create.mutateAsync(newSalle);
       setNewSalle({ salleName: "", bureauID: "" });
-      setRefetchSalles(!refetchSalles);
     } catch (error) {
       console.error("Échec de l'ajout de la salle", error);
     }
@@ -43,7 +40,7 @@ const SalleTable = ({ salles, bureaux }) => {
 
   const handleUpdate = async () => {
     try {
-      await api.updateOne(editSalle.salleID, editSalle);
+      await update.mutateAsync({ id: editSalle.salleID, body: editSalle });
       alert("Salle mise à jour avec succès");
       setEditSalle(null); // Close the edit form
       // Refresh the data here if needed

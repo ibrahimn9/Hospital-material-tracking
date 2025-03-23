@@ -1,7 +1,6 @@
 import React, { useState, useRef } from "react";
 import images from "../constants/images";
-import { useStateContext } from "../context/StateContext";
-import api from "../services/compte";
+import { useResourceMutations } from "../hooks/useResource";
 
 const UserTable = ({ users }) => {
   const [editUser, setEditUser] = useState(null);
@@ -17,7 +16,7 @@ const UserTable = ({ users }) => {
   const types = ["admin", "technicien", "utilisateur"];
 
   const editSectionRef = useRef(null);
-  const { refetchUsers, setRefetchUsers } = useStateContext();
+  const { create, update, remove } = useResourceMutations("comptes");
 
   const handleEdit = (user) => {
     setEditUser(user);
@@ -27,9 +26,8 @@ const UserTable = ({ users }) => {
   const handleDelete = async (id) => {
     if (window.confirm("Êtes-vous sûr de vouloir supprimer cet utilisateur ?")) {
       try {
-        await api.deleteOne(id);
+        await remove.mutateAsync(id);
         alert("Utilisateur supprimé avec succès");
-        setRefetchUsers(!refetchUsers);
       } catch (error) {
         alert("Échec de la suppression de l'utilisateur");
       }
@@ -38,8 +36,7 @@ const UserTable = ({ users }) => {
 
   const handleAdd = async () => {
     try {
-      await api.createOne(newUser);
-      setRefetchUsers(!refetchUsers);
+      await create.mutateAsync(newUser);
       setNewUser({
         nom: "",
         prenom: "",
@@ -55,10 +52,9 @@ const UserTable = ({ users }) => {
 
   const handleUpdate = async () => {
     try {
-      await api.updateOne(editUser.userId, editUser);
+      await update.mutateAsync({ id: editUser.userId, body: editUser });
       alert("Utilisateur mis à jour avec succès");
-      setEditUser(null); // Close the edit form
-      setRefetchUsers(!refetchUsers); // Trigger a data refresh
+      setEditUser(null); // Close the edit form // Trigger a data refresh
     } catch (error) {
       alert("Échec de la mise à jour de l'utilisateur");
     }

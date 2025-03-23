@@ -1,25 +1,15 @@
 import React, { useEffect, useState, useRef } from "react";
+import { useList } from "../../hooks/useResource";
 import { BarChart, MaterialStats, MaterialItem } from "../../components";
-import materialService from "../../services/material";
 
 import { useStateContext } from "../../context/StateContext";
 
 const UserMaterial = () => {
   const { userData, setUserData } = useStateContext();
-  const { refetchMaterial, setRefetchMaterial } = useStateContext();
 
   // fetch materials
 
-  const [materials, setMaterials] = useState([]);
-
-  const fetchAll = async () => {
-    const res = await materialService.getAll();
-    setMaterials(res.data);
-  };
-
-  useEffect(() => {
-    fetchAll();
-  }, [refetchMaterial]);
+  const { data: materials = [] } = useList("materials");
 
   return (
     <div className="p-4">

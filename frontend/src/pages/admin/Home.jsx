@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import { useList } from "../../hooks/useResource";
 import { BarChart, MaterialStats } from "../../components";
 import { BsPcDisplay } from "react-icons/bs";
 import { RiPrinterFill } from "react-icons/ri";
@@ -7,24 +8,12 @@ import { HiServerStack } from "react-icons/hi2";
 
 import { useStateContext } from "../../context/StateContext";
 
-import materialService from "../../services/material";
-
 const Home = () => {
   const { userData, setUserData } = useStateContext();
 
   // fetch materials
 
-  const [materials, setMaterials] = useState([]);
-
-  const fetchAll = async () => {
-    const res = await materialService.getAll();
-    setMaterials(res.data);
-    console.log(res.data);
-  };
-
-  useEffect(() => {
-    fetchAll();
-  }, []);
+  const { data: materials = [] } = useList("materials");
 
   return (
     <>

@@ -3,10 +3,7 @@ import images from "../constants/images";
 import { IoSearchOutline } from "react-icons/io5";
 import { RxReset } from "react-icons/rx";
 import { FaChevronLeft, FaChevronRight, FaChevronUp, FaChevronDown } from "react-icons/fa";
-import { useStateContext } from "../context/StateContext";
-import api from "../services/material";
-
-import userService from "../services/compte";
+import { useList, useResourceMutations } from "../hooks/useResource";
 
 const MaterialTable = ({ materials, salles }) => {
   const [editMaterial, setEditMaterial] = useState(null);
@@ -28,7 +25,7 @@ const MaterialTable = ({ materials, salles }) => {
 
   const editSectionRef = useRef(null);
 
-  const { refetchMaterial, setRefetchMaterial } = useStateContext();
+  const { create, update, remove } = useResourceMutations("materials");
 
   const selectedPic = (type) => {
     if (type === "Ordinateur") return "laptop";
@@ -51,9 +48,8 @@ const MaterialTable = ({ materials, salles }) => {
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this material?")) {
       try {
-        await api.deleteOne(id);
+        await remove.mutateAsync(id);
         alert("Material deleted successfully");
-        setRefetchMaterial(!refetchMaterial);
       } catch (error) {
         alert("Failed to delete material");
       }
@@ -62,8 +58,7 @@ const MaterialTable = ({ materials, salles }) => {
 
   const handleAdd = async () => {
     try {
-      await api.createOne(newMaterial);
-      setRefetchMaterial(!refetchMaterial);
+      await create.mutateAsync(newMaterial);
       setNewMaterial({
         type: "",
         materialName: "",
@@ -80,10 +75,9 @@ const MaterialTable = ({ materials, salles }) => {
 
   const handleUpdate = async () => {
     try {
-      await api.updateOne(editMaterial.materialID, editMaterial);
+      await update.mutateAsync({ id: editMaterial.materialID, body: editMaterial });
       alert("Material updated successfully");
-      setEditMaterial(null); // Close the edit form
-      setRefetchMaterial(!refetchMaterial); // Trigger a data refresh
+      setEditMaterial(null); // Close the edit form // Trigger a data refresh
     } catch (error) {
       alert("Failed to update material");
     }
@@ -91,16 +85,7 @@ const MaterialTable = ({ materials, salles }) => {
 
   const [ajouteOpen, setAjouteOpen] = useState(false);
 
-  const [users, setUsers] = useState([]);
-
-  const fetchAll = async () => {
-    const res = await userService.getAll();
-    setUsers(res.data);
-  };
-
-  useEffect(() => {
-    fetchAll();
-  }, []);
+  const { data: users = [] } = useList("comptes");
 
   return (
     <div>

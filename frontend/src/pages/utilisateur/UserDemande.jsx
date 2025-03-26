@@ -3,29 +3,16 @@ import { BarChart, MaterialStats, UserDemandeTable } from "../../components";
 
 import { useStateContext } from "../../context/StateContext";
 
-import demandeService from "../../services/demande";
+import { useList } from "../../hooks/useResource";
 
 const STATUS_ORDER = ["en_attente", "en_cours", "terminee", "rejetee"];
 
 const UserDemande = () => {
-  const { userData, setUserData, refetchDemandes, setRefetchDemandes } = useStateContext();
+  const { userData } = useStateContext();
 
-  // fetch demandes
-
-  const [demandes, setDemandes] = useState([]);
-
-  const fetchAll = async () => {
-    const res = await demandeService.getAll();
-    // Open requests first, then the closed ones.
-    const sortedDemandes = res.data.sort(
-      (a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status),
-    );
-    setDemandes(sortedDemandes);
-  };
-
-  useEffect(() => {
-    fetchAll();
-  }, [refetchDemandes]);
+  const { data = [] } = useList("demandes");
+  // Open requests first, then the closed ones.
+  const demandes = [...data].sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
 
   return (
     <div className="p-4">

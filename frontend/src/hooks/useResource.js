@@ -34,3 +34,22 @@ export const useResourceMutations = (resource) => {
     remove: useMutation({ mutationFn: (id) => api.deleteOne(id), onSuccess }),
   };
 };
+
+/**
+ * The workflow steps of a request: take, reject (with a remark) and close
+ * (with the report). Each refreshes the requests, the reports and the
+ * dashboard.
+ */
+export const useDemandeActions = () => {
+  const queryClient = useQueryClient();
+  const onSuccess = () => {
+    for (const key of ["demandes", "rapports", "dashboard"])
+      queryClient.invalidateQueries({ queryKey: [key] });
+  };
+  const { demandes } = resources;
+  return {
+    take: useMutation({ mutationFn: (id) => demandes.take(id), onSuccess }),
+    reject: useMutation({ mutationFn: ({ id, remarque }) => demandes.reject(id, remarque), onSuccess }),
+    close: useMutation({ mutationFn: ({ id, context }) => demandes.close(id, context), onSuccess }),
+  };
+};

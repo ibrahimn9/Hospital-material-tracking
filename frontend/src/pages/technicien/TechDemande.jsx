@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { useStateContext } from "../../context/StateContext";
-import demandeService from "../../services/demande";
-import rapportService from "../../services/rapport";
+import { useDemandeActions, useList } from "../../hooks/useResource";
 import jsPDF from "jspdf";
 import images from "../../constants/images";
 import { STATUS_LABELS } from "../../constants/demandes";
@@ -10,58 +9,36 @@ import { STATUS_LABELS } from "../../constants/demandes";
 const STATUS_ORDER = ["en_attente", "en_cours", "terminee", "rejetee"];
 
 const TechDemande = () => {
-  const { refetchDemandes, setRefetchDemandes, userData } = useStateContext();
-
-  const [demandes, setDemandes] = useState([]);
+  const { userData } = useStateContext();
   const [rapportContext, setRapportContext] = useState({});
 
-  const fetchAll = async () => {
-    const res = await demandeService.getAll();
-    // Waiting first, then under way, then the closed ones.
-    const sortedDemandes = res.data.sort(
-      (a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status),
-    );
-    setDemandes(sortedDemandes);
-  };
-
-  useEffect(() => {
-    fetchAll();
-  }, [refetchDemandes]);
-
-  const [rapports, setRapports] = useState([]);
-
-  const fetchRapp = async () => {
-    const res = await rapportService.getAll();
-    setRapports(res.data);
-  };
-
-  useEffect(() => {
-    fetchRapp();
-  }, []);
+  const { data = [] } = useList("demandes");
+  // Waiting first, then under way, then the closed ones.
+  const demandes = [...data].sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
+  const { data: rapports = [] } = useList("rapports");
+  const { take, reject, close } = useDemandeActions();
 
   const run = async (action, success) => {
     try {
       await action();
-      setRefetchDemandes(!refetchDemandes);
-      fetchRapp();
       alert(success);
     } catch (error) {
       alert(error.response?.data?.message || "L'action a échoué.");
     }
   };
 
-  const handleTake = (demande) => run(() => demandeService.take(demande.id), "Demande prise en charge.");
+  const handleTake = (demande) => run(() => take.mutateAsync(demande.id), "Demande prise en charge.");
 
   const handleReject = (demande) => {
     const remarque = window.prompt("Raison du refus :");
     if (remarque) {
-      run(() => demandeService.reject(demande.id, remarque), "Demande rejetée.");
+      run(() => reject.mutateAsync({ id: demande.id, remarque }), "Demande rejetée.");
     }
   };
 
   const handleClose = (demande) =>
     run(
-      () => demandeService.close(demande.id, rapportContext[demande.id] || ""),
+      () => close.mutateAsync({ id: demande.id, context: rapportContext[demande.id] || "" }),
       "Demande clôturée avec son rapport.",
     );
 

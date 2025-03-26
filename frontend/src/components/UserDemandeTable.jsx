@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useStateContext } from "../context/StateContext";
-import api from "../services/demande";
-import rapportService from "../services/rapport";
+import { useList, useResourceMutations } from "../hooks/useResource";
 import images from "../constants/images";
 import jsPDF from "jspdf";
 import { STATUS_LABELS } from "../constants/demandes";
@@ -16,14 +15,13 @@ const UserDemandeTable = ({ demandes }) => {
 
   const types = ["Ordinateur", "Imprimante", "Autre"];
 
-  const { refetchDemandes, setRefetchDemandes } = useStateContext();
+  const { create, update, remove } = useResourceMutations("demandes");
 
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this demande?")) {
       try {
-        await api.deleteOne(id);
+        await remove.mutateAsync(id);
         alert("Demande deleted successfully");
-        setRefetchDemandes(!refetchDemandes);
       } catch (error) {
         alert("Failed to delete demande");
       }
@@ -34,21 +32,11 @@ const UserDemandeTable = ({ demandes }) => {
     setNewDemande({ ...newDemande, idCompte: userData?.id });
   }, [userData?.id]);
 
-  const [rapports, setRapports] = useState([]);
-
-  const fetchRapp = async () => {
-    const res = await rapportService.getAll();
-    setRapports(res.data);
-  };
-
-  useEffect(() => {
-    fetchRapp();
-  }, []);
+  const { data: rapports = [] } = useList("rapports");
 
   const handleAdd = async () => {
     try {
-      await api.createOne(newDemande);
-      setRefetchDemandes(!refetchDemandes);
+      await create.mutateAsync(newDemande);
       setNewDemande({
         type: "",
         desc: "",

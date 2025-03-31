@@ -9,11 +9,13 @@ const AFFECTS_DASHBOARD = ["materials", "demandes", "structures"];
  * shared by every component that asks for it.
  * @param {keyof typeof resources} resource
  * @param {object} [params] query string of the list (filters, page)
+ * @param {object} [options] more TanStack Query options, such as enabled
  */
-export const useList = (resource, params) =>
+export const useList = (resource, params, options) =>
   useQuery({
     queryKey: [resource, "list", params ?? {}],
     queryFn: async () => (await resources[resource].getAll(params)).data,
+    ...options,
   });
 
 /**

@@ -1,36 +1,33 @@
 import { useState } from "react";
-import { StructureTable, ServiceTable, BureauTable, SalleTable } from "../../components";
-import { useList } from "../../hooks/useResource";
+import PlaceTable from "../../components/PlaceTable";
+import { PLACES } from "../../constants/places";
 
+/** The facility, one level per tab: structures, services, bureaux, salles. */
 const Structure = () => {
-  const [navState, setNavState] = useState("Structure");
-
-  const nav = ["Structure", "Service", "Bureau", "Salle"];
-
-  const { data: structures = [] } = useList("structures");
-  const { data: services = [] } = useList("services");
-  const { data: bureaux = [] } = useList("bureaux");
-  const { data: salles = [] } = useList("salles");
+  const [kind, setKind] = useState("structures");
 
   return (
     <div className="p-4">
-      <div className="flex w-full items-center justify-around border-b-[2px] border-gray-300 mb-4">
-        {nav.map((n, index) => (
-          <div
-            key={index}
-            onClick={() => setNavState(n)}
-            className={`font-medium cursor-pointer ${
-              navState === n ? "border-b-[3px] pb-1 border-primary text-primary" : ""
-            }`}
+      <h1 className="text-2xl font-bold text-primary mb-6">Salles et structures</h1>
+      <div role="tablist" aria-label="Niveau" className="flex gap-6 border-b-2 border-gray-300 mb-4">
+        {Object.entries(PLACES).map(([key, place]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            id={`tab-${key}`}
+            aria-selected={kind === key}
+            aria-controls="places-panel"
+            onClick={() => setKind(key)}
+            className={`pb-2 font-medium ${kind === key ? "border-b-[3px] border-primary text-primary" : "text-gray-600"}`}
           >
-            {n}
-          </div>
+            {place.title}
+          </button>
         ))}
       </div>
-      {navState === "Structure" && <StructureTable structures={structures} />}
-      {navState === "Service" && <ServiceTable services={services} structures={structures} />}
-      {navState === "Bureau" && <BureauTable services={services} bureaux={bureaux} />}
-      {navState === "Salle" && <SalleTable salles={salles} bureaux={bureaux} />}
+      <div id="places-panel" role="tabpanel" aria-labelledby={`tab-${kind}`}>
+        <PlaceTable key={kind} kind={kind} />
+      </div>
     </div>
   );
 };

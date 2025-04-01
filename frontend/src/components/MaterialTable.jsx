@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import images from "../constants/images";
+import { MATERIAL_TYPES, STATES, pictureOf, stateOf } from "../constants/materials";
 import { IoSearchOutline } from "react-icons/io5";
 import { RxReset } from "react-icons/rx";
 import { FaChevronLeft, FaChevronRight, FaChevronUp, FaChevronDown } from "react-icons/fa";
@@ -16,29 +17,10 @@ const MaterialTable = ({ materials, salles }) => {
     respID: 2,
     salleID: 1,
   });
-  const states = [
-    { id: 1, name: "actif" },
-    { id: 2, name: "endommagé" },
-    { id: 3, name: "maintenance" },
-  ];
-  const types = ["Ordinateur", "Imprimante", "Autre"];
 
   const editSectionRef = useRef(null);
 
   const { create, update, remove } = useResourceMutations("materials");
-
-  const selectedPic = (type) => {
-    if (type === "Ordinateur") return "laptop";
-    else if (type === "Imprimante") return "printer";
-    else if (type === "TV") return "tv";
-    else return "server";
-  };
-
-  const selectedColor = (state) => {
-    if (state === "actif") return "#2E86FB";
-    else if (state === "endommagé") return "#FF6F6F";
-    else return "#FFD700";
-  };
 
   const handleEdit = (material) => {
     setEditMaterial(material);
@@ -120,7 +102,7 @@ const MaterialTable = ({ materials, salles }) => {
               className="border p-2 rounded-md w-full mb-2"
             >
               <option value="">Choisir le type</option>
-              {types.map((type, index) => (
+              {MATERIAL_TYPES.map((type, index) => (
                 <option key={index} value={type}>
                   {type}
                 </option>
@@ -160,9 +142,9 @@ const MaterialTable = ({ materials, salles }) => {
               }
               className="border p-2 rounded-md w-full mb-2"
             >
-              {states.map((state) => (
+              {STATES.map((state) => (
                 <option key={state.id} value={state.id}>
-                  {state.name}
+                  {state.label}
                 </option>
               ))}
             </select>
@@ -219,7 +201,7 @@ const MaterialTable = ({ materials, salles }) => {
               className="border p-2 rounded-md w-full mb-2"
             >
               <option value="">Choisir le type</option>
-              {types.map((type, index) => (
+              {MATERIAL_TYPES.map((type, index) => (
                 <option key={index} value={type}>
                   {type}
                 </option>
@@ -235,9 +217,9 @@ const MaterialTable = ({ materials, salles }) => {
               }
               className="border p-2 rounded-md w-full mb-2"
             >
-              {states.map((state) => (
+              {STATES.map((state) => (
                 <option key={state.id} value={state.id}>
-                  {state.name}
+                  {state.label}
                 </option>
               ))}
             </select>
@@ -268,7 +250,7 @@ const MaterialTable = ({ materials, salles }) => {
             {materials?.map((mat, index) => (
               <tr key={index} className="border-b border-lightGray">
                 <td className="flex justify-start items-center gap-3 p-4">
-                  <img src={images[selectedPic(mat.type)]} className="w-[55px] h-[55px]" alt="material" />
+                  <img src={pictureOf(mat.type)} className="w-[55px] h-[55px]" alt="material" />
                   <p className="font-normal">{mat.materialName}</p>
                 </td>
                 <td className="w-1/5 text-center p-4 font-normal">{mat.model}</td>
@@ -278,10 +260,10 @@ const MaterialTable = ({ materials, salles }) => {
                     <span
                       className="w-2 h-2 rounded-full mt-[1px]"
                       style={{
-                        backgroundColor: selectedColor(mat.State.stateName),
+                        backgroundColor: stateOf(mat.State?.stateName).color,
                       }}
                     />
-                    {mat.State.stateName}
+                    {stateOf(mat.State?.stateName).label}
                   </p>
                 </td>
                 <td className="w-1/5 text-center p-4">

@@ -63,3 +63,20 @@ export const SelectInput = forwardRef(function SelectInput(
     </Field>
   );
 });
+
+/** A text area for React Hook Form, for longer free text. */
+export const TextArea = forwardRef(function TextArea({ id, label, error, rows = 3, ...props }, ref) {
+  return (
+    <Field id={id} label={label} error={error}>
+      <textarea
+        id={id}
+        ref={ref}
+        rows={rows}
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy(id, error)}
+        className={inputClass(error)}
+        {...props}
+      />
+    </Field>
+  );
+});

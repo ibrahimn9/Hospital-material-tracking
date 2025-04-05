@@ -69,6 +69,21 @@ describe("equipment validation", () => {
     await agent.put(`/api/v1/materials/${body.materialID}`).send({ stateID: 2 }).expect(200);
     await agent.put(`/api/v1/materials/${body.materialID}`).send({ type: "Toaster" }).expect(400);
   });
+
+  it("clears the description with null, on create and on update", async () => {
+    const { agent } = await signedIn("admin");
+    const { body } = await agent
+      .post("/api/v1/materials")
+      .send({ ...(await material()), desc: null })
+      .expect(201);
+    await agent.put(`/api/v1/materials/${body.materialID}`).send({ desc: "Écran fissuré" }).expect(200);
+    const res = await agent.put(`/api/v1/materials/${body.materialID}`).send({ desc: null }).expect(200);
+    expect(res.body.desc).toBeNull();
+    await agent
+      .put(`/api/v1/materials/${body.materialID}`)
+      .send({ desc: "x".repeat(256) })
+      .expect(400);
+  });
 });
 
 describe("equipment details", () => {

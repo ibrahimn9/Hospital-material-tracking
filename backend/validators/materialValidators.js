@@ -5,22 +5,31 @@ const { idParam, name, reference } = require("./common");
 /** The kinds of equipment the forms offer. */
 const MATERIAL_TYPES = ["Ordinateur", "Imprimante", "Autre"];
 
-const rules = () => [
+// The fields a new item must have; an update may leave any of them out.
+const required = () => [
   body("type", `Le type doit être l'un de : ${MATERIAL_TYPES.join(", ")}.`).isIn(MATERIAL_TYPES),
   name("materialName", "Le nom du matériel"),
   name("model", "Le modèle"),
-  body("desc", "La description fait 255 caractères au plus.")
-    .optional({ values: "null" })
-    .isString()
-    .isLength({ max: 255 }),
   reference("salleID", "La salle"),
   reference("stateID", "L'état"),
   reference("respID", "Le responsable"),
 ];
 
+// Optional everywhere, and null clears it: kept out of required() so that an
+// update's .optional() does not take away the null.
+const desc = () =>
+  body("desc", "La description fait 255 caractères au plus.")
+    .optional({ values: "null" })
+    .isString()
+    .isLength({ max: 255 });
+
 exports.MATERIAL_TYPES = MATERIAL_TYPES;
-exports.createMaterialValidator = validate(rules());
-exports.updateMaterialValidator = validate([idParam(), ...rules().map((chain) => chain.optional())]);
+exports.createMaterialValidator = validate([...required(), desc()]);
+exports.updateMaterialValidator = validate([
+  idParam(),
+  ...required().map((chain) => chain.optional()),
+  desc(),
+]);
 exports.materialIdValidator = validate([idParam()]);
 
 exports.materialQueryValidator = validate([

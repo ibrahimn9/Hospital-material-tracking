@@ -1,288 +1,119 @@
-import React, { useState, useRef, useEffect } from "react";
-import images from "../constants/images";
-import { MATERIAL_TYPES, STATES, pictureOf, stateOf } from "../constants/materials";
-import { IoSearchOutline } from "react-icons/io5";
-import { RxReset } from "react-icons/rx";
-import { FaChevronLeft, FaChevronRight, FaChevronUp, FaChevronDown } from "react-icons/fa";
-import { useList, useResourceMutations } from "../hooks/useResource";
+import { useState } from "react";
+import { pictureOf, stateOf } from "../constants/materials";
+import { useConfirm } from "../context/ConfirmContext";
+import { useResourceMutations } from "../hooks/useResource";
+import { notify } from "../utils/notify";
+import ListState from "./ListState";
+import MaterialForm from "./MaterialForm";
 
-const MaterialTable = ({ materials, salles }) => {
-  const [editMaterial, setEditMaterial] = useState(null);
-  const [newMaterial, setNewMaterial] = useState({
-    type: "",
-    materialName: "",
-    model: "",
-    desc: "",
-    stateID: 1,
-    respID: 2,
-    salleID: 1,
-  });
+/** A state as a coloured dot and its name. */
+export const StateBadge = ({ name }) => {
+  const state = stateOf(name);
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span aria-hidden="true" className="w-2 h-2 rounded-full" style={{ backgroundColor: state.color }} />
+      {state.label}
+    </span>
+  );
+};
 
-  const editSectionRef = useRef(null);
+/** The equipment of the inventory, with the forms to add, edit and remove. */
+const MaterialTable = ({ query }) => {
+  // null: no form; "new": the add form; a material: its edit form.
+  const [form, setForm] = useState(null);
+  const { remove } = useResourceMutations("materials");
+  const confirm = useConfirm();
 
-  const { create, update, remove } = useResourceMutations("materials");
-
-  const handleEdit = (material) => {
-    setEditMaterial(material);
-    editSectionRef.current.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this material?")) {
-      try {
-        await remove.mutateAsync(id);
-        alert("Material deleted successfully");
-      } catch (error) {
-        alert("Failed to delete material");
-      }
-    }
-  };
-
-  const handleAdd = async () => {
+  const handleDelete = async (material) => {
+    const ok = await confirm({
+      title: `Supprimer « ${material.materialName} » ?`,
+      message: "Ses demandes restent, mais ne seront plus liées à un matériel.",
+    });
+    if (!ok) return;
     try {
-      await create.mutateAsync(newMaterial);
-      setNewMaterial({
-        type: "",
-        materialName: "",
-        model: "",
-        desc: "",
-        stateID: 1,
-        respID: 2,
-        salleID: 1,
-      });
+      await remove.mutateAsync(material.materialID);
+      if (form?.materialID === material.materialID) setForm(null);
+      notify.success("Matériel supprimé.");
     } catch (error) {
-      console.error("Failed to add material", error);
+      notify.error(error);
     }
   };
-
-  const handleUpdate = async () => {
-    try {
-      await update.mutateAsync({ id: editMaterial.materialID, body: editMaterial });
-      alert("Material updated successfully");
-      setEditMaterial(null); // Close the edit form // Trigger a data refresh
-    } catch (error) {
-      alert("Failed to update material");
-    }
-  };
-
-  const [ajouteOpen, setAjouteOpen] = useState(false);
-
-  const { data: users = [] } = useList("comptes");
 
   return (
     <div>
-      {/* Add Material Form */}
-      {!ajouteOpen && (
-        <button onClick={() => setAjouteOpen(true)} className="bg-blue-500 text-white p-2 rounded-md">
-          Ajouter Matériel
+      {form ? (
+        <MaterialForm editing={form === "new" ? null : form} onDone={() => setForm(null)} />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setForm("new")}
+          className="mb-4 px-4 py-2 rounded-md bg-primary text-white"
+        >
+          Ajouter un matériel
         </button>
       )}
-      {ajouteOpen && (
-        <div className="mt-4">
-          <h3 className="text-lg font-semibold">Ajouter un nouveau matériel</h3>
-          <div className="mt-2">
-            <input
-              type="text"
-              placeholder="Nom du matériel"
-              value={newMaterial.materialName}
-              onChange={(e) => setNewMaterial({ ...newMaterial, materialName: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            />
-            <input
-              type="text"
-              placeholder="Modèle"
-              value={newMaterial.model}
-              onChange={(e) => setNewMaterial({ ...newMaterial, model: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            />
-
-            <select
-              value={newMaterial.type}
-              onChange={(e) => setNewMaterial({ ...newMaterial, type: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            >
-              <option value="">Choisir le type</option>
-              {MATERIAL_TYPES.map((type, index) => (
-                <option key={index} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
-            <select
-              value={newMaterial.respID}
-              onChange={(e) => setNewMaterial({ ...newMaterial, respID: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            >
-              <option value="">Choisir le responsable</option>
-              {users.map((user, index) => (
-                <option key={index} value={user.userId}>
-                  {user.username}
-                </option>
-              ))}
-            </select>
-            <select
-              value={newMaterial.salleID}
-              onChange={(e) => setNewMaterial({ ...newMaterial, salleID: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            >
-              <option value="">Choisir la salle</option>
-              {salles.map((salle, index) => (
-                <option key={index} value={salle.salleID}>
-                  {salle.salleName}
-                </option>
-              ))}
-            </select>
-            <select
-              value={newMaterial.stateID}
-              onChange={(e) =>
-                setNewMaterial({
-                  ...newMaterial,
-                  stateID: parseInt(e.target.value),
-                })
-              }
-              className="border p-2 rounded-md w-full mb-2"
-            >
-              {STATES.map((state) => (
-                <option key={state.id} value={state.id}>
-                  {state.label}
-                </option>
-              ))}
-            </select>
-            <button onClick={handleAdd} className="bg-blue-500 text-white p-2 rounded-md">
-              Ajouter
-            </button>
-            <button
-              onClick={() => setAjouteOpen(false)}
-              className="bg-gray-500 text-white p-2 rounded-md ml-2"
-            >
-              Annuler
-            </button>
-          </div>
-        </div>
-      )}
-      {editMaterial && (
-        <div ref={editSectionRef} className="mt-4">
-          <h3 className="text-lg font-semibold">Modifier le matériel</h3>
-          <div className="mt-2">
-            <input
-              type="text"
-              placeholder="Nom du matériel"
-              value={editMaterial.materialName}
-              onChange={(e) =>
-                setEditMaterial({
-                  ...editMaterial,
-                  materialName: e.target.value,
-                })
-              }
-              className="border p-2 rounded-md w-full mb-2"
-            />
-            <input
-              type="text"
-              placeholder="Modèle"
-              value={editMaterial.model}
-              onChange={(e) => setEditMaterial({ ...editMaterial, model: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            />
-            <select
-              value={editMaterial.respID}
-              onChange={(e) => setEditMaterial({ ...editMaterial, respID: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            >
-              <option value="">Choisir le responsable</option>
-              {users.map((user, index) => (
-                <option key={index} value={user.userId}>
-                  {user.username}
-                </option>
-              ))}
-            </select>
-            <select
-              value={editMaterial.type}
-              onChange={(e) => setEditMaterial({ ...editMaterial, type: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            >
-              <option value="">Choisir le type</option>
-              {MATERIAL_TYPES.map((type, index) => (
-                <option key={index} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
-            <select
-              value={editMaterial.stateID}
-              onChange={(e) =>
-                setEditMaterial({
-                  ...editMaterial,
-                  stateID: parseInt(e.target.value),
-                })
-              }
-              className="border p-2 rounded-md w-full mb-2"
-            >
-              {STATES.map((state) => (
-                <option key={state.id} value={state.id}>
-                  {state.label}
-                </option>
-              ))}
-            </select>
-            <button onClick={handleUpdate} className="bg-blue-500 text-white p-2 rounded-md">
-              Modifier
-            </button>
-            <button
-              onClick={() => setEditMaterial(null)}
-              className="bg-gray-500 text-white p-2 rounded-md ml-2"
-            >
-              Annuler
-            </button>
-          </div>
-        </div>
-      )}
-      <div className="overflow-x-auto shadow-md mt-4">
-        <table className="w-full min-w-[700px] table-fixed border-collapse shadow-lg rounded-md overflow-hidden bg-[#fff]">
-          <thead>
-            <tr className="border-b border-lightGray">
-              <th className="w-1/5 p-2 font-medium">Matériel</th>
-              <th className="w-1/5 p-2 font-medium">Modèle</th>
-              <th className="w-1/5 p-2 font-medium">Type</th>
-              <th className="w-1/5 p-2 font-medium">État</th>
-              <th className="w-1/5 p-2 font-medium">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {materials?.map((mat, index) => (
-              <tr key={index} className="border-b border-lightGray">
-                <td className="flex justify-start items-center gap-3 p-4">
-                  <img src={pictureOf(mat.type)} className="w-[55px] h-[55px]" alt="material" />
-                  <p className="font-normal">{mat.materialName}</p>
-                </td>
-                <td className="w-1/5 text-center p-4 font-normal">{mat.model}</td>
-                <td className="w-1/5 text-center p-4 font-normal">{mat.type}</td>
-                <td className="w-1/5 text-center p-4">
-                  <p className="font-normal flex items-center gap-2 justify-center">
-                    <span
-                      className="w-2 h-2 rounded-full mt-[1px]"
-                      style={{
-                        backgroundColor: stateOf(mat.State?.stateName).color,
-                      }}
-                    />
-                    {stateOf(mat.State?.stateName).label}
-                  </p>
-                </td>
-                <td className="w-1/5 text-center p-4">
-                  <div className="w-full flex justify-center">
-                    <div className="border border-darkGray rounded-lg flex gap-2 items-center justify-center w-[70px] h-[28px] text-center">
-                      <button onClick={() => handleEdit(mat)}>
-                        <img src={images.edit} className="w-[16px] aspect-square" alt="edit-btn" />
+      <div className="overflow-x-auto bg-white rounded-lg shadow-md">
+        <ListState query={query} empty="Aucun matériel ne correspond.">
+          <table className="w-full min-w-[700px] border-collapse">
+            <caption className="sr-only">Inventaire du matériel</caption>
+            <thead>
+              <tr className="border-b border-lightGray text-left">
+                <th scope="col" className="p-3 font-medium">
+                  Matériel
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  Modèle
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  Type
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  État
+                </th>
+                <th scope="col" className="p-3 font-medium text-right">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {query.data?.map((material) => (
+                <tr key={material.materialID} className="border-b border-lightGray last:border-0">
+                  <td className="p-3">
+                    <div className="flex items-center gap-3">
+                      <img src={pictureOf(material.type)} className="w-12 h-12 object-contain" alt="" />
+                      <span>{material.materialName}</span>
+                    </div>
+                  </td>
+                  <td className="p-3">{material.model}</td>
+                  <td className="p-3">{material.type}</td>
+                  <td className="p-3">
+                    <StateBadge name={material.State?.stateName} />
+                  </td>
+                  <td className="p-3">
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setForm(material)}
+                        className="px-3 py-1 rounded-md border border-gray-300 hover:bg-gray-50"
+                        aria-label={`Modifier ${material.materialName}`}
+                      >
+                        Modifier
                       </button>
-                      <div className="bg-[#D5D5D5] h-[28px] w-[1px]" />
-                      <button onClick={() => handleDelete(mat.materialID)}>
-                        <img src={images.deletebtn} className="w-[16px] aspect-square" alt="delete-btn" />
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(material)}
+                        className="px-3 py-1 rounded-md border border-red-300 text-red-700 hover:bg-red-50"
+                        aria-label={`Supprimer ${material.materialName}`}
+                      >
+                        Supprimer
                       </button>
                     </div>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </ListState>
       </div>
     </div>
   );

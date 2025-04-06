@@ -12,6 +12,9 @@ const getAll = async (params) => {
   return { ...res, data: res.data.data, meta: res.data.meta };
 };
 
+/** One page of the equipment matching the filters: { data, meta: { page, pageSize, total, pages } }. */
+const getPage = async (params) => (await api.get(baseUrl, { params })).data;
+
 const getOneById = async (id) => {
   return await api.get(`${baseUrl}/${id}`);
 };
@@ -27,6 +30,7 @@ const deleteOne = async (id) => {
 export default {
   createOne,
   getAll,
+  getPage,
   getOneById,
   updateOne,
   deleteOne,

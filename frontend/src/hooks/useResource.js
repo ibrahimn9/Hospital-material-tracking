@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import resources from "../services";
 
 // Changes to these resources also change the figures of the dashboard.
@@ -16,6 +16,19 @@ export const useList = (resource, params, options) =>
     queryKey: [resource, "list", params ?? {}],
     queryFn: async () => (await resources[resource].getAll(params)).data,
     ...options,
+  });
+
+/**
+ * One page of a paged resource, as { data, meta }. The page shown stays on
+ * screen while the next one loads, so the table does not blink.
+ * @param {keyof typeof resources} resource
+ * @param {object} params filters and page
+ */
+export const usePage = (resource, params) =>
+  useQuery({
+    queryKey: [resource, "page", params],
+    queryFn: () => resources[resource].getPage(params),
+    placeholderData: keepPreviousData,
   });
 
 /**

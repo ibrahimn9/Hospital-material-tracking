@@ -6,3 +6,5 @@ export { default as UserTable } from "./UserTable";
 export { default as MaterialItem } from "./MaterialItem";
 export { default as UserDemandeTable } from "./UserDemandeTable";
 export { default as ListState } from "./ListState";
+export { default as MaterialFilters } from "./MaterialFilters";
+export { default as Pagination } from "./Pagination";

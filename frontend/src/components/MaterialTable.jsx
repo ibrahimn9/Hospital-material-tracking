@@ -17,12 +17,16 @@ export const StateBadge = ({ name }) => {
   );
 };
 
-/** The equipment of the inventory, with the forms to add, edit and remove. */
+/**
+ * The equipment of the inventory, with the forms to add, edit and remove.
+ * `query` holds a list, or a page of it as { data, meta }.
+ */
 const MaterialTable = ({ query }) => {
   // null: no form; "new": the add form; a material: its edit form.
   const [form, setForm] = useState(null);
   const { remove } = useResourceMutations("materials");
   const confirm = useConfirm();
+  const rows = Array.isArray(query.data) ? query.data : (query.data?.data ?? []);
 
   const handleDelete = async (material) => {
     const ok = await confirm({
@@ -76,7 +80,7 @@ const MaterialTable = ({ query }) => {
               </tr>
             </thead>
             <tbody>
-              {query.data?.map((material) => (
+              {rows.map((material) => (
                 <tr key={material.materialID} className="border-b border-lightGray last:border-0">
                   <td className="p-3">
                     <div className="flex items-center gap-3">

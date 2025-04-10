@@ -2,6 +2,7 @@ import { useState } from "react";
 import { pictureOf, stateOf } from "../constants/materials";
 import { useConfirm } from "../context/ConfirmContext";
 import { useResourceMutations } from "../hooks/useResource";
+import { locationOf } from "../utils/location";
 import { notify } from "../utils/notify";
 import ListState from "./ListState";
 import MaterialForm from "./MaterialForm";
@@ -10,10 +11,21 @@ import MaterialForm from "./MaterialForm";
 export const StateBadge = ({ name }) => {
   const state = stateOf(name);
   return (
-    <span className="inline-flex items-center gap-2">
+    <span className="inline-flex items-center gap-2 whitespace-nowrap">
       <span aria-hidden="true" className="w-2 h-2 rounded-full" style={{ backgroundColor: state.color }} />
       {state.label}
     </span>
+  );
+};
+
+/** The room of an item, and the structure, service and office above it. */
+const Location = ({ material }) => {
+  const { room, path } = locationOf(material);
+  return (
+    <>
+      <p>{room}</p>
+      <p className="text-sm text-gray-500">{path}</p>
+    </>
   );
 };
 
@@ -58,7 +70,7 @@ const MaterialTable = ({ query }) => {
       )}
       <div className="overflow-x-auto bg-white rounded-lg shadow-md">
         <ListState query={query} empty="Aucun matériel ne correspond.">
-          <table className="w-full min-w-[700px] border-collapse">
+          <table className="w-full min-w-[900px] border-collapse">
             <caption className="sr-only">Inventaire du matériel</caption>
             <thead>
               <tr className="border-b border-lightGray text-left">
@@ -66,7 +78,7 @@ const MaterialTable = ({ query }) => {
                   Matériel
                 </th>
                 <th scope="col" className="p-3 font-medium">
-                  Modèle
+                  Emplacement
                 </th>
                 <th scope="col" className="p-3 font-medium">
                   Type
@@ -85,10 +97,15 @@ const MaterialTable = ({ query }) => {
                   <td className="p-3">
                     <div className="flex items-center gap-3">
                       <img src={pictureOf(material.type)} className="w-12 h-12 object-contain" alt="" />
-                      <span>{material.materialName}</span>
+                      <div>
+                        <p className="whitespace-nowrap">{material.materialName}</p>
+                        <p className="text-sm text-gray-500">{material.model}</p>
+                      </div>
                     </div>
                   </td>
-                  <td className="p-3">{material.model}</td>
+                  <td className="p-3">
+                    <Location material={material} />
+                  </td>
                   <td className="p-3">{material.type}</td>
                   <td className="p-3">
                     <StateBadge name={material.State?.stateName} />

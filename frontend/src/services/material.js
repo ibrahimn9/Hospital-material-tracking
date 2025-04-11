@@ -19,6 +19,9 @@ const getOneById = async (id) => {
   return await api.get(`${baseUrl}/${id}`);
 };
 
+/** The requests filed about an item, latest first, with technician and report (staff only). */
+const getHistory = async (id) => (await api.get(`${baseUrl}/${id}/history`)).data;
+
 const updateOne = async (id, body) => {
   return await api.put(`${baseUrl}/${id}`, body);
 };
@@ -32,6 +35,7 @@ export default {
   getAll,
   getPage,
   getOneById,
+  getHistory,
   updateOne,
   deleteOne,
 };

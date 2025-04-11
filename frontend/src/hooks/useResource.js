@@ -32,6 +32,24 @@ export const usePage = (resource, params) =>
   });
 
 /**
+ * One item of a resource, cached under [resource, "one", id].
+ * @param {keyof typeof resources} resource
+ * @param {number | string} id
+ */
+export const useOne = (resource, id) =>
+  useQuery({
+    queryKey: [resource, "one", String(id)],
+    queryFn: async () => (await resources[resource].getOneById(id)).data,
+  });
+
+/** The repair history of a piece of equipment: its requests, latest first. */
+export const useMaterialHistory = (id) =>
+  useQuery({
+    queryKey: ["materials", "history", String(id)],
+    queryFn: () => resources.materials.getHistory(id),
+  });
+
+/**
  * Create, update and remove for a resource; each refreshes the lists of the
  * resource (and the dashboard) once the API has answered.
  * @param {keyof typeof resources} resource

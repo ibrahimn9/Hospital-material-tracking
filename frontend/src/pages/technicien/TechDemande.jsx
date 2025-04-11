@@ -5,6 +5,7 @@ import { useDemandeActions, useList } from "../../hooks/useResource";
 import jsPDF from "jspdf";
 import images from "../../constants/images";
 import { STATUS_LABELS } from "../../constants/demandes";
+import { formatDate } from "../../utils/dates";
 
 const STATUS_ORDER = ["en_attente", "en_cours", "terminee", "rejetee"];
 
@@ -155,11 +156,7 @@ const TechDemande = () => {
                       handleGeneratePDF(
                         auteur ? `${auteur.nom} ${auteur.prenom}` : rapport.Compte?.username,
                         rapport.context,
-                        new Date(rapport.date).toLocaleDateString("fr-FR", {
-                          day: "2-digit",
-                          month: "2-digit",
-                          year: "numeric",
-                        }),
+                        formatDate(rapport.date),
                       )
                     }
                     className="bg-lightGray text-white p-2 rounded-md w-full"

@@ -4,6 +4,7 @@ import { useList, useResourceMutations } from "../hooks/useResource";
 import images from "../constants/images";
 import jsPDF from "jspdf";
 import { STATUS_LABELS } from "../constants/demandes";
+import { formatDate } from "../utils/dates";
 
 const UserDemandeTable = ({ demandes }) => {
   const { userData } = useStateContext();
@@ -156,13 +157,7 @@ const UserDemandeTable = ({ demandes }) => {
               >
                 <td className="w-1/6 text-center p-4 font-normal ">{demande?.id}</td>
                 <td className="w-1/6 text-center p-4 font-normal">{demande.type}</td>
-                <td className="w-1/6 text-center p-4 font-normal">
-                  {new Date(demande.date).toLocaleDateString("fr-FR", {
-                    day: "2-digit",
-                    month: "2-digit",
-                    year: "numeric",
-                  })}
-                </td>
+                <td className="w-1/6 text-center p-4 font-normal">{formatDate(demande.date)}</td>
                 <td className="w-1/6 text-center p-4 font-normal">{STATUS_LABELS[demande.status]}</td>
                 <td className="w-1/6 text-center p-4">
                   {rapports.find((rapp) => rapp.idDemande === demande.id) ? (
@@ -173,13 +168,7 @@ const UserDemandeTable = ({ demandes }) => {
                             rapports.find((rapp) => rapp.idDemande === demande?.id).Compte.Personne.prenom
                           }`,
                           rapports.find((rapp) => rapp.idDemande === demande?.id).context,
-                          new Date(
-                            rapports.find((rapp) => rapp.idDemande === demande.id).date,
-                          ).toLocaleDateString("fr-FR", {
-                            day: "2-digit",
-                            month: "2-digit",
-                            year: "numeric",
-                          }),
+                          formatDate(rapports.find((rapp) => rapp.idDemande === demande.id).date),
                         )
                       }
                       className="px-2 py-1 bg-blue-500 text-white rounded-md"

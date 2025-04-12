@@ -5,6 +5,7 @@ import { Authentication } from "./pages";
 import AppLayout from "./layouts/AppLayout";
 import RequireRole from "./components/RequireRole";
 import NotFound from "./pages/NotFound";
+import MaterialDetail from "./pages/MaterialDetail";
 import AdminHome from "./pages/admin/Home";
 import { MaterialManagment, UserManagment, Structure } from "./pages/admin";
 import UserHome from "./pages/utilisateur/Home";
@@ -42,6 +43,7 @@ const App = () => {
         >
           <Route index element={<AdminHome />} />
           <Route path="material-management" element={<MaterialManagment />} />
+          <Route path="material-management/:id" element={<MaterialDetail />} />
           <Route path="user-management" element={<UserManagment />} />
           <Route path="room-department-management" element={<Structure />} />
         </Route>
@@ -69,6 +71,7 @@ const App = () => {
         >
           <Route index element={<TechHome />} />
           <Route path="materials" element={<UserMaterial />} />
+          <Route path="materials/:id" element={<MaterialDetail />} />
           <Route path="demandes" element={<TechDemande />} />
         </Route>
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { pictureOf, stateOf } from "../constants/materials";
 import { useConfirm } from "../context/ConfirmContext";
 import { useResourceMutations } from "../hooks/useResource";
@@ -98,7 +99,12 @@ const MaterialTable = ({ query }) => {
                     <div className="flex items-center gap-3">
                       <img src={pictureOf(material.type)} className="w-12 h-12 object-contain" alt="" />
                       <div>
-                        <p className="whitespace-nowrap">{material.materialName}</p>
+                        <Link
+                          to={String(material.materialID)}
+                          className="whitespace-nowrap text-primary hover:underline"
+                        >
+                          {material.materialName}
+                        </Link>
                         <p className="text-sm text-gray-500">{material.model}</p>
                       </div>
                     </div>

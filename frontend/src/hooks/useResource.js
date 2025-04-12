@@ -70,13 +70,13 @@ export const useResourceMutations = (resource) => {
 
 /**
  * The workflow steps of a request: take, reject (with a remark) and close
- * (with the report). Each refreshes the requests, the reports and the
- * dashboard.
+ * (with the report). Each refreshes the requests, the reports, the history
+ * of the equipment and the dashboard.
  */
 export const useDemandeActions = () => {
   const queryClient = useQueryClient();
   const onSuccess = () => {
-    for (const key of ["demandes", "rapports", "dashboard"])
+    for (const key of ["demandes", "rapports", "materials", "dashboard"])
       queryClient.invalidateQueries({ queryKey: [key] });
   };
   const { demandes } = resources;

@@ -29,7 +29,15 @@ app.set("trust proxy", config.trustProxy);
 app.use(requestLogger);
 // Security headers: no MIME sniffing, no framing, a strict referrer policy…
 app.use(helmet());
-app.use(cors({ origin: config.corsOrigins, credentials: true }));
+// The web app reads the file name of a download (Content-Disposition) and
+// the request id to quote in a bug report (X-Request-Id).
+app.use(
+  cors({
+    origin: config.corsOrigins,
+    credentials: true,
+    exposedHeaders: ["Content-Disposition", "X-Request-Id"],
+  }),
+);
 
 app.use(express.json({ limit: "20kb" }));
 app.use(cookieParser());

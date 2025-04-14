@@ -13,6 +13,12 @@ describe("CORS", () => {
     expect(res.headers["access-control-allow-credentials"]).toBe("true");
   });
 
+  it("lets the web app read the name of a download and the request id", async () => {
+    const res = await request(app).get("/api/v1/health").set("Origin", "http://localhost:5173");
+    const exposed = res.headers["access-control-expose-headers"].split(",").map((h) => h.trim());
+    expect(exposed).toEqual(expect.arrayContaining(["Content-Disposition", "X-Request-Id"]));
+  });
+
   it("does not allow other origins", async () => {
     const res = await request(app)
       .options("/api/v1/auth/login")

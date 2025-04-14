@@ -15,6 +15,12 @@ const getAll = async (params) => {
 /** One page of the equipment matching the filters: { data, meta: { page, pageSize, total, pages } }. */
 const getPage = async (params) => (await api.get(baseUrl, { params })).data;
 
+/** The whole inventory matching the filters, as a CSV file: { blob, headers } (staff only). */
+const exportCsv = async (params) => {
+  const res = await api.get(`${baseUrl}/export`, { params, responseType: "blob" });
+  return { blob: res.data, headers: res.headers };
+};
+
 const getOneById = async (id) => {
   return await api.get(`${baseUrl}/${id}`);
 };
@@ -34,6 +40,7 @@ export default {
   createOne,
   getAll,
   getPage,
+  exportCsv,
   getOneById,
   getHistory,
   updateOne,

@@ -72,12 +72,13 @@ const PLACE_FILTERS = {
   structureID: "$Salle.Bureau.Service.structureID$",
 };
 
-/** The conditions of a list query: state, type, place and text. */
+/** The conditions of a list query: state, type, account in charge, place and text. */
 const filtersOf = (query) => {
   /** @type {import("sequelize").WhereOptions & Record<string | symbol, unknown>} */
   const where = {};
   if (query.stateID !== undefined) where.stateID = query.stateID;
   if (query.type !== undefined) where.type = query.type;
+  if (query.respID !== undefined) where.respID = query.respID;
   for (const [param, column] of Object.entries(PLACE_FILTERS)) {
     if (query[param] !== undefined) where[column] = query[param];
   }

@@ -33,7 +33,7 @@ exports.updateMaterialValidator = validate([
 exports.materialIdValidator = validate([idParam()]);
 
 exports.materialQueryValidator = validate([
-  ...["stateID", "salleID", "bureauID", "servID", "structureID"].map((field) =>
+  ...["stateID", "respID", "salleID", "bureauID", "servID", "structureID"].map((field) =>
     query(field, `Le filtre ${field} doit être un identifiant.`).optional().isInt({ min: 1 }).toInt(),
   ),
   query("type", `Le type doit être l'un de : ${MATERIAL_TYPES.join(", ")}.`)

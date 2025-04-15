@@ -153,6 +153,20 @@ describe("equipment filters", () => {
     expect(await names({ bureauID, q: "_" })).toEqual([]);
   });
 
+  it("filters by the account in charge", async () => {
+    const { userId } = (await createAccount("utilisateur")).compte;
+    await Material.create({
+      type: "Autre",
+      materialName: "Onduleur",
+      model: "APC",
+      stateID: 1,
+      respID: userId,
+      salleID: room.salleID,
+    });
+    expect(await names({ respID: userId })).toEqual(["Onduleur"]);
+    await agent.get("/api/v1/materials").query({ respID: "moi" }).expect(400);
+  });
+
   it("refuses a filter that is not valid", async () => {
     const res = await agent.get("/api/v1/materials").query({ stateID: "actif", type: "Fax" }).expect(400);
     expect(res.body.message).toContain("stateID");

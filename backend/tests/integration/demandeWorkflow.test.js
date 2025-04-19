@@ -159,6 +159,27 @@ describe("the equipment of a request", () => {
     expect(list[0]).toMatchObject({ id: body.id, Material: { materialID: material.materialID } });
   });
 
+  it("lists each request with its author, technician and report", async () => {
+    const { demande, author } = await filed();
+    const tech = await signedIn("technicien");
+    await tech.agent.post(`/api/v1/demandes/${demande.id}/take`).expect(200);
+    await tech.agent
+      .post(`/api/v1/demandes/${demande.id}/close`)
+      .send({ context: "Barrette mémoire changée" })
+      .expect(200);
+
+    const { body: list } = await author.agent.get("/api/v1/demandes").expect(200);
+    const item = list.find((d) => d.id === demande.id);
+    expect(item.Compte).toMatchObject({ userId: author.compte.userId, Personne: { nom: "Test" } });
+    expect(item.technicien).toMatchObject({ userId: tech.compte.userId, Personne: { nom: "Test" } });
+    expect(item.Rapport).toMatchObject({
+      context: "Barrette mémoire changée",
+      Compte: { userId: tech.compte.userId },
+    });
+    expect(item.Compte).not.toHaveProperty("password");
+    expect(item.technicien).not.toHaveProperty("password");
+  });
+
   it("refuses equipment that does not exist", async () => {
     const author = await signedIn("utilisateur");
     await author.agent.post("/api/v1/demandes").send({ type: "Autre", materialID: 999999 }).expect(400);

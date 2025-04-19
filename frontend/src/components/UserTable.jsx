@@ -1,168 +1,115 @@
-import React, { useState, useRef } from "react";
-import images from "../constants/images";
+import { useState } from "react";
+import { roleLabel } from "../constants/accounts";
+import { useConfirm } from "../context/ConfirmContext";
+import { useStateContext } from "../context/StateContext";
 import { useResourceMutations } from "../hooks/useResource";
+import { formatDate } from "../utils/dates";
+import { notify } from "../utils/notify";
+import { fullName } from "../utils/people";
+import AccountForm from "./AccountForm";
+import ListState from "./ListState";
 
-const UserTable = ({ users }) => {
-  const [editUser, setEditUser] = useState(null);
-  const [newUser, setNewUser] = useState({
-    nom: "",
-    prenom: "",
-    date_naissance: "",
-    username: "",
-    password: "",
-    typeName: "utilisateur", // Default type
-  });
+/** The accounts, with the forms to create, edit and remove them. */
+const UserTable = ({ query }) => {
+  // null: no form; "new": the create form; an account: its edit form.
+  const [form, setForm] = useState(null);
+  const { remove } = useResourceMutations("comptes");
+  const { userData } = useStateContext();
+  const confirm = useConfirm();
 
-  const types = ["admin", "technicien", "utilisateur"];
-
-  const editSectionRef = useRef(null);
-  const { create, update, remove } = useResourceMutations("comptes");
-
-  const handleEdit = (user) => {
-    setEditUser(user);
-    editSectionRef.current.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleDelete = async (id) => {
-    if (window.confirm("Êtes-vous sûr de vouloir supprimer cet utilisateur ?")) {
-      try {
-        await remove.mutateAsync(id);
-        alert("Utilisateur supprimé avec succès");
-      } catch (error) {
-        alert("Échec de la suppression de l'utilisateur");
-      }
-    }
-  };
-
-  const handleAdd = async () => {
+  const handleDelete = async (compte) => {
+    const ok = await confirm({
+      title: `Supprimer le compte « ${compte.username} » ?`,
+      message:
+        "La personne ne pourra plus se connecter. Le matériel dont elle a la charge bloque la suppression.",
+    });
+    if (!ok) return;
     try {
-      await create.mutateAsync(newUser);
-      setNewUser({
-        nom: "",
-        prenom: "",
-        date_naissance: "",
-        username: "",
-        password: "",
-        typeName: "utilisateur",
-      });
+      await remove.mutateAsync(compte.userId);
+      if (form?.userId === compte.userId) setForm(null);
+      notify.success("Compte supprimé.");
     } catch (error) {
-      console.error("Échec de l'ajout de l'utilisateur", error);
+      notify.error(error);
     }
   };
-
-  const handleUpdate = async () => {
-    try {
-      await update.mutateAsync({ id: editUser.userId, body: editUser });
-      alert("Utilisateur mis à jour avec succès");
-      setEditUser(null); // Close the edit form // Trigger a data refresh
-    } catch (error) {
-      alert("Échec de la mise à jour de l'utilisateur");
-    }
-  };
-
-  const [ajouteOpen, setAjouteOpen] = useState(false);
 
   return (
     <div>
-      {/* Add User Form */}
-      {!ajouteOpen && (
-        <button onClick={() => setAjouteOpen(true)} className="bg-blue-500 text-white p-2 rounded-md">
-          Ajouter Utilisateur
+      {form ? (
+        <AccountForm editing={form === "new" ? null : form} onDone={() => setForm(null)} />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setForm("new")}
+          className="mb-4 px-4 py-2 rounded-md bg-primary text-white"
+        >
+          Créer un compte
         </button>
       )}
-      {ajouteOpen && (
-        <div className="mt-4">
-          <h3 className="text-lg font-semibold">Ajouter un nouvel utilisateur</h3>
-          <div className="mt-2">
-            <input
-              type="text"
-              placeholder="Nom"
-              value={newUser.nom}
-              onChange={(e) => setNewUser({ ...newUser, nom: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            />
-            <input
-              type="text"
-              placeholder="Prénom"
-              value={newUser.prenom}
-              onChange={(e) => setNewUser({ ...newUser, prenom: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            />
-            <input
-              type="date"
-              value={newUser.date_naissance}
-              onChange={(e) => setNewUser({ ...newUser, date_naissance: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            />
-            <input
-              type="text"
-              placeholder="Nom d'utilisateur"
-              value={newUser.username}
-              onChange={(e) => setNewUser({ ...newUser, username: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            />
-            <input
-              type="password"
-              placeholder="Mot de passe"
-              value={newUser.password}
-              onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            />
-            <select
-              value={newUser.typeName}
-              onChange={(e) => setNewUser({ ...newUser, typeName: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            >
-              {types.map((type, index) => (
-                <option key={index} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
-            <button onClick={handleAdd} className="bg-blue-500 text-white p-2 rounded-md">
-              Ajouter
-            </button>
-            <button
-              onClick={() => setAjouteOpen(false)}
-              className="bg-gray-500 text-white p-2 rounded-md ml-2"
-            >
-              Annuler
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className="overflow-x-auto shadow-md mt-4">
-        <table className="w-full min-w-[700px] table-fixed border-collapse shadow-lg rounded-md overflow-hidden bg-[#fff]">
-          <thead>
-            <tr className="border-b border-lightGray">
-              <th className="w-1/5 p-2 font-medium">Username</th>
-              <th className="w-1/5 p-2 font-medium">Nom</th>
-              <th className="w-1/5 p-2 font-medium">Prenom</th>
-              <th className="w-1/5 p-2 font-medium">Date naissance</th>
-              <th className="w-1/5 p-2 font-medium">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users?.map((user, index) => (
-              <tr key={index} className="border-b border-lightGray">
-                <td className="w-1/5 text-center p-4 font-normal">{user.username}</td>
-                <td className="w-1/5 text-center p-4 font-normal">{user.Personne.nom}</td>
-                <td className="w-1/5 text-center p-4 font-normal">{user.Personne.prenom}</td>
-                <td className="w-1/5 text-center p-4 font-normal">{user.Personne.date_naissance}</td>
-                <td className="w-1/5 text-center p-2">
-                  <div className="w-full flex justify-center">
-                    <div className="border border-darkGray rounded-lg flex gap-2 items-center justify-center w-[30px] h-[28px] text-center">
-                      <button onClick={() => handleDelete(user.userId)}>
-                        <img src={images.deletebtn} className="w-[16px] aspect-square" alt="delete-btn" />
-                      </button>
-                    </div>
-                  </div>
-                </td>
+      <div className="overflow-x-auto bg-white rounded-lg shadow-md">
+        <ListState query={query} empty="Aucun compte pour le moment.">
+          <table className="w-full min-w-[700px] border-collapse">
+            <caption className="sr-only">Comptes</caption>
+            <thead>
+              <tr className="border-b border-lightGray text-left">
+                <th scope="col" className="p-3 font-medium">
+                  Nom
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  Nom d&apos;utilisateur
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  Rôle
+                </th>
+                <th scope="col" className="p-3 font-medium">
+                  Date de naissance
+                </th>
+                <th scope="col" className="p-3 font-medium text-right">
+                  Actions
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {query.data?.map((compte) => {
+                const isSelf = compte.userId === userData?.id;
+                return (
+                  <tr key={compte.userId} className="border-b border-lightGray last:border-0">
+                    <td className="p-3">
+                      {fullName(compte)}
+                      {isSelf && <span className="ml-2 text-sm text-gray-500">(vous)</span>}
+                    </td>
+                    <td className="p-3">{compte.username}</td>
+                    <td className="p-3">{roleLabel(compte.Type?.TypeName)}</td>
+                    <td className="p-3">{formatDate(compte.Personne?.date_naissance)}</td>
+                    <td className="p-3">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setForm(compte)}
+                          className="px-3 py-1 rounded-md border border-gray-300 hover:bg-gray-50"
+                          aria-label={`Modifier ${compte.username}`}
+                        >
+                          Modifier
+                        </button>
+                        {/* The API refuses it too: nobody deletes their own account. */}
+                        {!isSelf && (
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(compte)}
+                            className="px-3 py-1 rounded-md border border-red-300 text-red-700 hover:bg-red-50"
+                            aria-label={`Supprimer ${compte.username}`}
+                          >
+                            Supprimer
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </ListState>
       </div>
     </div>
   );

@@ -64,6 +64,20 @@ describe("/api/v1/demandes", () => {
     await admin.agent.delete(`/api/v1/demandes/${second.id}`).expect(204);
   });
 
+  it("lets the author withdraw a request only while it waits", async () => {
+    const author = await signedIn("utilisateur");
+    const tech = await signedIn("technicien");
+    const admin = await signedIn("admin");
+    const { body } = await author.agent
+      .post("/api/v1/demandes")
+      .send({ type: "Autre", desc: "Souris" })
+      .expect(201);
+    await tech.agent.post(`/api/v1/demandes/${body.id}/take`).expect(200);
+    const res = await author.agent.delete(`/api/v1/demandes/${body.id}`).expect(409);
+    expect(res.body.message).toMatch(/ne peut plus être retirée/);
+    await admin.agent.delete(`/api/v1/demandes/${body.id}`).expect(204);
+  });
+
   it("keeps editing a request to technicians and administrators", async () => {
     const author = await signedIn("utilisateur");
     const { body } = await author.agent

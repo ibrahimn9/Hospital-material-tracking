@@ -76,9 +76,14 @@ exports.updateDemande = catchAsync(async (req, res) => {
 
 exports.deleteDemande = catchAsync(async (req, res) => {
   const demande = await findVisible(req.user, req.params.id);
-  // Its author withdraws a request; an administrator may remove any.
-  if (req.user.Type?.TypeName !== "admin" && demande.idCompte !== req.user.userId) {
-    throw new ApiError("Seul l'auteur ou un administrateur peut supprimer cette demande.", 403);
+  // Its author withdraws a request while it waits; an administrator may remove any.
+  if (req.user.Type?.TypeName !== "admin") {
+    if (demande.idCompte !== req.user.userId) {
+      throw new ApiError("Seul l'auteur ou un administrateur peut supprimer cette demande.", 403);
+    }
+    if (demande.status !== "en_attente") {
+      throw new ApiError("Une demande prise en charge ne peut plus être retirée.", 409);
+    }
   }
   await demande.destroy();
   res.status(204).send();

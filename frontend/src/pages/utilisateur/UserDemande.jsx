@@ -4,8 +4,7 @@ import { BarChart, MaterialStats, UserDemandeTable } from "../../components";
 import { useStateContext } from "../../context/StateContext";
 
 import { useList } from "../../hooks/useResource";
-
-const STATUS_ORDER = ["en_attente", "en_cours", "terminee", "rejetee"];
+import { STATUS_ORDER } from "../../constants/demandes";
 
 const UserDemande = () => {
   const { userData } = useStateContext();

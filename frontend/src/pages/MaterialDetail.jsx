@@ -1,19 +1,12 @@
 import { Link, useParams } from "react-router-dom";
 import { StateBadge } from "../components/MaterialTable";
-import { STATUS_LABELS } from "../constants/demandes";
+import StatusBadge from "../components/StatusBadge";
 import { pictureOf } from "../constants/materials";
 import { useMaterialHistory, useOne } from "../hooks/useResource";
 import { formatDate, formatDateTime } from "../utils/dates";
 import { locationOf } from "../utils/location";
 import { errorMessage } from "../utils/notify";
 import { fullName } from "../utils/people";
-
-const STATUS_STYLES = {
-  en_attente: "bg-yellow-100 text-yellow-800",
-  en_cours: "bg-blue-100 text-blue-800",
-  terminee: "bg-green-100 text-green-800",
-  rejetee: "bg-gray-200 text-gray-700",
-};
 
 const Detail = ({ label, children }) => (
   <div>
@@ -27,9 +20,7 @@ const HistoryEntry = ({ demande }) => (
   <li className="border-l-2 border-primary/40 pl-4 pb-6 last:pb-0">
     <div className="flex flex-wrap items-center gap-2">
       <span className="font-medium">{demande.type}</span>
-      <span className={`px-2 py-0.5 rounded-full text-xs ${STATUS_STYLES[demande.status] ?? ""}`}>
-        {STATUS_LABELS[demande.status] ?? demande.status}
-      </span>
+      <StatusBadge status={demande.status} />
       <span className="text-sm text-gray-500">déposée le {formatDate(demande.date)}</span>
     </div>
     {demande.desc && <p className="mt-1 text-gray-700">{demande.desc}</p>}

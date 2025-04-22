@@ -4,10 +4,8 @@ import { useStateContext } from "../../context/StateContext";
 import { useDemandeActions, useList } from "../../hooks/useResource";
 import jsPDF from "jspdf";
 import images from "../../constants/images";
-import { STATUS_LABELS } from "../../constants/demandes";
+import { STATUS_LABELS, STATUS_ORDER } from "../../constants/demandes";
 import { formatDate } from "../../utils/dates";
-
-const STATUS_ORDER = ["en_attente", "en_cours", "terminee", "rejetee"];
 
 const TechDemande = () => {
   const { userData } = useStateContext();

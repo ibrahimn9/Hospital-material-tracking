@@ -1,22 +1,14 @@
-import React, { useEffect, useState, useRef } from "react";
-import { BarChart, MaterialStats, UserDemandeTable } from "../../components";
-
-import { useStateContext } from "../../context/StateContext";
-
+import { UserDemandeTable } from "../../components";
 import { useList } from "../../hooks/useResource";
-import { STATUS_ORDER } from "../../constants/demandes";
 
+// The API sends a user their own requests only.
 const UserDemande = () => {
-  const { userData } = useStateContext();
-
-  const { data = [] } = useList("demandes");
-  // Open requests first, then the closed ones.
-  const demandes = [...data].sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
+  const query = useList("demandes");
 
   return (
     <div className="p-4">
-      <h1 className="text-2xl font-bold text-primary mb-8">Gestion de demandes</h1>
-      <UserDemandeTable demandes={demandes?.filter((demande) => demande.idCompte == userData?.id)} />
+      <h1 className="text-2xl font-bold text-primary mb-8">Mes demandes</h1>
+      <UserDemandeTable query={query} />
     </div>
   );
 };

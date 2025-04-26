@@ -1,201 +1,121 @@
-import React, { useState, useEffect } from "react";
-import { useStateContext } from "../context/StateContext";
-import { useList, useResourceMutations } from "../hooks/useResource";
-import images from "../constants/images";
-import jsPDF from "jspdf";
-import { STATUS_LABELS } from "../constants/demandes";
+import { useState } from "react";
+import { STATUS_ORDER } from "../constants/demandes";
+import { useConfirm } from "../context/ConfirmContext";
+import { useResourceMutations } from "../hooks/useResource";
 import { formatDate } from "../utils/dates";
+import { notify } from "../utils/notify";
+import { fullName } from "../utils/people";
+import { downloadReportPdf } from "../utils/reportPdf";
+import ListState from "./ListState";
+import RequestForm from "./RequestForm";
+import StatusBadge from "./StatusBadge";
 
-const UserDemandeTable = ({ demandes }) => {
-  const { userData } = useStateContext();
-  const [newDemande, setNewDemande] = useState({
-    type: "",
-    desc: "",
-    idCompte: "",
-  });
-
-  const types = ["Ordinateur", "Imprimante", "Autre"];
-
-  const { create, update, remove } = useResourceMutations("demandes");
-
-  const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this demande?")) {
-      try {
-        await remove.mutateAsync(id);
-        alert("Demande deleted successfully");
-      } catch (error) {
-        alert("Failed to delete demande");
-      }
-    }
-  };
-
-  useEffect(() => {
-    setNewDemande({ ...newDemande, idCompte: userData?.id });
-  }, [userData?.id]);
-
-  const { data: rapports = [] } = useList("rapports");
-
-  const handleAdd = async () => {
-    try {
-      await create.mutateAsync(newDemande);
-      setNewDemande({
-        type: "",
-        desc: "",
-        idCompte: "",
-      });
-    } catch (error) {
-      console.error("Failed to add material", error);
-    }
-  };
-
-  const [ajouteOpen, setAjouteOpen] = useState(false);
-
-  const handleGeneratePDF = (technicien, context, date) => {
-    const doc = new jsPDF();
-
-    // Set font size for header and title
-    doc.setFontSize(10);
-
-    // Add logo at the top center
-    const imgWidth = 20; // Logo width in mm
-    const imgHeight = 18; // Logo height in mm
-    const pageWidth = doc.internal.pageSize.getWidth(); // Get page width for center alignment
-    const imgX = (pageWidth - imgWidth) / 2; // Center the image
-
-    // Add header text
-    doc.text(
-      "ETABLISSEMENT PUBLIC DE SANTE DE PROXIMITE DE MAGHNIA\nSOUS-DIRECTION DU SYSTEME D'INFORMATION HOSPITALIER",
-      10,
-      10,
+/** What came of a request: its report, the reason it was refused, or nothing yet. */
+const Outcome = ({ demande }) => {
+  if (demande.Rapport) {
+    return (
+      <button
+        type="button"
+        onClick={() =>
+          downloadReportPdf(demande).catch((error) => notify.error(error, "Le PDF n'a pas pu être créé."))
+        }
+        className="px-3 py-1 rounded-md border border-primary text-primary hover:bg-primary/5 whitespace-nowrap"
+        aria-label={`Télécharger le rapport de la demande ${demande.id}`}
+      >
+        Rapport PDF
+      </button>
     );
+  }
+  if (demande.status === "rejetee") return <span className="text-sm">{demande.remarque}</span>;
+  return <span className="text-gray-500">—</span>;
+};
 
-    doc.addImage(images.epsp, "PNG", imgX, 20, imgWidth, imgHeight);
+/** One's own repair requests, open ones first, with the form to file one. */
+const UserDemandeTable = ({ query }) => {
+  const [adding, setAdding] = useState(false);
+  const { remove } = useResourceMutations("demandes");
+  const confirm = useConfirm();
+  const demandes = [...(query.data ?? [])].sort(
+    (a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status),
+  );
 
-    // Add the title in the center
-    doc.setFontSize(18);
-
-    doc.text("Rapport du technicien de maintenance", pageWidth / 2, 60, {
-      align: "center",
+  const handleWithdraw = async (demande) => {
+    const ok = await confirm({
+      title: `Retirer la demande n° ${demande.id} ?`,
+      message: "Elle ne sera plus traitée.",
+      confirmLabel: "Retirer",
     });
-
-    // Add technician and context details
-    doc.setFontSize(12);
-    doc.text(`Technicien ayant traité: ${technicien}`, 10, 80);
-    doc.text(`Contexte du rapport:`, 10, 90);
-    doc.setFontSize(10);
-    doc.text(context, 10, 100, { maxWidth: 180 }); // Wrap text within a max width
-
-    const pageHeight = doc.internal.pageSize.getHeight(); // Get page height for bottom positioning
-    doc.setFontSize(10);
-    doc.text(`Date: ${date}`, pageWidth - 40, pageHeight - 10);
-
-    // Save the PDF
-    doc.save("rapport.pdf");
+    if (!ok) return;
+    try {
+      await remove.mutateAsync(demande.id);
+      notify.success("Demande retirée.");
+    } catch (error) {
+      notify.error(error);
+    }
   };
 
   return (
     <div>
-      {!ajouteOpen && (
-        <button onClick={() => setAjouteOpen(true)} className="bg-blue-500 text-white p-2 rounded-md">
-          Ajouter une Demande
+      {adding ? (
+        <RequestForm onDone={() => setAdding(false)} />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setAdding(true)}
+          className="mb-4 px-4 py-2 rounded-md bg-primary text-white"
+        >
+          Nouvelle demande
         </button>
       )}
-      {ajouteOpen && (
-        <div className="mt-4">
-          <h3 className="text-lg font-semibold">Ajouter une Demande</h3>
-          <div className="mt-2">
-            <select
-              value={newDemande.type}
-              onChange={(e) => setNewDemande({ ...newDemande, type: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            >
-              <option value="">Choisir le type</option>
-              {types.map((type, index) => (
-                <option key={index} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
-            <input
-              type="text"
-              placeholder="Description"
-              value={newDemande.desc}
-              onChange={(e) => setNewDemande({ ...newDemande, desc: e.target.value })}
-              className="border p-2 rounded-md w-full mb-2"
-            />
-            <button onClick={handleAdd} className="bg-blue-500 text-white p-2 rounded-md">
-              Ajouter
-            </button>
-            <button
-              onClick={() => setAjouteOpen(false)}
-              className="bg-gray-500 text-white p-2 rounded-md ml-2"
-            >
-              Annuler
-            </button>
-          </div>
-        </div>
-      )}
-      <div className="overflow-x-auto shadow-md mt-4">
-        <table className="w-full min-w-[700px] table-fixed border-collapse shadow-lg rounded-md overflow-hidden bg-[#fff]">
-          <thead>
-            <tr className="border-b border-lightGray">
-              <th className="w-1/6 p-2 font-medium">Demande</th>
-              <th className="w-1/6 p-2 font-medium">Type</th>
-              <th className="w-1/6 p-2 font-medium">Date</th>
-              <th className="w-1/6 p-2 font-medium">Etat</th>
-              <th className="w-1/6 p-2 font-medium">Rapport</th>
-              <th className="w-1/6 p-2 font-medium">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {demandes?.map((demande, index) => (
-              <tr
-                key={index}
-                className={`border-b border-lightGray ${
-                  demande.status === "terminee" ? "bg-green-100" : "bg-white"
-                }`}
-              >
-                <td className="w-1/6 text-center p-4 font-normal ">{demande?.id}</td>
-                <td className="w-1/6 text-center p-4 font-normal">{demande.type}</td>
-                <td className="w-1/6 text-center p-4 font-normal">{formatDate(demande.date)}</td>
-                <td className="w-1/6 text-center p-4 font-normal">{STATUS_LABELS[demande.status]}</td>
-                <td className="w-1/6 text-center p-4">
-                  {rapports.find((rapp) => rapp.idDemande === demande.id) ? (
-                    <button
-                      onClick={() =>
-                        handleGeneratePDF(
-                          `${rapports.find((rapp) => rapp.idDemande === demande?.id).Compte.Personne.nom} ${
-                            rapports.find((rapp) => rapp.idDemande === demande?.id).Compte.Personne.prenom
-                          }`,
-                          rapports.find((rapp) => rapp.idDemande === demande?.id).context,
-                          formatDate(rapports.find((rapp) => rapp.idDemande === demande.id).date),
-                        )
-                      }
-                      className="px-2 py-1 bg-blue-500 text-white rounded-md"
-                    >
-                      Imprimer le rapport
-                    </button>
-                  ) : (
-                    "Pas disponible"
-                  )}
-                </td>
-                <td className="w-1/6 text-center p-2">
-                  <div className="w-full flex justify-center">
-                    <div className="border border-darkGray rounded-lg flex gap-2 items-center justify-center w-[30px] h-[28px] text-center">
-                      <button onClick={() => handleDelete(demande.id)}>
-                        <img
-                          src={images.deletebtn} // Replace with your delete icon path
-                          className="w-[16px] aspect-square"
-                          alt="delete-btn"
-                        />
-                      </button>
-                    </div>
-                  </div>
-                </td>
+      <div className="overflow-x-auto bg-white rounded-lg shadow-md">
+        <ListState query={query} empty="Vous n'avez déposé aucune demande.">
+          <table className="w-full min-w-[800px] border-collapse">
+            <caption className="sr-only">Mes demandes de réparation</caption>
+            <thead>
+              <tr className="border-b border-lightGray text-left">
+                {["N°", "Matériel", "Déposée le", "Statut", "Technicien", "Suite donnée"].map((label) => (
+                  <th key={label} scope="col" className="p-3 font-medium">
+                    {label}
+                  </th>
+                ))}
+                <th scope="col" className="p-3 font-medium text-right">
+                  Actions
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {demandes.map((demande) => (
+                <tr key={demande.id} className="border-b border-lightGray last:border-0 align-top">
+                  <td className="p-3">{demande.id}</td>
+                  <td className="p-3">
+                    <p>{demande.Material?.materialName ?? demande.type}</p>
+                    {demande.desc && <p className="text-sm text-gray-500">{demande.desc}</p>}
+                  </td>
+                  <td className="p-3 whitespace-nowrap">{formatDate(demande.date)}</td>
+                  <td className="p-3">
+                    <StatusBadge status={demande.status} />
+                  </td>
+                  <td className="p-3">{demande.technicien ? fullName(demande.technicien) : "—"}</td>
+                  <td className="p-3">
+                    <Outcome demande={demande} />
+                  </td>
+                  <td className="p-3 text-right">
+                    {demande.status === "en_attente" && (
+                      <button
+                        type="button"
+                        onClick={() => handleWithdraw(demande)}
+                        className="px-3 py-1 rounded-md border border-red-300 text-red-700 hover:bg-red-50"
+                        aria-label={`Retirer la demande ${demande.id}`}
+                      >
+                        Retirer
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </ListState>
       </div>
     </div>
   );

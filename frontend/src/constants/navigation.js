@@ -17,6 +17,7 @@ export const NAVIGATION = {
     { label: "Gestion des Matériaux", icon: HiServer, path: "material-management" },
     { label: "Gestion des Utilisateurs", icon: FaUsers, path: "user-management" },
     { label: "Gestion des Salles et Structures", icon: BsDoorOpenFill, path: "room-department-management" },
+    { label: "Demandes de réparation", icon: MdAssignmentAdd, path: "demandes" },
   ],
   technicien: staffPages,
   utilisateur: staffPages,

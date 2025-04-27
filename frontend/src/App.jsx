@@ -46,6 +46,7 @@ const App = () => {
           <Route path="material-management/:id" element={<MaterialDetail />} />
           <Route path="user-management" element={<UserManagment />} />
           <Route path="room-department-management" element={<Structure />} />
+          <Route path="demandes" element={<TechDemande />} />
         </Route>
 
         <Route

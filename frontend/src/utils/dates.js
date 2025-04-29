@@ -13,3 +13,11 @@ export const formatDate = (value) => (value ? day.format(toDate(value)) : "—")
 
 /** A date and its time: 05/04/2025 14:30. */
 export const formatDateTime = (value) => (value ? dayTime.format(new Date(value)) : "—");
+
+const monthYear = new Intl.DateTimeFormat("fr-FR", { month: "short", year: "numeric" });
+
+/** A month of the API ("2025-04") as the charts label it: avr. 2025. */
+export const formatMonth = (month) => {
+  const [year, index] = month.split("-").map(Number);
+  return monthYear.format(new Date(year, index - 1, 1));
+};

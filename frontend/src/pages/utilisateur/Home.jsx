@@ -1,14 +1,11 @@
-import React, { useEffect, useState, useRef } from "react";
-import { BarChart, MaterialStats } from "../../components";
+import RequestsHome from "../RequestsHome";
 
-import { useStateContext } from "../../context/StateContext";
-
-import auth from "../../services/auth";
-
-const Home = () => {
-  const { userData, setUserData } = useStateContext();
-
-  return <div className="p-4"></div>;
-};
+const Home = () => (
+  <RequestsHome
+    title="Accueil"
+    intro="voici où en sont vos demandes de réparation."
+    link={{ to: "/utilisateur/demandes", label: "Déposer ou suivre une demande" }}
+  />
+);
 
 export default Home;

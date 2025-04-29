@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import resources from "../services";
+import dashboard from "../services/dashboard";
 
 // Changes to these resources also change the figures of the dashboard.
 const AFFECTS_DASHBOARD = ["materials", "demandes", "structures"];
@@ -48,6 +49,9 @@ export const useMaterialHistory = (id) =>
     queryKey: ["materials", "history", String(id)],
     queryFn: () => resources.materials.getHistory(id),
   });
+
+/** The figures of the dashboard; refreshed by every change that moves them. */
+export const useDashboard = () => useQuery({ queryKey: ["dashboard"], queryFn: dashboard.get });
 
 /**
  * Create, update and remove for a resource; each refreshes the lists of the

@@ -1,109 +1,101 @@
-import React, { useEffect, useState, useRef } from "react";
-import { useList } from "../../hooks/useResource";
-import { BarChart, MaterialStats } from "../../components";
 import { BsPcDisplay } from "react-icons/bs";
-import { RiPrinterFill } from "react-icons/ri";
-import { IoTv } from "react-icons/io5";
+import { FaToolbox } from "react-icons/fa";
 import { HiServerStack } from "react-icons/hi2";
+import { MdAssignmentLate } from "react-icons/md";
+import ChartCard from "../../components/dashboard/ChartCard";
+import StatCard from "../../components/dashboard/StatCard";
+import { stateOf } from "../../constants/materials";
+import { useDashboard } from "../../hooks/useResource";
+import { formatMonth } from "../../utils/dates";
+import { errorMessage } from "../../utils/notify";
 
-import { useStateContext } from "../../context/StateContext";
+const percent = (part, total) => (total ? `${Math.round((part * 100) / total)} %` : "—");
 
+/** The administrator's home: the inventory and the requests at a glance. */
 const Home = () => {
-  const { userData, setUserData } = useStateContext();
+  const query = useDashboard();
 
-  // fetch materials
+  if (query.isPending)
+    return (
+      <p className="p-4 text-gray-500" role="status">
+        Chargement…
+      </p>
+    );
+  if (query.isError) {
+    return (
+      <div className="p-4" role="alert">
+        <p className="text-red-700">
+          {errorMessage(query.error, "Impossible de charger le tableau de bord.")}
+        </p>
+        <button type="button" onClick={() => query.refetch()} className="mt-2 text-primary underline">
+          Réessayer
+        </button>
+      </div>
+    );
+  }
 
-  const { data: materials = [] } = useList("materials");
+  const { materials, demandes } = query.data;
+  const countOf = (name) => materials.byState.find((s) => s.stateName === name)?.count ?? 0;
+  const active = countOf("actif");
+  const down = countOf("endommagé") + countOf("maintenance");
 
   return (
-    <>
-      <div className="p-4">
-        <h1 className="text-2xl font-bold text-primary mb-8">Dashboard</h1>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-white max-h-[130px] p-6 rounded-lg shadow-md flex items-center justify-around">
-            <div>
-              <h2 className="text-lg font-semibold text-darkGray mb-1">Total des Ordinateurs</h2>
-              <p className="text-3xl text-[#6833ff] font-bold">
-                {materials.filter((mat) => mat.type === "Ordinateur")?.length}
-              </p>
-            </div>
-            <div className="p-2 border-[2px] border-[#6833ff] rounded-md mt-1">
-              <BsPcDisplay className="text-[38px] text-[#6833ff]" />
-            </div>
-          </div>
-          <div className="bg-white max-h-[130px] p-6 rounded-lg shadow-md flex items-center justify-around">
-            <div>
-              <h2 className="text-lg font-semibold text-darkGray mb-1">Total des Imprimantes</h2>
-              <p className="text-3xl text-[#6833ff] font-bold">
-                {materials.filter((mat) => mat.type === "Imprimante")?.length}
-              </p>
-            </div>
-            <div className="p-2 border-[2px] border-[#6833ff] rounded-md mt-1">
-              <RiPrinterFill className="text-[38px] text-[#6833ff]" />
-            </div>
-          </div>
-          <div className="bg-white max-h-[130px] p-6 rounded-lg shadow-md flex items-center justify-around">
-            <div>
-              <h2 className="text-lg font-semibold text-darkGray mb-1">TV</h2>
-              <p className="text-3xl text-[#6833ff] font-bold">
-                {materials.filter((mat) => mat.type === "TV")?.length}
-              </p>
-            </div>
-            <div className="p-2 border-[2px] border-[#6833ff] rounded-md mt-1">
-              <IoTv className="text-[38px] text-[#6833ff]" />
-            </div>
-          </div>
-          <div className="bg-white max-h-[130px] p-6 rounded-lg shadow-md flex items-center justify-around">
-            <div>
-              <h2 className="text-lg font-semibold text-darkGray mb-1">Autre</h2>
-              <p className="text-3xl text-[#6833ff] font-bold">
-                {materials.filter((mat) => mat.type === "Autre")?.length}
-              </p>
-            </div>
-            <div className="p-2 border-[2px] border-[#6833ff] rounded-md mt-1">
-              <HiServerStack className="text-[38px] text-[#6833ff]" />
-            </div>
-          </div>
-        </div>
+    <div className="p-4">
+      <h1 className="text-2xl font-bold text-primary mb-6">Tableau de bord</h1>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatCard
+          label="Matériels"
+          value={materials.total}
+          hint={`${materials.byType.length} types`}
+          icon={HiServerStack}
+        />
+        <StatCard
+          label="En service"
+          value={active}
+          hint={`${percent(active, materials.total)} du parc`}
+          icon={BsPcDisplay}
+        />
+        <StatCard
+          label="En panne ou en maintenance"
+          value={down}
+          hint={`${percent(down, materials.total)} du parc`}
+          icon={FaToolbox}
+          tone={down ? "text-red-600" : "text-secondary"}
+        />
+        <StatCard
+          label="Demandes ouvertes"
+          value={demandes.open}
+          hint={`${demandes.byStatus.en_attente} en attente · ${demandes.byStatus.en_cours} en cours`}
+          icon={MdAssignmentLate}
+        />
       </div>
-      <div className="px-4 grid grid-cols-1 sm:grid-cols-4 gap-6 w-full mt-8">
-        <BarChart materials={materials} />
-        <div className="bg-white p-4 rounded-lg shadow-md h-[300px] sm:h-auto relative">
-          <p className="text-primary font-semibold">Matériels en état Actif</p>
-          <div className="absolute top-1/2 left-1/2 translate-x-[-50%] translate-y-[-50%]">
-            <MaterialStats materials={materials} />
-          </div>
-          <div className="absolute top-[80%] left-1/2 translate-x-[-50%] flex w-full justify-around ">
-            <div>
-              <div>
-                <span className="w-[8px] h-[8px] bg-[#30b37e] rounded-full inline-block mr-1" />{" "}
-                <span className="text-gray font-medium">Actif</span>
-              </div>
-              <p className="text-gray font-medium text-center">
-                {(
-                  (materials.filter((mat) => mat.State.stateName === "actif").length * 100) /
-                  materials.length
-                ).toFixed(2)}{" "}
-                %
-              </p>
-            </div>
-            <div>
-              <div>
-                <span className="w-[8px] h-[8px] bg-[#d9f5ea] rounded-full inline-block mr-1" />{" "}
-                <span className="text-gray font-medium">E / M</span>
-              </div>
-              <p className="text-gray font-medium text-center">
-                {(
-                  100 -
-                  (materials.filter((mat) => mat.State.stateName === "actif").length * 100) / materials.length
-                ).toFixed(2)}{" "}
-                %
-              </p>
-            </div>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
+        <ChartCard
+          title="Demandes déposées par mois"
+          className="lg:col-span-2"
+          rows={demandes.perMonth.map((m) => ({ label: formatMonth(m.month), value: m.count }))}
+        />
+        <ChartCard
+          title="Matériels par état"
+          kind="doughnut"
+          rows={materials.byState.map((s) => ({
+            label: stateOf(s.stateName).label,
+            value: s.count,
+            color: stateOf(s.stateName).color,
+          }))}
+        />
+        <ChartCard
+          title="Matériels par structure"
+          horizontal
+          className="lg:col-span-2"
+          rows={materials.byStructure.map((s) => ({ label: s.structureName, value: s.count }))}
+        />
+        <ChartCard
+          title="Matériels par type"
+          rows={materials.byType.map((t) => ({ label: t.type, value: t.count }))}
+        />
       </div>
-    </>
+    </div>
   );
 };
 

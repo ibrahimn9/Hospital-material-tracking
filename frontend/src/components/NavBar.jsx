@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { roleLabel } from "../constants/accounts";
 import { useStateContext } from "../context/StateContext";
 
 const NavBar = () => {
@@ -20,7 +22,11 @@ const NavBar = () => {
           </div>
           {/* Right side */}
           <div className="flex items-center gap-4">
-            <div className="flex items-center text-sm">
+            <Link
+              to={`/${userData?.type}/profil`}
+              className="flex items-center text-sm rounded-md hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+              title="Mon profil"
+            >
               <div
                 className="h-10 w-10 rounded-full bg-lightGray flex justify-center items-center"
                 aria-hidden="true"
@@ -29,9 +35,9 @@ const NavBar = () => {
               </div>
               <div className="px-4 py-2 text-sm text-gray-700 text-left">
                 <p className="font-semibold">{userData?.username?.toUpperCase()}</p>
-                <p className="text-xs text-gray-500 capitalize">{userData?.type}</p>
+                <p className="text-xs text-gray-500">{roleLabel(userData?.type)} · Mon profil</p>
               </div>
-            </div>
+            </Link>
           </div>
         </div>
       </div>

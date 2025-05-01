@@ -15,8 +15,20 @@ const logout = async () => {
   return await api.post(`${baseUrl}/logout`);
 };
 
+/** Changes the name of the signed-in account's holder: { nom, prenom }. */
+const updateProfile = async (body) => {
+  return await api.patch(`${baseUrl}/profile`, body);
+};
+
+/** Changes one's password: { currentPassword, newPassword }. Other sessions end. */
+const changePassword = async (body) => {
+  return await api.patch(`${baseUrl}/password`, body);
+};
+
 export default {
   login,
   me,
   logout,
+  updateProfile,
+  changePassword,
 };

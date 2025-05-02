@@ -32,7 +32,16 @@ export default [
       // Props are documented in JSDoc where they are not obvious; runtime
       // PropTypes are gone from React 19 and would only add noise here.
       "react/prop-types": "off",
-      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+      // A context's hook lives next to its provider.
+      "react-refresh/only-export-components": [
+        "warn",
+        { allowConstantExport: true, allowExportNames: ["useStateContext", "useConfirm"] },
+      ],
     },
+  },
+  {
+    // The tool configs run in Node, not in the browser.
+    files: ["*.config.js"],
+    languageOptions: { globals: globals.node },
   },
 ];

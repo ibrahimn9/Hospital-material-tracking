@@ -22,12 +22,14 @@ const queryClient = new QueryClient({
 });
 
 createRoot(document.getElementById("root")).render(
-  <QueryClientProvider client={queryClient}>
-    <StateContext>
-      <ConfirmProvider>
-        <App />
-      </ConfirmProvider>
-      <Toaster position="top-right" richColors closeButton />
-    </StateContext>
-  </QueryClientProvider>,
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <StateContext>
+        <ConfirmProvider>
+          <App />
+        </ConfirmProvider>
+        <Toaster position="top-right" richColors closeButton />
+      </StateContext>
+    </QueryClientProvider>
+  </StrictMode>,
 );

@@ -1,4 +1,3 @@
-import React from "react";
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Authentication } from "./pages";
@@ -27,7 +26,7 @@ const App = () => {
       .then((res) => setUserData(res.data.data.user))
       .catch(() => {})
       .finally(() => setSessionChecked(true));
-  }, []);
+  }, [setUserData, setSessionChecked]);
 
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>

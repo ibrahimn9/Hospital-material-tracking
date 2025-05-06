@@ -54,9 +54,9 @@ export const ConfirmProvider = ({ children }) => {
               {request.message}
             </p>
             <div className="mt-6 flex justify-end gap-3">
+              {/* showModal() focuses the first button: Annuler, the safe answer. */}
               <button
                 type="button"
-                autoFocus
                 onClick={() => answer(false)}
                 className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50"
               >

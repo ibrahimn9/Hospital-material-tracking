@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -37,8 +38,12 @@ const RequestActionForm = ({ demande, mode, onDone }) => {
   const {
     register,
     handleSubmit,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema), defaultValues: { text: "" } });
+
+  // The form opens on a click: the field it opened for takes the focus.
+  useEffect(() => setFocus("text"), [setFocus]);
 
   const onSubmit = async ({ text }) => {
     try {
@@ -57,7 +62,6 @@ const RequestActionForm = ({ demande, mode, onDone }) => {
         id={`${mode}-${demande.id}`}
         label={config.label}
         rows={mode === "close" ? 4 : 2}
-        autoFocus
         error={errors.text}
         {...register("text")}
       />

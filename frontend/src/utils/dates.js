@@ -5,7 +5,7 @@ const dayTime = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle
 // Greenwich: a date without a time is read as local instead.
 const toDate = (value) => {
   const dateOnly = typeof value === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  return dateOnly ? new Date(+dateOnly[1], dateOnly[2] - 1, +dateOnly[3]) : new Date(value);
+  return dateOnly ? new Date(+dateOnly[1], +dateOnly[2] - 1, +dateOnly[3]) : new Date(value);
 };
 
 /** A date as the app shows it: 05/04/2025; a dash when there is none. */

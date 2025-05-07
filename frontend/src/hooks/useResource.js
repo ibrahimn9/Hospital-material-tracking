@@ -67,7 +67,11 @@ export const useResourceMutations = (resource) => {
   const api = resources[resource];
   return {
     create: useMutation({ mutationFn: (body) => api.createOne(body), onSuccess }),
-    update: useMutation({ mutationFn: ({ id, body }) => api.updateOne(id, body), onSuccess }),
+    update: useMutation({
+      mutationFn: (/** @type {{ id: number | string, body: object }} */ { id, body }) =>
+        api.updateOne(id, body),
+      onSuccess,
+    }),
     remove: useMutation({ mutationFn: (id) => api.deleteOne(id), onSuccess }),
   };
 };
@@ -86,7 +90,15 @@ export const useDemandeActions = () => {
   const { demandes } = resources;
   return {
     take: useMutation({ mutationFn: (id) => demandes.take(id), onSuccess }),
-    reject: useMutation({ mutationFn: ({ id, remarque }) => demandes.reject(id, remarque), onSuccess }),
-    close: useMutation({ mutationFn: ({ id, context }) => demandes.close(id, context), onSuccess }),
+    reject: useMutation({
+      mutationFn: (/** @type {{ id: number, remarque: string }} */ { id, remarque }) =>
+        demandes.reject(id, remarque),
+      onSuccess,
+    }),
+    close: useMutation({
+      mutationFn: (/** @type {{ id: number, context: string }} */ { id, context }) =>
+        demandes.close(id, context),
+      onSuccess,
+    }),
   };
 };

@@ -8,7 +8,8 @@
   position: relative;
 }
 
-/* For Webkit browsers (Chrome, Safari) */
-::-webkit-scrollbar {
-  display: none;
+/* Where the keyboard is: a clear ring on whatever has the focus. */
+:focus-visible {
+  outline: 2px solid #4200ff;
+  outline-offset: 2px;
 }

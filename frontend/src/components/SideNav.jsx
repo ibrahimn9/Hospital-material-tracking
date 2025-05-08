@@ -24,7 +24,7 @@ const SideNav = () => {
       <NavLink to={root}>
         <img src={images.logo} className="h-[50px] w-auto" alt="MatGuard, accueil" />
       </NavLink>
-      <nav className="mt-[5vh] overflow-y-auto w-full">
+      <nav aria-label="Navigation principale" className="mt-[5vh] overflow-y-auto w-full">
         {items.map(({ label, icon: Icon, path }) => (
           <NavLink
             key={label}

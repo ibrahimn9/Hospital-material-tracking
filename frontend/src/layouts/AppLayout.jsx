@@ -5,10 +5,17 @@ import NavBar from "../components/NavBar";
 /** The frame of every signed-in page: side navigation, top bar, then the page. */
 const AppLayout = () => (
   <div className="relative pb-10 bg-[#f5f5f5] w-full overflow-hidden min-h-screen">
+    {/* The first stop of the keyboard: past the navigation, to the page. */}
+    <a
+      href="#contenu"
+      className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:px-4 focus:py-2 focus:rounded-md focus:bg-primary focus:text-white"
+    >
+      Aller au contenu
+    </a>
     <SideNav />
     <div className="relative sm:ml-[200px] md:ml-[320px]">
       <NavBar />
-      <main>
+      <main id="contenu" tabIndex={-1} className="focus:outline-none">
         <Outlet />
       </main>
     </div>

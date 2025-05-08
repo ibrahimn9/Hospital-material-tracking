@@ -13,7 +13,7 @@ const NavBar = () => {
       .join("") || userData?.username?.[0]?.toUpperCase();
 
   return (
-    <nav className="sticky bg-white border-b border-gray4 bg-opacity-98 top-[0] z-10">
+    <header className="sticky bg-white border-b border-gray4 bg-opacity-98 top-[0] z-10">
       <div className="px-2 md:px-6">
         <div className="flex justify-between h-16">
           {/* Left side */}
@@ -41,7 +41,7 @@ const NavBar = () => {
           </div>
         </div>
       </div>
-    </nav>
+    </header>
   );
 };
 

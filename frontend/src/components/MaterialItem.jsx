@@ -22,10 +22,7 @@ const MaterialItem = ({ material, to }) => {
       <div className="bg-gray-100 p-3">
         <div className="flex justify-between items-center gap-2">
           <h2 className="font-medium">{name}</h2>
-          <span
-            className="px-2 py-1 rounded-md text-sm text-white whitespace-nowrap"
-            style={{ backgroundColor: state.color }}
-          >
+          <span className={`px-2 py-1 rounded-md text-sm whitespace-nowrap ${state.badge}`}>
             {state.label}
           </span>
         </div>

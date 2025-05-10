@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { StateBadge } from "../components/MaterialTable";
 import StatusBadge from "../components/StatusBadge";
 import { pictureOf } from "../constants/materials";
+import { usePageTitle } from "../hooks/usePageTitle";
 import { useMaterialHistory, useOne } from "../hooks/useResource";
 import { formatDate, formatDateTime } from "../utils/dates";
 import { locationOf } from "../utils/location";
@@ -49,6 +50,7 @@ const MaterialDetail = () => {
   const { id } = useParams();
   const material = useOne("materials", id);
   const history = useMaterialHistory(id);
+  usePageTitle(material.data?.materialName ?? "Matériel");
 
   if (material.isPending) return <p className="p-4 text-gray-500">Chargement…</p>;
   if (material.isError) {

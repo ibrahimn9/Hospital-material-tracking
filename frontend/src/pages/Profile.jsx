@@ -6,6 +6,7 @@ import { roleLabel } from "../constants/accounts";
 import { useStateContext } from "../context/StateContext";
 import auth from "../services/auth";
 import { notify } from "../utils/notify";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 const personName = (label) =>
   z.string().trim().min(1, `${label} est requis.`).max(60, "60 caractères au plus.");
@@ -144,6 +145,7 @@ const PasswordForm = () => {
 
 /** The signed-in account: its name and its password. */
 const Profile = () => {
+  usePageTitle("Mon profil");
   const { userData } = useStateContext();
   return (
     <div className="p-4">

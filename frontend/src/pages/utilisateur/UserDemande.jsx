@@ -1,8 +1,10 @@
 import { UserDemandeTable } from "../../components";
 import { useList } from "../../hooks/useResource";
+import { usePageTitle } from "../../hooks/usePageTitle";
 
 // The API sends a user their own requests only.
 const UserDemande = () => {
+  usePageTitle("Mes demandes");
   const query = useList("demandes");
 
   return (

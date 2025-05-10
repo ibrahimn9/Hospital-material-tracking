@@ -7,6 +7,7 @@ import images from "../constants/images";
 import { useStateContext } from "../context/StateContext";
 import auth from "../services/auth";
 import { errorMessage } from "../utils/notify";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 const schema = z.object({
   username: z.string().trim().min(1, "Entrez votre nom d'utilisateur."),
@@ -19,6 +20,7 @@ const input = (error) =>
   }`;
 
 const Authentication = () => {
+  usePageTitle("Connexion");
   const navigate = useNavigate();
   const { userData, setUserData } = useStateContext();
   // The page a visitor asked for before signing in (see RequireRole).

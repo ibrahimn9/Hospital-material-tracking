@@ -5,12 +5,14 @@ import { useStateContext } from "../context/StateContext";
 import { useDashboard } from "../hooks/useResource";
 import { formatMonth } from "../utils/dates";
 import { errorMessage } from "../utils/notify";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 /**
  * The home of technicians and users: where the requests stand. The API
  * counts every request for staff and one's own for a user.
  */
 const RequestsHome = ({ title, intro, link }) => {
+  usePageTitle(title);
   const { userData } = useStateContext();
   const query = useDashboard();
 

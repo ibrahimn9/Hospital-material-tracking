@@ -1,9 +1,11 @@
 import { useState } from "react";
 import PlaceTable from "../../components/PlaceTable";
 import { PLACES } from "../../constants/places";
+import { usePageTitle } from "../../hooks/usePageTitle";
 
 /** The facility, one level per tab: structures, services, bureaux, salles. */
 const Structure = () => {
+  usePageTitle("Salles et structures");
   const [kind, setKind] = useState("structures");
 
   return (

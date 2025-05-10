@@ -9,6 +9,7 @@ import { formatDate } from "../../utils/dates";
 import { notify } from "../../utils/notify";
 import { fullName } from "../../utils/people";
 import { downloadReportPdf } from "../../utils/reportPdf";
+import { usePageTitle } from "../../hooks/usePageTitle";
 
 // Where an item's page is, by the area the reader is in.
 const MATERIAL_PAGE = { admin: "/admin/material-management", technicien: "/technicien/materials" };
@@ -136,6 +137,7 @@ const TABS = [
 
 /** Every repair request, for technicians and administrators, by tab. */
 const TechDemande = () => {
+  usePageTitle("Demandes de réparation");
   const { userData } = useStateContext();
   const query = useList("demandes");
   const [tab, setTab] = useState("en_attente");

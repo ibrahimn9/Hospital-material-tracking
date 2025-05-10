@@ -1,7 +1,9 @@
 import { UserTable } from "../../components";
 import { useList } from "../../hooks/useResource";
+import { usePageTitle } from "../../hooks/usePageTitle";
 
 const UserManagment = () => {
+  usePageTitle("Utilisateurs");
   const query = useList("comptes");
 
   return (

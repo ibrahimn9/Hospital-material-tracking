@@ -8,11 +8,13 @@ import { stateOf } from "../../constants/materials";
 import { useDashboard } from "../../hooks/useResource";
 import { formatMonth } from "../../utils/dates";
 import { errorMessage } from "../../utils/notify";
+import { usePageTitle } from "../../hooks/usePageTitle";
 
 const percent = (part, total) => (total ? `${Math.round((part * 100) / total)} %` : "—");
 
 /** The administrator's home: the inventory and the requests at a glance. */
 const Home = () => {
+  usePageTitle("Tableau de bord");
   const query = useDashboard();
 
   if (query.isPending)

@@ -5,11 +5,13 @@ import { usePage } from "../../hooks/useResource";
 import resources from "../../services";
 import { fileNameOf, saveFile } from "../../utils/download";
 import { notify } from "../../utils/notify";
+import { usePageTitle } from "../../hooks/usePageTitle";
 
 const FILTERS = ["q", "type", "stateID", "structureID", "servID"];
 const PAGE_SIZE = 20;
 
 const MaterialManagment = () => {
+  usePageTitle("Matériels");
   // The filters and the page live in the URL: a reload or a shared link
   // shows the same list.
   const [searchParams, setSearchParams] = useSearchParams();

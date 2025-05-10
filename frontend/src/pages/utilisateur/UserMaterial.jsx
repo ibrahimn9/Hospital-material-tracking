@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ListState, MaterialItem, Pagination } from "../../components";
 import { useStateContext } from "../../context/StateContext";
 import { usePage } from "../../hooks/useResource";
+import { usePageTitle } from "../../hooks/usePageTitle";
 
 const PAGE_SIZE = 12;
 
@@ -10,6 +11,7 @@ const PAGE_SIZE = 12;
  * item's page from its card: its history is for staff.
  */
 const UserMaterial = () => {
+  usePageTitle("Mes matériels");
   const { userData } = useStateContext();
   const [page, setPage] = useState(1);
   const query = usePage("materials", { respID: userData?.id, page, pageSize: PAGE_SIZE });

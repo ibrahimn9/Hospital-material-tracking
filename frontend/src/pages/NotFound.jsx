@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import images from "../constants/images";
 import { useStateContext } from "../context/StateContext";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 /** The page of any address the app does not know. */
 const NotFound = () => {
+  usePageTitle("Page introuvable");
   const { userData } = useStateContext();
   return (
     <main className="h-screen w-full flex flex-col items-center justify-center gap-4 bg-[#f5f5f5] p-6 text-center">

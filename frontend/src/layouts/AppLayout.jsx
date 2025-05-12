@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import SideNav from "../components/SideNav";
 import NavBar from "../components/NavBar";
@@ -8,6 +8,14 @@ const AppLayout = () => {
   const { pathname } = useLocation();
   const mainRef = useRef(null);
   const firstRender = useRef(true);
+  // The side navigation as a drawer on phones; always shown from sm up.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const openMenu = useCallback(() => setMenuOpen(true), []);
+  // Closed by hand, the drawer gives the focus back to the button that opened it.
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+    document.getElementById("menu-button")?.focus();
+  }, []);
 
   // After a move to another page, the focus starts at its content, as on a
   // new page load. The path only: a filter in the query string keeps it.
@@ -16,6 +24,7 @@ const AppLayout = () => {
       firstRender.current = false;
       return;
     }
+    setMenuOpen(false);
     mainRef.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [pathname]);
@@ -29,9 +38,9 @@ const AppLayout = () => {
       >
         Aller au contenu
       </a>
-      <SideNav />
+      <SideNav open={menuOpen} onClose={closeMenu} />
       <div className="relative sm:ml-[200px] md:ml-[320px]">
-        <NavBar />
+        <NavBar menuOpen={menuOpen} onMenu={openMenu} />
         <main id="contenu" ref={mainRef} tabIndex={-1} className="focus:outline-none">
           <Outlet />
         </main>

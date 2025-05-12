@@ -1,8 +1,10 @@
+import { HiMenu } from "react-icons/hi";
 import { Link } from "react-router-dom";
 import { roleLabel } from "../constants/accounts";
 import { useStateContext } from "../context/StateContext";
 
-const NavBar = () => {
+/** The top bar: the menu button on phones, the greeting and the account. */
+const NavBar = ({ menuOpen = false, onMenu = () => {} }) => {
   const { userData } = useStateContext();
 
   const fullName = [userData?.prenom, userData?.nom].filter(Boolean).join(" ");
@@ -18,7 +20,20 @@ const NavBar = () => {
         <div className="flex justify-between h-16">
           {/* Left side */}
           <div className="flex items-center gap-4">
-            <p className="text-darkGray font-medium text-sm">Bienvenue{fullName ? `, ${fullName}` : ""}</p>
+            <button
+              id="menu-button"
+              type="button"
+              onClick={onMenu}
+              className="sm:hidden p-2 -ml-2 rounded-md text-darkGray"
+              aria-label="Ouvrir le menu"
+              aria-expanded={menuOpen}
+              aria-controls="side-nav"
+            >
+              <HiMenu className="text-2xl" aria-hidden="true" />
+            </button>
+            <p className="hidden min-[400px]:block text-darkGray font-medium text-sm">
+              Bienvenue{fullName ? `, ${fullName}` : ""}
+            </p>
           </div>
           {/* Right side */}
           <div className="flex items-center gap-4">

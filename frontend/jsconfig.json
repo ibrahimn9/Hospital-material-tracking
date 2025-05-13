@@ -9,7 +9,8 @@
     "checkJs": true,
     "strict": false,
     "noEmit": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "maxNodeModuleJsDepth": 0
   },
   "include": ["src/utils", "src/constants", "src/hooks", "src/services"]
 }

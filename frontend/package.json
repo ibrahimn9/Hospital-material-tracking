@@ -13,6 +13,8 @@
     "build": "vite build",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -p jsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -34,6 +36,9 @@
   },
   "devDependencies": {
     "@eslint/js": "9.9.1",
+    "@testing-library/jest-dom": "6.6.3",
+    "@testing-library/react": "16.3.0",
+    "@testing-library/user-event": "14.6.1",
     "@types/react": "18.3.5",
     "@types/react-dom": "18.3.0",
     "@vitejs/plugin-react": "4.3.1",
@@ -43,8 +48,10 @@
     "eslint-plugin-react-hooks": "5.1.0-rc-fb9a90fa48-20240614",
     "eslint-plugin-react-refresh": "0.4.11",
     "globals": "15.9.0",
+    "jsdom": "26.1.0",
     "tailwindcss": "3.4.10",
     "typescript": "5.7.3",
-    "vite": "5.4.2"
+    "vite": "5.4.2",
+    "vitest": "3.1.3"
   }
 }

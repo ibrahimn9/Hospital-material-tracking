@@ -15,6 +15,16 @@ const getAll = async (params) => {
 /** One page of the equipment matching the filters: { data, meta: { page, pageSize, total, pages } }. */
 const getPage = async (params) => (await api.get(baseUrl, { params })).data;
 
+/** Every item matching the filters, page after page of 100 (the API's largest). */
+const getEveryPage = async (params) => {
+  const items = [];
+  for (let page = 1; ; page += 1) {
+    const { data, meta } = await getPage({ ...params, page, pageSize: 100 });
+    items.push(...data);
+    if (page >= meta.pages) return items;
+  }
+};
+
 /** The whole inventory matching the filters, as a CSV file: { blob, headers } (staff only). */
 const exportCsv = async (params) => {
   const res = await api.get(`${baseUrl}/export`, { params, responseType: "blob" });
@@ -40,6 +50,7 @@ export default {
   createOne,
   getAll,
   getPage,
+  getEveryPage,
   exportCsv,
   getOneById,
   getHistory,

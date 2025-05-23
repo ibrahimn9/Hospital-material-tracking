@@ -70,8 +70,13 @@ const MaterialForm = ({ editing, onDone }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="bg-white rounded-lg shadow-md p-4 mb-4">
-      <h2 className="text-lg font-semibold mb-3">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      aria-labelledby="material-form-title"
+      className="bg-white rounded-lg shadow-md p-4 mb-4"
+    >
+      <h2 id="material-form-title" className="text-lg font-semibold mb-3">
         {editing ? `Modifier « ${editing.materialName} »` : "Ajouter un matériel"}
       </h2>
       <div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3">

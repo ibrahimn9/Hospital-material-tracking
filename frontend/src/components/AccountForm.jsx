@@ -91,8 +91,13 @@ const AccountForm = ({ editing, onDone }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="bg-white rounded-lg shadow-md p-4 mb-4">
-      <h2 className="text-lg font-semibold mb-3">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      aria-labelledby="account-form-title"
+      className="bg-white rounded-lg shadow-md p-4 mb-4"
+    >
+      <h2 id="account-form-title" className="text-lg font-semibold mb-3">
         {editing ? `Modifier le compte « ${editing.username} »` : "Créer un compte"}
       </h2>
       <div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3">

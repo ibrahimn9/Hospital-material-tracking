@@ -50,8 +50,15 @@ const RequestForm = ({ onDone }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="bg-white rounded-lg shadow-md p-4 mb-4">
-      <h2 className="text-lg font-semibold mb-3">Nouvelle demande de réparation</h2>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      aria-labelledby="request-form-title"
+      className="bg-white rounded-lg shadow-md p-4 mb-4"
+    >
+      <h2 id="request-form-title" className="text-lg font-semibold mb-3">
+        Nouvelle demande de réparation
+      </h2>
       <div className="grid gap-x-4 sm:grid-cols-2">
         <SelectInput
           id="request-material"

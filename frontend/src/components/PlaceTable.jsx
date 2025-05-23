@@ -57,10 +57,15 @@ const PlaceForm = ({ kind, editing, parents, onDone }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="bg-white rounded-lg shadow-md p-4 mb-4">
-      <h3 className="text-lg font-semibold mb-3">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      aria-labelledby={`${kind}-form-title`}
+      className="bg-white rounded-lg shadow-md p-4 mb-4"
+    >
+      <h2 id={`${kind}-form-title`} className="text-lg font-semibold mb-3">
         {editing ? `Modifier ${place.the} « ${editing[place.nameKey]} »` : `Ajouter ${place.a}`}
-      </h3>
+      </h2>
       <div className="grid gap-x-4 sm:grid-cols-2">
         <TextInput
           id={`${kind}-name`}

@@ -69,7 +69,8 @@ jobs:
 
   e2e:
     name: Browser journeys
-    runs-on: ubuntu-latest
+    # The release of Ubuntu that this Playwright has browsers for.
+    runs-on: ubuntu-24.04
     services:
       mysql:
         image: mysql:8.0

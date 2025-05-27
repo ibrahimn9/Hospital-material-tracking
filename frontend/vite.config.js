@@ -12,6 +12,14 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: "jsdom",
       setupFiles: "./src/test/setup.js",
+      coverage: {
+        provider: "v8",
+        include: ["src/**"],
+        exclude: ["src/main.jsx", "src/test/**", "src/**/*.test.{js,jsx}"],
+        reporter: ["text-summary", "lcov"],
+        // A floor that only goes up as tests are added.
+        thresholds: { statements: 42, branches: 72, functions: 52, lines: 42 },
+      },
     },
   };
 });

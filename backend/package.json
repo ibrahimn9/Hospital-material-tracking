@@ -9,6 +9,7 @@
     "db:migrate": "node scripts/migrate.js",
     "db:seed": "node scripts/seed.js",
     "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage",
     "lint": "eslint .",
     "typecheck": "tsc -p jsconfig.json"
   },
@@ -59,6 +60,22 @@
     "globalSetup": "./tests/globalSetup.js",
     "testMatch": [
       "**/tests/**/*.test.js"
-    ]
+    ],
+    "collectCoverageFrom": [
+      "app.js",
+      "{config,controllers,middlewares,models,routes,utils,validators}/**/*.js"
+    ],
+    "coverageReporters": [
+      "text-summary",
+      "lcov"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 92,
+        "branches": 78,
+        "functions": 90,
+        "lines": 94
+      }
+    }
   }
 }

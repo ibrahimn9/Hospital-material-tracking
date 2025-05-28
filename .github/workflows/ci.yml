@@ -41,7 +41,7 @@ jobs:
       - run: npm run lint -w backend
       - run: npm run typecheck -w backend
       - run: npm run format:check
-      - run: npm test
+      - run: npm run test:coverage -w backend
       - name: Migrations apply, revert and apply again on an empty database
         env:
           TEST_DB_NAME: matguard_roundtrip
@@ -64,7 +64,7 @@ jobs:
       - run: npm ci
       - run: npm run lint -w frontend
       - run: npm run typecheck -w frontend
-      - run: npm test -w frontend
+      - run: npm run test:coverage -w frontend
       - run: npm run build
 
   e2e:

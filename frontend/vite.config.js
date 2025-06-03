@@ -18,7 +18,7 @@ export default defineConfig(({ mode }) => {
         exclude: ["src/main.jsx", "src/test/**", "src/**/*.test.{js,jsx}"],
         reporter: ["text-summary", "lcov"],
         // A floor that only goes up as tests are added.
-        thresholds: { statements: 42, branches: 72, functions: 52, lines: 42 },
+        thresholds: { statements: 56, branches: 78, functions: 65, lines: 56 },
       },
     },
   };

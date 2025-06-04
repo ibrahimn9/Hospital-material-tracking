@@ -32,3 +32,6 @@ e2e/blob-report
 
 # Test coverage reports
 coverage
+
+# Database dumps of scripts/db-backup.sh
+backups

@@ -1,0 +1,72 @@
+# Operations
+
+Day-to-day care of a MatGuard server that runs `docker-compose.prod.yml`.
+Commands are run from the folder of the compose file.
+
+## Backups
+
+Everything the application knows is in its MySQL database: the facility,
+the equipment, the accounts, the requests and their reports. The containers
+themselves hold nothing worth saving.
+
+### Taking a dump
+
+```sh
+scripts/db-backup.sh
+```
+
+The script writes `backups/matguard-YYYYmmdd-HHMMSS.sql.gz` and deletes the
+dumps older than 14 days. A dump is consistent without stopping the
+application (`mysqldump --single-transaction` on InnoDB tables), so it can
+run at any hour.
+
+| Variable       | Default                   | Meaning                       |
+| -------------- | ------------------------- | ----------------------------- |
+| `BACKUP_DIR`   | `backups`                 | Where the dumps are written   |
+| `KEEP_DAYS`    | `14`                      | Age after which a dump is cut |
+| `COMPOSE_FILE` | `docker-compose.prod.yml` | The stack to dump             |
+
+### Every night
+
+Add a line to the crontab of the account that runs Docker (`crontab -e`),
+with the folder of the deployment:
+
+```cron
+0 2 * * * cd /srv/matguard && scripts/db-backup.sh >> backups/backup.log 2>&1
+```
+
+### Off the server
+
+A dump on the same disk as the database is lost with it. Copy `backups/` to
+another machine or to object storage after each run, for example:
+
+```sh
+rsync -a backups/ backup-host:/srv/backups/matguard/
+```
+
+Keep at least one copy a month for a year: a mistake can go unnoticed for
+weeks.
+
+### Restoring
+
+```sh
+scripts/db-restore.sh backups/matguard-20250601-020000.sql.gz
+```
+
+The script checks that the archive is whole, asks for confirmation, stops
+the API, replaces the tables with those of the dump and starts the API
+again.
+
+Try a restore on a spare machine from time to time. A backup that has never
+been restored is a hope, not a backup.
+
+### After a restore
+
+The dump carries the list of migrations applied when it was taken. The API
+applies the pending ones each time it starts, so a dump taken before an
+update is brought up to date when the script starts the API again. To see
+where the database stands:
+
+```sh
+docker compose -f docker-compose.prod.yml exec api node scripts/migrate.js status
+```

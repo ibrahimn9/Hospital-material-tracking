@@ -70,3 +70,43 @@ where the database stands:
 ```sh
 docker compose -f docker-compose.prod.yml exec api node scripts/migrate.js status
 ```
+
+## Releases
+
+Versions follow [semantic versioning](https://semver.org): `0.y.z` while the
+application settles, a new `y` for changes that need care when updating (a
+setting renamed, a migration that takes time), a new `z` for fixes.
+
+### Cutting a release
+
+From an up-to-date `master` with green checks:
+
+```sh
+git tag -a v0.2.0 -m "MatGuard 0.2.0"
+git push origin v0.2.0
+```
+
+The tag starts the release workflow (`.github/workflows/release.yml`). It
+runs every check of CI again, the browser journeys included. Only if they
+pass does it publish two images to the GitHub Container Registry, each
+tagged `0.2.0`, `0.2` and `latest`:
+
+- `ghcr.io/<owner>/matguard-api`
+- `ghcr.io/<owner>/matguard-web`
+
+It then opens a GitHub release for the tag, with notes listing the changes
+since the last one.
+
+### Updating a server
+
+Take a dump first, then move to the new version and rebuild:
+
+```sh
+scripts/db-backup.sh
+git fetch --tags
+git checkout v0.2.0
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+The API applies the new migrations as it starts. If the update goes wrong,
+check out the previous tag, rebuild, and restore the dump taken just before.

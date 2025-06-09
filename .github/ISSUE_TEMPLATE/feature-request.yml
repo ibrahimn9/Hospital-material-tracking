@@ -1,0 +1,34 @@
+name: Feature request
+description: An idea that would make MatGuard more useful.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The need
+      description: What you are trying to do, and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: How it could work, from the point of view of the people using it.
+    validations:
+      required: true
+  - type: dropdown
+    id: roles
+    attributes:
+      label: Who it is for
+      multiple: true
+      options:
+        - Administrators
+        - Technicians
+        - Staff
+        - People running the server
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Other ways you considered

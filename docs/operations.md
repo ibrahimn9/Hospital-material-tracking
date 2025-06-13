@@ -81,10 +81,15 @@ setting renamed, a migration that takes time), a new `z` for fixes.
 
 From an up-to-date `master` with green checks:
 
-```sh
-git tag -a v0.2.0 -m "MatGuard 0.2.0"
-git push origin v0.2.0
-```
+1. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [0.2.0] - <date>`,
+   start a new empty `## [Unreleased]` above it, and update the links at
+   the bottom. Commit it.
+2. Tag that commit and push the tag:
+
+   ```sh
+   git tag -a v0.2.0 -m "MatGuard 0.2.0"
+   git push origin v0.2.0
+   ```
 
 The tag starts the release workflow (`.github/workflows/release.yml`). It
 runs every check of CI again, the browser journeys included. Only if they
@@ -94,8 +99,9 @@ tagged `0.2.0`, `0.2` and `latest`:
 - `ghcr.io/<owner>/matguard-api`
 - `ghcr.io/<owner>/matguard-web`
 
-It then opens a GitHub release for the tag, with notes listing the changes
-since the last one.
+It then opens a GitHub release for the tag, with the section of the
+changelog as its notes. A tag with no section in the changelog fails at
+that step.
 
 ### Updating a server
 

@@ -23,8 +23,8 @@
     "test:e2e": "npm test -w e2e",
     "build": "npm run build -w frontend",
     "lint": "npm run lint --workspaces --if-present",
-    "format": "prettier --write backend frontend e2e",
-    "format:check": "prettier --check backend frontend e2e",
+    "format": "prettier --write backend frontend e2e scripts",
+    "format:check": "prettier --check backend frontend e2e scripts",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "devDependencies": {

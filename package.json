@@ -14,6 +14,7 @@
     "e2e"
   ],
   "scripts": {
+    "prepare": "husky",
     "dev": "concurrently --kill-others-on-fail --names api,web --prefix-colors blue,magenta \"npm run dev:api\" \"npm run dev:web\"",
     "dev:api": "npm run dev -w backend",
     "dev:web": "npm run dev -w frontend",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "concurrently": "9.0.1",
+    "husky": "9.1.7",
     "prettier": "3.5.2"
   }
 }

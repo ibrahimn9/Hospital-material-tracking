@@ -1,0 +1,252 @@
+openapi: 3.0.3
+info:
+  title: MatGuard API
+  version: 0.1.0
+  description: |
+    Inventory of the IT equipment of a health facility, with the repair
+    requests of the staff and the reports of the technicians.
+
+    **Sessions.** `POST /auth/login` sets an httpOnly cookie named `jwt`;
+    every other route except `/health` needs it. Browsers send it on their
+    own: call the API with credentials included.
+
+    **Roles.** Each account has a type: `admin`, `technicien` or
+    `utilisateur` (staff). A route open to some types only answers 403 to
+    the others.
+
+    **Errors.** Every error is a JSON object with `status` (`fail` for 4xx,
+    `error` for 5xx) and a `message` in French that can be shown as is.
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: /api/v1
+security:
+  - session: []
+tags:
+  - name: Health
+  - name: Session
+    description: Sign in and out, and the signed-in account
+  - name: Places
+    description: Structures, services, offices and rooms of the facility
+  - name: Equipment
+  - name: Requests
+    description: Repair requests and their workflow
+  - name: Reports
+  - name: Accounts
+    description: Administrators only
+  - name: Dashboard
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Whether the API and its database answer
+      security: []
+      responses:
+        "200":
+          description: Ready to serve
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        "503":
+          description: The database does not answer
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+
+  /auth/login:
+    post:
+      tags: [Session]
+      summary: Sign in
+      description: |
+        Sets the session cookie. Attempts are limited per IP address
+        (`LOGIN_ATTEMPTS` in 15 minutes); past the limit the answer is 429.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string, example: technicien }
+                password: { type: string, format: password }
+      responses:
+        "200":
+          description: Signed in
+          headers:
+            Set-Cookie:
+              description: The session cookie, httpOnly and SameSite
+              schema: { type: string, example: jwt=eyJ...; Path=/; HttpOnly; SameSite=Lax }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionAnswer" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401":
+          description: Wrong username or password
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429":
+          description: Too many attempts from this address
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /auth/me:
+    get:
+      tags: [Session]
+      summary: The signed-in account
+      responses:
+        "200":
+          description: The account of the session
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionAnswer" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
+  /auth/logout:
+    post:
+      tags: [Session]
+      summary: Sign out
+      description: Clears the session cookie. Works without a session too.
+      security: []
+      responses:
+        "204":
+          description: Signed out
+
+  /auth/password:
+    patch:
+      tags: [Session]
+      summary: Change one's own password
+      description: |
+        Ends every other session of the account; this one goes on with a
+        fresh cookie. The new password needs 8 characters or more, with
+        letters and digits.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string, format: password }
+                newPassword: { type: string, format: password, minLength: 8 }
+      responses:
+        "204":
+          description: Changed
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
+  /auth/profile:
+    patch:
+      tags: [Session]
+      summary: Change one's own name
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nom: { type: string, maxLength: 60 }
+                prenom: { type: string, maxLength: 60 }
+      responses:
+        "200":
+          description: The account with its new name
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionAnswer" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: jwt
+      description: Set by `POST /auth/login`.
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+
+  responses:
+    Invalid:
+      description: A field is missing or wrong; the message lists each problem
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { status: fail, message: Le nom de la salle est requis (100 caractères au plus). }
+    Unauthenticated:
+      description: No session, or one that expired or was ended
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: The account type may not do this
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Nothing with this id, or nothing the account may see
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: The change clashes with existing data, such as a name taken or rows that depend on it
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Deleted:
+      description: Deleted
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: { type: string }
+
+  schemas:
+    Error:
+      type: object
+      required: [status, message]
+      properties:
+        status: { type: string, enum: [fail, error] }
+        message: { type: string, example: Nom d'utilisateur ou mot de passe incorrect }
+
+    Health:
+      type: object
+      properties:
+        status: { type: string, enum: [ok, unavailable] }
+        database: { type: string, enum: [up, down] }
+        uptime: { type: integer, description: Seconds since the API started }
+
+    AccountType:
+      type: string
+      enum: [admin, technicien, utilisateur]
+
+    SessionAnswer:
+      type: object
+      properties:
+        status: { type: string, enum: [success] }
+        data:
+          type: object
+          properties:
+            user: { $ref: "#/components/schemas/SessionUser" }
+
+    SessionUser:
+      type: object
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        type: { $ref: "#/components/schemas/AccountType" }
+        nom: { type: string, nullable: true }
+        prenom: { type: string, nullable: true }

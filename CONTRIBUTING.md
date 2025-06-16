@@ -44,6 +44,11 @@ when its files change.
 
 ## Checks
 
+`npm ci` installs two git hooks with husky. Before each commit, the staged
+files are formatted with Prettier and linted with ESLint; the commit message
+is then checked against the rules below. A hook that fails stops the commit
+and says why.
+
 CI runs these on every push and pull request; run them before you push:
 
 ```sh

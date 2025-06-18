@@ -475,6 +475,158 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
 
+  /materials:
+    get:
+      tags: [Equipment]
+      summary: One page of the equipment matching the filters
+      description: Sorted by name. Every filter is optional and they add up.
+      parameters:
+        - {
+            name: q,
+            in: query,
+            description: Text in the name,
+            model or description,
+            schema: { type: string, maxLength: 100 },
+          }
+        - { name: type, in: query, schema: { $ref: "#/components/schemas/MaterialType" } }
+        - { name: stateID, in: query, schema: { $ref: "#/components/schemas/StateId" } }
+        - {
+            name: respID,
+            in: query,
+            description: The account in charge,
+            schema: { type: integer, minimum: 1 },
+          }
+        - { name: salleID, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: bureauID, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: servID, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: structureID, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        "200":
+          description: The page and where it stands
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/MaterialDetails" }
+                  meta: { $ref: "#/components/schemas/PageMeta" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+    post:
+      tags: [Equipment]
+      summary: Add a piece of equipment
+      description: Administrators only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaterialInput" }
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Material" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /materials/export:
+    get:
+      tags: [Equipment]
+      summary: The equipment matching the filters, as a CSV file
+      description: |
+        Administrators and technicians. Takes the filters of the list, without
+        paging. Semicolon-separated with a byte order mark, as spreadsheets set
+        to French expect; the file is named `inventaire-YYYY-MM-DD.csv`.
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: type, in: query, schema: { $ref: "#/components/schemas/MaterialType" } }
+        - { name: stateID, in: query, schema: { $ref: "#/components/schemas/StateId" } }
+        - { name: respID, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: salleID, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: bureauID, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: servID, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: structureID, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: The CSV file
+          headers:
+            Content-Disposition:
+              schema: { type: string, example: attachment; filename="inventaire-2025-06-01.csv" }
+          content:
+            text/csv:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /materials/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Equipment]
+      summary: One piece of equipment, with its place and the person in charge
+      responses:
+        "200":
+          description: The item
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MaterialDetails" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Equipment]
+      summary: Change a piece of equipment
+      description: Administrators only. Send the fields to change; a null description clears it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MaterialChanges" }
+      responses:
+        "200":
+          description: Changed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Material" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Equipment]
+      summary: Delete a piece of equipment
+      description: Administrators only.
+      responses:
+        "200": { $ref: "#/components/responses/Deleted" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /materials/{id}/history:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Equipment]
+      summary: The repair requests about a piece of equipment, latest first
+      description: Administrators and technicians.
+      responses:
+        "200":
+          description: The requests, each with its technician and report
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/HistoryEntry" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
 components:
   securitySchemes:
     session:
@@ -639,3 +791,128 @@ components:
       properties:
         salleName: { type: string, minLength: 1, maxLength: 100 }
         bureauID: { type: integer, minimum: 1, description: The office it belongs to }
+
+    MaterialType:
+      type: string
+      enum: [Ordinateur, Imprimante, Autre]
+
+    StateId:
+      type: integer
+      enum: [1, 2, 3]
+      description: 1 actif, 2 endommagé, 3 maintenance
+
+    PageMeta:
+      type: object
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer, description: Items matching the filters, on every page }
+        pages: { type: integer }
+
+    PersonName:
+      type: object
+      nullable: true
+      properties:
+        nom: { type: string }
+        prenom: { type: string }
+
+    AccountRef:
+      type: object
+      nullable: true
+      properties:
+        userId: { type: integer }
+        username: { type: string }
+        Personne: { $ref: "#/components/schemas/PersonName" }
+
+    Material:
+      type: object
+      properties:
+        materialID: { type: integer }
+        materialName: { type: string, example: PC accueil }
+        model: { type: string, example: Dell OptiPlex 7010 }
+        type: { $ref: "#/components/schemas/MaterialType" }
+        stateID: { $ref: "#/components/schemas/StateId" }
+        salleID: { type: integer }
+        respID: { type: integer, description: The account in charge of it }
+        desc: { type: string, nullable: true }
+
+    MaterialDetails:
+      allOf:
+        - $ref: "#/components/schemas/Material"
+        - type: object
+          properties:
+            State:
+              type: object
+              properties:
+                stateName: { type: string, example: actif }
+            Salle:
+              type: object
+              description: The room, inside its office, service and structure
+              properties:
+                salleID: { type: integer }
+                salleName: { type: string }
+                Bureau:
+                  type: object
+                  properties:
+                    bureauID: { type: integer }
+                    bureauName: { type: string }
+                    Service:
+                      type: object
+                      properties:
+                        servID: { type: integer }
+                        serviceName: { type: string }
+                        Structure:
+                          type: object
+                          properties:
+                            structureID: { type: integer }
+                            structureName: { type: string }
+            Compte: { $ref: "#/components/schemas/AccountRef" }
+
+    MaterialInput:
+      type: object
+      required: [materialName, model, type, stateID, salleID, respID]
+      properties:
+        materialName: { type: string, minLength: 1, maxLength: 100 }
+        model: { type: string, minLength: 1, maxLength: 100 }
+        type: { $ref: "#/components/schemas/MaterialType" }
+        stateID: { $ref: "#/components/schemas/StateId" }
+        salleID: { type: integer, minimum: 1 }
+        respID: { type: integer, minimum: 1 }
+        desc: { type: string, maxLength: 255, nullable: true }
+
+    MaterialChanges:
+      type: object
+      properties:
+        materialName: { type: string, minLength: 1, maxLength: 100 }
+        model: { type: string, minLength: 1, maxLength: 100 }
+        type: { $ref: "#/components/schemas/MaterialType" }
+        stateID: { $ref: "#/components/schemas/StateId" }
+        salleID: { type: integer, minimum: 1 }
+        respID: { type: integer, minimum: 1 }
+        desc: { type: string, maxLength: 255, nullable: true }
+
+    HistoryEntry:
+      type: object
+      properties:
+        id: { type: integer }
+        type: { $ref: "#/components/schemas/MaterialType" }
+        desc: { type: string, nullable: true }
+        status: { $ref: "#/components/schemas/RequestStatus" }
+        remarque: { type: string, nullable: true, description: The reason of a refusal }
+        date: { type: string, format: date-time }
+        takenAt: { type: string, format: date-time, nullable: true }
+        closedAt: { type: string, format: date-time, nullable: true }
+        technicien: { $ref: "#/components/schemas/AccountRef" }
+        Rapport: { $ref: "#/components/schemas/ReportSummary" }
+
+    RequestStatus:
+      type: string
+      enum: [en_attente, en_cours, terminee, rejetee]
+
+    ReportSummary:
+      type: object
+      nullable: true
+      properties:
+        id: { type: integer }
+        context: { type: string, description: What was done }
+        date: { type: string, format: date-time }

@@ -163,6 +163,318 @@ paths:
         "400": { $ref: "#/components/responses/Invalid" }
         "401": { $ref: "#/components/responses/Unauthenticated" }
 
+  /structures:
+    get:
+      tags: [Places]
+      summary: Every structure of the facility
+      responses:
+        "200":
+          description: The structures
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Structure" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+    post:
+      tags: [Places]
+      summary: Add a structure
+      description: Administrators only. Names are unique.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StructureInput" }
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Structure" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /structures/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Places]
+      summary: One structure
+      responses:
+        "200":
+          description: The structure
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Structure" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Places]
+      summary: Change a structure
+      description: Administrators only. Send the fields to change.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StructureChanges" }
+      responses:
+        "200":
+          description: Changed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Structure" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [Places]
+      summary: Delete a structure
+      description: Administrators only. Refused with 409 while services depend on it.
+      responses:
+        "200": { $ref: "#/components/responses/Deleted" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /services:
+    get:
+      tags: [Places]
+      summary: Every service of the facility
+      responses:
+        "200":
+          description: The services
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Service" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+    post:
+      tags: [Places]
+      summary: Add a service
+      description: Administrators only. Names are unique within their structure.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ServiceInput" }
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Service" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /services/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Places]
+      summary: One service
+      responses:
+        "200":
+          description: The service
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Service" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Places]
+      summary: Change a service
+      description: Administrators only. Send the fields to change.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ServiceChanges" }
+      responses:
+        "200":
+          description: Changed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Service" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [Places]
+      summary: Delete a service
+      description: Administrators only. Refused with 409 while offices depend on it.
+      responses:
+        "200": { $ref: "#/components/responses/Deleted" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /bureaux:
+    get:
+      tags: [Places]
+      summary: Every office of the facility
+      responses:
+        "200":
+          description: The offices
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Bureau" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+    post:
+      tags: [Places]
+      summary: Add an office
+      description: Administrators only. Names are unique within their service.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BureauInput" }
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Bureau" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /bureaux/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Places]
+      summary: One office
+      responses:
+        "200":
+          description: The office
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Bureau" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Places]
+      summary: Change an office
+      description: Administrators only. Send the fields to change.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BureauChanges" }
+      responses:
+        "200":
+          description: Changed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Bureau" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [Places]
+      summary: Delete an office
+      description: Administrators only. Refused with 409 while rooms depend on it.
+      responses:
+        "200": { $ref: "#/components/responses/Deleted" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /salles:
+    get:
+      tags: [Places]
+      summary: Every room of the facility
+      responses:
+        "200":
+          description: The rooms
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Salle" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+    post:
+      tags: [Places]
+      summary: Add a room
+      description: Administrators only. Names are unique within their office.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SalleInput" }
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Salle" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /salles/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Places]
+      summary: One room
+      responses:
+        "200":
+          description: The room
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Salle" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Places]
+      summary: Change a room
+      description: Administrators only. Send the fields to change.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SalleChanges" }
+      responses:
+        "200":
+          description: Changed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Salle" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [Places]
+      summary: Delete a room
+      description: Administrators only. Refused with 409 while equipment depends on it.
+      responses:
+        "200": { $ref: "#/components/responses/Deleted" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
 components:
   securitySchemes:
     session:
@@ -250,3 +562,80 @@ components:
         type: { $ref: "#/components/schemas/AccountType" }
         nom: { type: string, nullable: true }
         prenom: { type: string, nullable: true }
+
+    Structure:
+      type: object
+      properties:
+        structureID: { type: integer }
+        structureName: { type: string, example: Hôpital central }
+
+    StructureInput:
+      type: object
+      required: [structureName]
+      properties:
+        structureName: { type: string, minLength: 1, maxLength: 100, example: Hôpital central }
+
+    StructureChanges:
+      type: object
+      properties:
+        structureName: { type: string, minLength: 1, maxLength: 100 }
+
+    Service:
+      type: object
+      properties:
+        servID: { type: integer }
+        serviceName: { type: string, example: Radiologie }
+        structureID: { type: integer, description: The structure it belongs to }
+
+    ServiceInput:
+      type: object
+      required: [serviceName, structureID]
+      properties:
+        serviceName: { type: string, minLength: 1, maxLength: 100, example: Radiologie }
+        structureID: { type: integer, minimum: 1, description: The structure it belongs to }
+
+    ServiceChanges:
+      type: object
+      properties:
+        serviceName: { type: string, minLength: 1, maxLength: 100 }
+        structureID: { type: integer, minimum: 1, description: The structure it belongs to }
+
+    Bureau:
+      type: object
+      properties:
+        bureauID: { type: integer }
+        bureauName: { type: string, example: Bureau des admissions }
+        servID: { type: integer, description: The service it belongs to }
+
+    BureauInput:
+      type: object
+      required: [bureauName, servID]
+      properties:
+        bureauName: { type: string, minLength: 1, maxLength: 100, example: Bureau des admissions }
+        servID: { type: integer, minimum: 1, description: The service it belongs to }
+
+    BureauChanges:
+      type: object
+      properties:
+        bureauName: { type: string, minLength: 1, maxLength: 100 }
+        servID: { type: integer, minimum: 1, description: The service it belongs to }
+
+    Salle:
+      type: object
+      properties:
+        salleID: { type: integer }
+        salleName: { type: string, example: Salle de radio }
+        bureauID: { type: integer, description: The office it belongs to }
+
+    SalleInput:
+      type: object
+      required: [salleName, bureauID]
+      properties:
+        salleName: { type: string, minLength: 1, maxLength: 100, example: Salle de radio }
+        bureauID: { type: integer, minimum: 1, description: The office it belongs to }
+
+    SalleChanges:
+      type: object
+      properties:
+        salleName: { type: string, minLength: 1, maxLength: 100 }
+        bureauID: { type: integer, minimum: 1, description: The office it belongs to }

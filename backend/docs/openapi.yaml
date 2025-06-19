@@ -627,6 +627,310 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  /demandes:
+    get:
+      tags: [Requests]
+      summary: The repair requests, latest first
+      description: Administrators and technicians get every request; staff get their own.
+      responses:
+        "200":
+          description: The requests, with their author, item, technician and report
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/RequestDetails" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+    post:
+      tags: [Requests]
+      summary: File a repair request
+      description: The author is the signed-in account. The request starts out waiting (`en_attente`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type: { $ref: "#/components/schemas/MaterialType" }
+                desc: { type: string, maxLength: 255, nullable: true, example: Écran noir au démarrage }
+                materialID:
+                  type: integer
+                  minimum: 1
+                  nullable: true
+                  description: The item it is about; null when it is not in the inventory
+      responses:
+        "201":
+          description: Filed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Request" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
+  /demandes/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Requests]
+      summary: One repair request
+      description: Someone else's request is answered 404 to staff.
+      responses:
+        "200":
+          description: The request
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequestDetails" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Requests]
+      summary: Change the text of a request
+      description: Administrators and technicians. The status only moves through take, reject and close.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type: { $ref: "#/components/schemas/MaterialType" }
+                desc: { type: string, maxLength: 255, nullable: true }
+                remarque: { type: string, maxLength: 255, nullable: true }
+      responses:
+        "200":
+          description: Changed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Request" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Requests]
+      summary: Withdraw or delete a request
+      description: |
+        Its author may withdraw it while it waits (409 once taken). An
+        administrator may delete any request.
+      responses:
+        "204":
+          description: Deleted
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /demandes/{id}/take:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [Requests]
+      summary: Take a waiting request
+      description: |
+        Administrators and technicians. Moves it from `en_attente` to
+        `en_cours`, assigned to the caller, or to the technician an
+        administrator names. 409 from any other status.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                technicianId:
+                  type: integer
+                  minimum: 1
+                  description: Administrators only, the technician to hand it to
+      responses:
+        "200":
+          description: The request after the step
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Request" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /demandes/{id}/reject:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [Requests]
+      summary: Refuse a request, saying why
+      description: |
+        Administrators and technicians; once taken, only its technician or
+        an administrator. Moves it from `en_attente` or `en_cours` to
+        `rejetee`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [remarque]
+              properties:
+                remarque: { type: string, minLength: 1, maxLength: 255, example: Doublon de la demande 12 }
+      responses:
+        "200":
+          description: The request after the step
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Request" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /demandes/{id}/close:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [Requests]
+      summary: Close a request with the report of the work done
+      description: |
+        Its technician or an administrator. Moves it from `en_cours` to
+        `terminee` and writes the report, signed by the caller.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [context]
+              properties:
+                context:
+                  type: string
+                  minLength: 1
+                  maxLength: 5000
+                  example: Câble d'alimentation de l'écran remplacé, test concluant.
+      responses:
+        "200":
+          description: The request after the step
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClosedRequest" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /rapports:
+    get:
+      tags: [Reports]
+      summary: The reports of the closed requests
+      description: Administrators and technicians read every report; staff those on their own requests.
+      responses:
+        "200":
+          description: The reports, with their author and request
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Report" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
+  /comptes:
+    get:
+      tags: [Accounts]
+      summary: Every account, by username
+      responses:
+        "200":
+          description: The accounts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Account" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      tags: [Accounts]
+      summary: Create an account with its person
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Account" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /comptes/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Accounts]
+      summary: One account
+      responses:
+        "200":
+          description: The account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Account" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Accounts]
+      summary: Change an account
+      description: Send the fields to change. The password is kept unless a new one is sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountChanges" }
+      responses:
+        "200":
+          description: Changed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Account" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [Accounts]
+      summary: Delete an account and its person
+      description: Refused with 400 for one's own account, and with 409 while it is in charge of equipment.
+      responses:
+        "200": { $ref: "#/components/responses/Deleted" }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /dashboard:
+    get:
+      tags: [Dashboard]
+      summary: The figures of the home pages
+      description: |
+        The equipment counts cover the whole inventory. The request counts
+        cover every request for administrators and technicians, and their
+        own for staff.
+      responses:
+        "200":
+          description: The figures
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Dashboard" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
 components:
   securitySchemes:
     session:
@@ -916,3 +1220,150 @@ components:
         id: { type: integer }
         context: { type: string, description: What was done }
         date: { type: string, format: date-time }
+
+    Request:
+      type: object
+      properties:
+        id: { type: integer }
+        idCompte: { type: integer, description: The author }
+        type: { $ref: "#/components/schemas/MaterialType" }
+        desc: { type: string, nullable: true }
+        remarque: { type: string, nullable: true, description: The reason of a refusal }
+        status: { $ref: "#/components/schemas/RequestStatus" }
+        materialID: { type: integer, nullable: true }
+        assignedTo: { type: integer, nullable: true, description: The technician }
+        date: { type: string, format: date-time, description: When it was filed }
+        takenAt: { type: string, format: date-time, nullable: true }
+        closedAt: { type: string, format: date-time, nullable: true }
+
+    RequestDetails:
+      allOf:
+        - $ref: "#/components/schemas/Request"
+        - type: object
+          properties:
+            Compte: { $ref: "#/components/schemas/AccountRef" }
+            Material:
+              type: object
+              nullable: true
+              properties:
+                materialID: { type: integer }
+                materialName: { type: string }
+                model: { type: string }
+                type: { $ref: "#/components/schemas/MaterialType" }
+            technicien: { $ref: "#/components/schemas/AccountRef" }
+            Rapport:
+              allOf:
+                - $ref: "#/components/schemas/ReportSummary"
+                - type: object
+                  properties:
+                    Compte: { $ref: "#/components/schemas/AccountRef" }
+
+    ClosedRequest:
+      allOf:
+        - $ref: "#/components/schemas/Request"
+        - type: object
+          properties:
+            rapport: { $ref: "#/components/schemas/Report" }
+
+    Report:
+      type: object
+      properties:
+        id: { type: integer }
+        idDemande: { type: integer }
+        idCompte: { type: integer, description: The technician who wrote it }
+        context: { type: string }
+        date: { type: string, format: date-time }
+
+    Account:
+      type: object
+      properties:
+        userId: { type: integer }
+        username: { type: string }
+        typeID: { type: integer }
+        persID: { type: integer, nullable: true }
+        Type:
+          type: object
+          properties:
+            TypeName: { $ref: "#/components/schemas/AccountType" }
+        Personne:
+          type: object
+          nullable: true
+          properties:
+            nom: { type: string }
+            prenom: { type: string }
+            date_naissance: { type: string, format: date }
+
+    AccountInput:
+      type: object
+      required: [username, password, typeName, nom, prenom, date_naissance]
+      properties:
+        username: { type: string, pattern: "^[A-Za-z0-9._-]{3,50}$", example: nkaci }
+        password:
+          type: string
+          format: password
+          minLength: 8
+          description: 8 characters or more, with letters and digits
+        typeName: { $ref: "#/components/schemas/AccountType" }
+        nom: { type: string, minLength: 1, maxLength: 60 }
+        prenom: { type: string, minLength: 1, maxLength: 60 }
+        date_naissance: { type: string, format: date, example: 1991-03-14 }
+
+    AccountChanges:
+      type: object
+      properties:
+        username: { type: string, pattern: "^[A-Za-z0-9._-]{3,50}$" }
+        password: { type: string, format: password, minLength: 8 }
+        typeName: { $ref: "#/components/schemas/AccountType" }
+        nom: { type: string, minLength: 1, maxLength: 60 }
+        prenom: { type: string, minLength: 1, maxLength: 60 }
+        date_naissance: { type: string, format: date }
+
+    Dashboard:
+      type: object
+      properties:
+        materials:
+          type: object
+          properties:
+            total: { type: integer }
+            byState:
+              type: array
+              items:
+                type: object
+                properties:
+                  stateID: { type: integer }
+                  stateName: { type: string }
+                  count: { type: integer }
+            byType:
+              type: array
+              items:
+                type: object
+                properties:
+                  type: { $ref: "#/components/schemas/MaterialType" }
+                  count: { type: integer }
+            byStructure:
+              type: array
+              items:
+                type: object
+                properties:
+                  structureID: { type: integer }
+                  structureName: { type: string }
+                  count: { type: integer }
+        demandes:
+          type: object
+          properties:
+            open: { type: integer, description: Waiting and under way }
+            byStatus:
+              type: object
+              properties:
+                en_attente: { type: integer }
+                en_cours: { type: integer }
+                terminee: { type: integer }
+                rejetee: { type: integer }
+            perMonth:
+              type: array
+              description: The last twelve months, oldest first
+              items:
+                type: object
+                properties:
+                  month: { type: string, example: 2025-05 }
+                  count: { type: integer }

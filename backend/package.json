@@ -34,7 +34,8 @@
     "pino": "9.6.0",
     "pino-http": "10.4.0",
     "sequelize": "6.37.3",
-    "umzug": "3.8.1"
+    "umzug": "3.8.1",
+    "yaml": "2.8.0"
   },
   "devDependencies": {
     "@eslint/js": "9.9.1",

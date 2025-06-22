@@ -31,6 +31,8 @@ tested and deployed.
 - Tests: API integration and unit tests on jest, web tests on vitest,
   browser journeys on Playwright, with coverage floors, all run in CI.
 - A release workflow that publishes images when a version is tagged.
+- An OpenAPI document of every route, served with Swagger UI at
+  `/api/docs`.
 - A contributing guide, a security policy, a code of conduct, and issue and
   pull request templates.
 
@@ -39,7 +41,7 @@ tested and deployed.
 - Sessions live in an httpOnly, SameSite cookie that expires after
   `SESSION_HOURS`, and the web app restores them from `GET /auth/me`.
 - Every route checks the account type, and staff only see their own
-  equipment, requests and reports.
+  requests and reports.
 - The API validates every input and answers with consistent errors: 4xx
   for what the client can fix, and no internal details in 500s.
 - The equipment and accounts are served at `/api/v1/materials` and

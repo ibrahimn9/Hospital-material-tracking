@@ -13,7 +13,7 @@ const canSee = (user, demande) => isStaff(user) || demande.idCompte === user.use
 const findVisible = async (user, id, options) => {
   const demande = await Demande.findByPk(id, options);
   // Someone else's request is reported as missing, not as forbidden.
-  if (!demande || !canSee(user, demande)) throw new ApiError("Demande not found", 404);
+  if (!demande || !canSee(user, demande)) throw new ApiError("Demande non trouvée", 404);
   return demande;
 };
 
@@ -96,7 +96,7 @@ exports.deleteDemande = catchAsync(async (req, res) => {
 const act = (id, action, apply) =>
   sequelize.transaction(async (transaction) => {
     const demande = await Demande.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
-    if (!demande) throw new ApiError("Demande not found", 404);
+    if (!demande) throw new ApiError("Demande non trouvée", 404);
     demande.status = transition(demande.status, action);
     await apply(demande, transaction);
     await demande.save({ transaction });

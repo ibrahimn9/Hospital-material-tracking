@@ -122,7 +122,7 @@ exports.updateMaterial = catchAsync(async (req, res) => {
 exports.deleteMaterial = catchAsync(async (req, res) => {
   const material = await findOr404(req.params.id);
   await material.destroy();
-  res.status(200).json({ message: "Material deleted successfully" });
+  res.status(200).json({ message: "Matériel supprimé avec succès" });
 });
 
 /**

@@ -81,11 +81,11 @@ const FACILITY = [
   },
 ];
 
-// [type, name, model, room, state]
+// [type, name, model, room, state, in charge: the technician unless "utilisateur"]
 const EQUIPMENT = [
   ["Ordinateur", "PC direction", "Dell OptiPlex 7090", "Bureau du directeur", "actif"],
-  ["Imprimante", "Imprimante secrétariat", "HP LaserJet Pro M404dn", "Secrétariat", "actif"],
-  ["Ordinateur", "PC secrétariat", "Lenovo ThinkCentre M70q", "Secrétariat", "endommage"],
+  ["Imprimante", "Imprimante secrétariat", "HP LaserJet Pro M404dn", "Secrétariat", "actif", "utilisateur"],
+  ["Ordinateur", "PC secrétariat", "Lenovo ThinkCentre M70q", "Secrétariat", "endommage", "utilisateur"],
   ["Autre", "Serveur de fichiers", "Dell PowerEdge T150", "Salle serveurs", "actif"],
   ["Autre", "Onduleur", "APC Smart-UPS 1500", "Salle serveurs", "maintenance"],
   ["Ordinateur", "PC atelier", "HP ProDesk 400 G7", "Atelier", "actif"],
@@ -135,14 +135,15 @@ const seedDemo = async () => {
     }
   }
 
-  for (const [type, materialName, model, room, state] of EQUIPMENT) {
+  // The staff account looks after the secretariat, the technician the rest.
+  for (const [type, materialName, model, room, state, inCharge] of EQUIPMENT) {
     await Material.create({
       type,
       materialName,
       model,
       salleID: salles[room],
       stateID: STATES[state],
-      respID: technicien.userId,
+      respID: (inCharge === "utilisateur" ? utilisateur : technicien).userId,
     });
   }
 

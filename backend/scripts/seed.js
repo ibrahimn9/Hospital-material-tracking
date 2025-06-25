@@ -148,18 +148,17 @@ const seedDemo = async () => {
   }
 
   const day = (n) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
-  await Demande.create({
-    idCompte: utilisateur.userId,
-    type: "Ordinateur",
-    desc: "Le PC du secrétariat redémarre tout seul plusieurs fois par jour.",
-    date: day(6),
-  });
+  const itemNamed = async (materialName) => (await Material.findOne({ where: { materialName } })).materialID;
+  const printer = await itemNamed("Imprimante secrétariat");
+  const pc = await itemNamed("PC secrétariat");
+
+  // One request in each status, all filed by the staff account.
   const done = await Demande.create({
     idCompte: utilisateur.userId,
+    materialID: printer,
     type: "Imprimante",
     desc: "Bourrage papier à chaque impression recto verso.",
     date: day(12),
-    remarque: "Rouleau d'entraînement usé, remplacé.",
     status: "terminee",
     assignedTo: technicien.userId,
     takenAt: day(11),
@@ -171,8 +170,35 @@ const seedDemo = async () => {
     date: day(10),
     context: "Rouleau d'entraînement remplacé et imprimante nettoyée. Tests recto verso concluants.",
   });
+  await Demande.create({
+    idCompte: utilisateur.userId,
+    materialID: printer,
+    type: "Imprimante",
+    desc: "Remplacer la cartouche de toner.",
+    date: day(9),
+    status: "rejetee",
+    remarque: "Les cartouches se changent au secrétariat : il en reste deux dans l'armoire.",
+    closedAt: day(9),
+  });
+  await Demande.create({
+    idCompte: utilisateur.userId,
+    materialID: pc,
+    type: "Ordinateur",
+    desc: "Le PC du secrétariat redémarre tout seul plusieurs fois par jour.",
+    date: day(6),
+    status: "en_cours",
+    assignedTo: technicien.userId,
+    takenAt: day(5),
+  });
+  await Demande.create({
+    idCompte: utilisateur.userId,
+    materialID: null,
+    type: "Autre",
+    desc: "Le lecteur de badges de la salle d'attente ne répond plus.",
+    date: day(1),
+  });
   console.log(
-    `demo: ${Object.keys(salles).length} rooms, ${EQUIPMENT.length} pieces of equipment, 2 requests`,
+    `demo: ${Object.keys(salles).length} rooms, ${EQUIPMENT.length} pieces of equipment, 4 requests`,
   );
 };
 

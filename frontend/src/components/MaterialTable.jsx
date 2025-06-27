@@ -97,12 +97,13 @@ const MaterialTable = ({ query }) => {
                 <tr key={material.materialID} className="border-b border-lightGray last:border-0">
                   <td className="p-3">
                     <div className="flex items-center gap-3">
-                      <img src={pictureOf(material.type)} className="w-12 h-12 object-contain" alt="" />
+                      <img
+                        src={pictureOf(material.type)}
+                        className="w-12 h-12 object-contain shrink-0"
+                        alt=""
+                      />
                       <div>
-                        <Link
-                          to={String(material.materialID)}
-                          className="whitespace-nowrap text-primary hover:underline"
-                        >
+                        <Link to={String(material.materialID)} className="text-primary hover:underline">
                           {material.materialName}
                         </Link>
                         <p className="text-sm text-gray-500">{material.model}</p>

@@ -79,26 +79,27 @@ export const useResourceMutations = (resource) => {
 /**
  * The workflow steps of a request: take, reject (with a remark) and close
  * (with the report). Each refreshes the requests, the reports, the history
- * of the equipment and the dashboard.
+ * of the equipment and the dashboard, even when it fails: a 409 means
+ * someone else moved the request first, and the list should show it.
  */
 export const useDemandeActions = () => {
   const queryClient = useQueryClient();
-  const onSuccess = () => {
+  const onSettled = () => {
     for (const key of ["demandes", "rapports", "materials", "dashboard"])
       queryClient.invalidateQueries({ queryKey: [key] });
   };
   const { demandes } = resources;
   return {
-    take: useMutation({ mutationFn: (id) => demandes.take(id), onSuccess }),
+    take: useMutation({ mutationFn: (id) => demandes.take(id), onSettled }),
     reject: useMutation({
       mutationFn: (/** @type {{ id: number, remarque: string }} */ { id, remarque }) =>
         demandes.reject(id, remarque),
-      onSuccess,
+      onSettled,
     }),
     close: useMutation({
       mutationFn: (/** @type {{ id: number, context: string }} */ { id, context }) =>
         demandes.close(id, context),
-      onSuccess,
+      onSettled,
     }),
   };
 };

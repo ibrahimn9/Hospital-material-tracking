@@ -3,11 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import resources from "../../../services";
 import { renderApp, USERS } from "../../../test/render";
+import { notify } from "../../../utils/notify";
 import TechDemande from "../TechDemande";
 
 vi.mock("../../../services", () => ({
   default: { demandes: { getAll: vi.fn(), take: vi.fn(), reject: vi.fn(), close: vi.fn() } },
 }));
+vi.mock("../../../utils/notify", () => ({ notify: { success: vi.fn(), error: vi.fn() } }));
 
 const { demandes } = resources;
 const author = { userId: 4, username: "utilisateur", Personne: { prenom: "Samia", nom: "Haddad" } };
@@ -78,5 +80,25 @@ describe("the technicians' request page", () => {
     show();
     await userEvent.click(await screen.findByRole("button", { name: /En cours/ }));
     expect(within(card(3)).queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("shows who was first when another technician took the request a moment before", async () => {
+    const conflict = {
+      response: { status: 409, data: { message: "Action impossible sur une demande « En cours »." } },
+    };
+    demandes.take.mockRejectedValue(conflict);
+    show();
+    await screen.findByText("Bourrage");
+    expect(demandes.getAll).toHaveBeenCalledTimes(1);
+    // Meanwhile, a colleague took it.
+    demandes.getAll.mockResolvedValue({
+      data: REQUESTS.map((d) => (d.id === 1 ? { ...d, status: "en_cours", assignedTo: 99 } : d)),
+    });
+
+    await userEvent.click(within(card(1)).getByRole("button", { name: "Prendre en charge" }));
+    await waitFor(() => expect(notify.error).toHaveBeenCalledWith(conflict));
+    // The list is fetched again: the request leaves the tab of waiting ones.
+    await waitFor(() => expect(demandes.getAll).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole("button", { name: "À traiter (0)" })).toBeInTheDocument();
   });
 });

@@ -28,6 +28,8 @@ tested and deployed.
   production stack behind nginx.
 - A health endpoint, JSON logs with a request id, and a graceful shutdown.
 - Database backup and restore scripts, and guides to run a server.
+- Guides for administrators, technicians and staff, with screenshots, and
+  an architecture document with diagrams.
 - Tests: API integration and unit tests on jest, web tests on vitest,
   browser journeys on Playwright, with coverage floors, all run in CI.
 - A release workflow that publishes images when a version is tagged.
